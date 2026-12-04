@@ -87,15 +87,6 @@
             </button>
             <input ref="inputLoteEspirometria" type="file" multiple accept=".pdf,.xls,.xlsx" hidden @change="iniciarLoteEspirometria" />
             <small class="text-muted d-block mt-1">Hasta 50 reportes. Cada uno queda como borrador para revisión.</small>
-            <div v-if="procesandoLote" class="rl-lote-prog mt-2">
-              <div class="d-flex justify-content-between small mb-1">
-                <span><i class="fas fa-spinner fa-spin mr-1"></i> Procesando reportes con IA</span>
-                <strong>{{ progresoLote.hechos }} de {{ progresoLote.total }} · {{ porcentajeLote }}%</strong>
-              </div>
-              <div class="rl-lote-bar">
-                <div class="rl-lote-fill" :style="{ width: porcentajeLote + '%' }"></div>
-              </div>
-            </div>
           </div>
         </div>
       </div>
@@ -227,6 +218,7 @@
 <script>
 import clinicaTrabajo from '@/services/ApiServiceClinicaTrabajo'
 import Swal from 'sweetalert2'
+import { abrirSplashAnillo, actualizarSplashAnillo, cerrarSplashAnillo } from '@/utils/splashAnillo'
 
 export default {
   name: 'BuscadorPacientes',
@@ -240,7 +232,6 @@ export default {
       cargando: false,
       cargandoEmpresas: false,
       procesandoLote: false,
-      progresoLote: { hechos: 0, total: 0, avance: 0 },
       debounceTimer: null,
       
       // Paginación
@@ -284,10 +275,7 @@ export default {
       }
       return paginas
     },
-    porcentajeLote() {
-      const { avance, total } = this.progresoLote
-      return total ? Math.min(100, Math.round((avance / total) * 100)) : 0
-    }
+    
   },
   methods: {
     debounceBuscar() {
@@ -434,20 +422,23 @@ export default {
 
       const loteId = this.generarLoteId()
       let siguiente = 0
+      let hechos = 0
       const noGuardados = []   // archivos cuyo borrador no se pudo crear
       const sinDictamen = []   // archivos guardados pero sin dictamen de la IA
+      const inicio = Date.now()
       this.procesandoLote = true
-      this.progresoLote = { hechos: 0, total: archivos.length, avance: 0 }
 
-      // Cada archivo tiene 3 etapas: lectura con IA, guardado del borrador y dictamen
-      const avanzar = () => { this.progresoLote.avance += 1 / 3 }
+      abrirSplashAnillo({
+        titulo: 'Leyendo reportes con IA',
+        texto: 'reportes leídos',
+        total: archivos.length
+      })
 
       const trabajador = async () => {
         while (siguiente < archivos.length) {
           const archivo = archivos[siguiente++]
           const payload = { lote_id: loteId, archivo_nombre: archivo.name }
 
-          // Etapa 1: lectura del reporte con IA
           try {
             const fd = new FormData()
             fd.append('archivo', archivo)
@@ -460,36 +451,32 @@ export default {
           } catch (error) {
             payload.error_mensaje = error.response?.data?.message || error.message
           }
-          avanzar()
 
-          // Etapa 2: guardar el borrador
-          let creado = null
           try {
-            const { data } = await clinicaTrabajo.post('/espirometria-borradores', payload)
-            creado = data
+            const { data: creado } = await clinicaTrabajo.post('/espirometria-borradores', payload)
+            if (!payload.error_mensaje && creado.id) {
+              try {
+                await clinicaTrabajo.post(`/espirometria-borradores/${creado.id}/dictamen`)
+              } catch (error) {
+                sinDictamen.push(archivo.name)
+              }
+            }
           } catch (error) {
             noGuardados.push(`${archivo.name} (${error.response?.data?.message || error.message})`)
           }
-          avanzar()
 
-          // Etapa 3: dictamen de la IA
-          if (creado && !payload.error_mensaje && creado.id) {
-            try {
-              await clinicaTrabajo.post(`/espirometria-borradores/${creado.id}/dictamen`)
-            } catch (error) {
-              sinDictamen.push(archivo.name)
-            }
-          }
-          avanzar()
-
-          this.progresoLote.hechos++
-          this.progresoLote.avance = this.progresoLote.hechos
+          hechos++
+          actualizarSplashAnillo(hechos, archivos.length)
         }
       }
 
       // 5 en paralelo, igual que la prueba de tiempos
-      await Promise.all(Array.from({ length: 5 }, trabajador))
-      this.procesandoLote = false
+      try {
+        await Promise.all(Array.from({ length: 5 }, trabajador))
+      } finally {
+        this.procesandoLote = false
+        await cerrarSplashAnillo(inicio)
+      }
 
       const avisos = []
       if (noGuardados.length) {
@@ -502,6 +489,7 @@ export default {
 
       window.location.href = `/espirometria-lote/${loteId}`
     },
+    
   },
   mounted() {
     this.cargarEmpresas()
@@ -569,8 +557,5 @@ export default {
   background-color: #fff;
   border-color: #dee2e6;
 }
-
-.rl-lote-bar { height: 12px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
-.rl-lote-fill { height: 100%; background: linear-gradient(90deg, #2563eb, #60a5fa); transition: width .3s ease; }
 
 </style>

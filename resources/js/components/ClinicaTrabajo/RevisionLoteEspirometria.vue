@@ -608,6 +608,7 @@
 <script>
 import Swal from 'sweetalert2'
 import clinicaTrabajo from '@/services/ApiServiceClinicaTrabajo'
+import { abrirSplashAnillo, actualizarSplashAnillo, cerrarSplashAnillo } from '@/utils/splashAnillo'
 
 // Mapa de la tabla de parámetros. Si los nombres de campo de datos_ia.parametrosFVL
 // son distintos, cambia solo los valores de este arreglo.
@@ -898,37 +899,7 @@ export default {
       }
     },
 
-    // Confirma un reporte individual, solo si no tiene motivos rojos
-    async confirmarSegunIA(borrador) {
-      const motivos = this.motivosRojos(borrador)
-      if (motivos.length) {
-        await Swal.fire({
-          icon: 'warning',
-          title: 'Revisión manual requerida',
-          text: motivos.join(', '),
-          confirmButtonColor: '#1E88E5'
-        })
-        return
-      }
-
-      const confirmacion = await Swal.fire({
-        icon: 'question',
-        title: '¿Confirmar según IA?',
-        text: `Se guardará la valoración de ${this.nombrePaciente(borrador)} con el dictamen propuesto por la IA.`,
-        showCancelButton: true,
-        confirmButtonText: 'Sí, guardar',
-        cancelButtonText: 'Cancelar',
-        confirmButtonColor: '#28a745',
-        cancelButtonColor: '#6c757d'
-      })
-      if (!confirmacion.isConfirmed) return
-
-      if (await this.guardarSegunIA(borrador)) {
-        await this.cargar()
-      }
-    },
-
-    // Confirma todos los reportes amarillos del lote, mostrando el progreso real
+    // Confirma todos los reportes amarillos del lote, con el anillo de progreso real
     async confirmarAmarillos() {
       const amarillos = this.borradores.filter(b => this.semaforo(b) === 'amarillo')
       if (!amarillos.length) return
@@ -945,15 +916,19 @@ export default {
       })
       if (!confirmacion.isConfirmed) return
 
-      const titulo = 'Guardando reportes según IA'
       const total = amarillos.length
+      const inicio = Date.now()
       let guardados = 0
-      this.mostrarProgreso(titulo, 0, total)
-      for (const [i, borrador] of amarillos.entries()) {
+      let hechos = 0
+      abrirSplashAnillo({ titulo: 'Guardando reportes según IA', texto: 'reportes procesados', total })
+
+      for (const borrador of amarillos) {
         if (await this.guardarSegunIA(borrador, true)) guardados++
-        this.mostrarProgreso(titulo, i + 1, total)
+        hechos++
+        actualizarSplashAnillo(hechos, total)
       }
-      Swal.close()
+
+      await cerrarSplashAnillo(inicio)
       await this.cargar()
 
       await Swal.fire({
@@ -963,6 +938,7 @@ export default {
         confirmButtonColor: '#1E88E5'
       })
     },
+
     descargarReporte(borrador) {
       window.open(`/espirometria-imprimir/${borrador.valoracion_id}?download=1`, '_blank')
     },
@@ -1030,20 +1006,17 @@ export default {
       this.resumenBorrador = null
     },
 
-    // Confirma el reporte abierto en el resumen, con splash mientras guarda
+    // Confirma el reporte abierto en el resumen, con el mismo anillo del lote
     async confirmarDesdeResumen() {
       const b = this.resumenBorrador
       this.cerrarResumen()
-      Swal.fire({
-        title: 'Guardando valoración',
-        text: this.nombrePaciente(b),
-        allowOutsideClick: false,
-        allowEscapeKey: false,
-        showConfirmButton: false,
-        didOpen: () => Swal.showLoading()
-      })
+      const inicio = Date.now()
+      abrirSplashAnillo({ titulo: 'Guardando valoración', texto: 'reporte procesado', total: 1 })
+
       const guardado = await this.guardarSegunIA(b, true)
-      Swal.close()
+      actualizarSplashAnillo(1, 1)
+      await cerrarSplashAnillo(inicio)
+
       if (guardado) {
         await this.cargar()
       } else {
@@ -1055,6 +1028,7 @@ export default {
         })
       }
     },
+    
     revisarDesdeResumen() {
       const b = this.resumenBorrador
       this.cerrarResumen()
