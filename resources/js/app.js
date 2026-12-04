@@ -73,6 +73,7 @@ import MasterEmpresasCliente from './components/ClinicaTrabajo/Empresas/MasterEm
 import MasterFichaAudiologicaDelli from './components/ClinicaTrabajo/MasterFichaAudiologica-DELLI.vue'
 import MasterExamenTrabajoTr from './components/ClinicaTrabajo/MasterExamenTrabajo-TR.vue'
 import MasterEspirometria from './components/ClinicaTrabajo/MasterEspirometria.vue'
+import RevisionLoteEspirometria from './components/ClinicaTrabajo/RevisionLoteEspirometria.vue'
 import RegitroPacienteClinicaTrabajo from './components/ClinicaTrabajo/Pacientes/FormPacienteClinica.vue'
 import ListaPacientesClinicaTrabajo from './components/ClinicaTrabajo/Pacientes/MasterListaPacientes.vue'
 import ExpedienteClinicaTrabajo from './components/ClinicaTrabajo/Pacientes/Masterexpediente.vue'
@@ -133,6 +134,7 @@ app.component('master-empresas-cliente', MasterEmpresasCliente);
 app.component('master-ficha-audiologica-delli', MasterFichaAudiologicaDelli);
 app.component('master-examen-trabajo-tr', MasterExamenTrabajoTr);
 app.component('master-espirometria', MasterEspirometria);
+app.component('revision-lote-espirometria', RevisionLoteEspirometria);
 
 app.component('registro-paciente-clinicatrabajo', RegitroPacienteClinicaTrabajo);
 app.component('lista-paciente-clinicatrabajo', ListaPacientesClinicaTrabajo);

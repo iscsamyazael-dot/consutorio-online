@@ -51,6 +51,7 @@ use App\Http\Controllers\ClinicaTrabajo\PacientesClinicaTrabajoController;
 use App\Http\Controllers\ClinicaTrabajo\DatosLaboralClinicaTrabajoController;
 use App\Http\Controllers\ClinicaTrabajo\TriageClinicaTrabajoController;
 use App\Http\Controllers\ClinicaTrabajo\BuscadorPacientesController;
+use App\Http\Controllers\ClinicaTrabajo\EspirometriaBorradorController;
 
 
 
@@ -509,6 +510,11 @@ Route::middleware('auth')->group(function () {
             Route::post('espirometria-importar', [ValoracionEspirometriaController::class, 'importarArchivo'])->name('espirometria.importar');
             Route::get('espirometria-imprimir/{id}', [ValoracionEspirometriaController::class, 'imprimir'])->name('espirometria.imprimir');
             Route::post('espirometria-consultarIA', [ValoracionEspirometriaController::class, 'consultarIA'])->name('espirometria.consultarIA');
+            Route::resource('espirometria-borradores', EspirometriaBorradorController::class)->parameters(['espirometria-borradores' => 'borrador'])->except(['create', 'edit']);
+            Route::post('espirometria-borradores/{borrador}/confirmar-expediente', [EspirometriaBorradorController::class, 'confirmarExpediente'])
+                 ->name('espirometria-borradores.confirmar-expediente');
+            Route::post('espirometria-borradores/{id}/dictamen', [EspirometriaBorradorController::class, 'dictamen']);
+            Route::post('espirometria-borradores/{id}/confirmar-ia', [EspirometriaBorradorController::class, 'confirmarIA']);
             Route::resource('DelliAudiologia', AudiologiaDELLIController::class);
             Route::get('DelliAudiologia-imprimir/{id}', [AudiologiaDELLIController::class, 'imprimir'])->name('DelliAudiologia.imprimir');
             Route::post('DelliAudiologia-consultarIA', [AudiologiaDELLIController::class, 'consultarIA'])->name('DelliAudiologia.consultarIA');
@@ -624,6 +630,7 @@ Route::middleware('auth')->group(function () {
             Route::get('FichaTrabajoAltoRiesgo', function() { return view('clinica-trabajo.tr-index'); })->name('clinica-trabajo.tr-index');
             Route::get('ficha-ocupacional', function() { return view('clinica-trabajo.Medicina'); })->name('clinica-trabajo.Medicina');
             Route::get('ficha-espirometria', function() { return view('clinica-trabajo.Espirometria'); })->name('clinica-trabajo.Espirometria');
+            Route::get('espirometria-lote/{lote}', function ($lote) { return view('clinica-trabajo.EspirometriaLote', ['loteId' => $lote]);})->name('clinica-trabajo.EspirometriaLote');
             Route::get('ficha-espirometria/nueva', function() { return view('clinica-trabajo.Espirometria'); })->name('clinica-trabajo.Espirometria.create');
             Route::get('ficha-espirometria/{id}', function() { return view('clinica-trabajo.Espirometria'); })->name('clinica-trabajo.Espirometria.show');
             Route::get('RegistroEmpresas', function() { return view('clinica-trabajo.EmpresasCliente'); })->name('clinica-trabajo.EmpresasCliente');

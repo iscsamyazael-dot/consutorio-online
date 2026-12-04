@@ -4,6 +4,7 @@ namespace App\Http\Controllers\ClinicaTrabajo;
 
 use App\Http\Controllers\Controller;
 use App\Models\ClinicaTrabajo\EmpresaCliente;
+use App\Services\ClinicaTrabajo\ResolucionDuplicadosService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
@@ -44,8 +45,23 @@ class EmpresaClienteController extends Controller
         return response()->json($empresas);
     }
 
-    public function store(Request $request)
-    {
+    public function store(Request $request, ResolucionDuplicadosService $duplicados)
+    {   
+        // Revisión de duplicados: si hay coincidencias, no se guarda y queda en revisión
+        $evaluacion = $duplicados->evaluarEmpresa($request->only(['razon_social', 'rfc']));
+        if ($evaluacion['accion'] === 'revision') {
+            $revision = $duplicados->registrarRevision('empresa', $request->all(), $evaluacion);
+
+            return response()->json([
+                'success' => false,
+                'revision_pendiente' => true,
+                'message' => 'Posible empresa existente. El registro quedó en revisión.',
+                'revision_id' => $revision?->id,
+                'candidatos' => $evaluacion['candidatos'],
+            ], 409);
+        }
+
+
         $request->validate([
             'razon_social'      => 'required|string|max:255',
             'rfc'               => 'nullable|string|max:13|unique:empresas_cliente,rfc',
@@ -60,7 +76,7 @@ class EmpresaClienteController extends Controller
             'puestos.*.nombre'  => 'required|string|max:255',
             'puestos.*.departamento' => 'nullable|string|max:150',
         ]);
-
+        
         try {
             $empresa = EmpresaCliente::create([
                 'razon_social'      => $request->razon_social,

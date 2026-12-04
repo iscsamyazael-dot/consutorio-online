@@ -64,6 +64,8 @@ class PacientesImport
 
 
             $curpsEnArchivo = [];
+            $numerosEnArchivo = [];
+
 
             $avisar = function (int $fila, string $campo, string $mensaje) use (&$advertencias) {
                 $advertencias[] = ['fila' => $fila, 'campo' => $campo, 'mensaje' => $mensaje];
@@ -110,6 +112,24 @@ class PacientesImport
                         "Género '" . $genero . "' no válido. Valores permitidos: " .
                         implode(', ', self::GENEROS) . ". Fila omitida.");
                     continue;
+                }
+                
+                // Número de empleado repetido en la misma empresa (en el archivo o en la base). Bloquea la fila.
+                $numeroEmpleado = $get($row, 'numero_empleado');
+                $razonParaNumero = $get($row, 'empresa_cliente_razon_social');
+                if ($numeroEmpleado !== null && $numeroEmpleado !== '' && $razonParaNumero) {
+                    $claveNumero = mb_strtolower($razonParaNumero) . '|' . mb_strtolower($numeroEmpleado);
+                    $empresaExistente = EmpresaCliente::where('razon_social', $razonParaNumero)->first();
+                    $repetidoEnBase = $empresaExistente && DatosLaboral::where('empresa_cliente_id', $empresaExistente->id)
+                        ->where('numero_empleado', $numeroEmpleado)
+                        ->exists();
+                    if (isset($numerosEnArchivo[$claveNumero]) || $repetidoEnBase) {
+                        $errors++;
+                        $avisar($fila, 'numero_empleado',
+                            "El número de empleado '" . $numeroEmpleado . "' ya existe en la empresa '" . $razonParaNumero . "'. Fila omitida.");
+                        continue;
+                    }
+                    $numerosEnArchivo[$claveNumero] = $fila;
                 }
 
                 // Avisos que no detienen la fila: el dato se guarda vacío.

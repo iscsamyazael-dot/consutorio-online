@@ -385,13 +385,9 @@ export default {
   },
   computed: {
     folioTR() {
-      if (!this.form.hoja1.folio) {
-        const ano = new Date().getFullYear()
-        const random = String(Math.floor(Math.random() * 9000) + 1000)
-        return `TR-${ano}-${random}`
-      }
-      return this.form.hoja1.folio
+      return this.form.hoja1.folio || ''
     },
+
     firmaContextoIA() {
       return JSON.stringify(this.construirContextoIA())
     }
@@ -658,6 +654,8 @@ export default {
           proxima_evaluacion: ''
         }
       }
+      this.fichaId = null
+      this.obtenerFolioSugerido()
     },
 
     async enviarMensaje() {
@@ -800,7 +798,15 @@ export default {
       }
       window.open(`/AudiologiaTrabajoAltoRiesgo-imprimir/${this.fichaId}`, '_blank')
     },
-    // AGREGAR ESTOS MÉTODOS:
+    
+    async obtenerFolioSugerido() {
+      try {
+        const response = await clinicaTrabajo.get('/AudiologiaTrabajoAltoRiesgo/create')
+        this.form.hoja1.folio = response.data.folio
+      } catch (error) {
+        console.error('No se pudo obtener el folio sugerido:', error)
+      }
+    },
 
     construirContextoIA() {
       const { hoja1, hoja2, hoja3, hoja4 } = this.form
@@ -1015,8 +1021,8 @@ export default {
       await this.cargarFicha(fichaParam)
     }
 
-    if (!this.form.hoja1.folio) {
-      this.form.hoja1.folio = this.folioTR
+    if (!this.fichaId && !this.form.hoja1.folio) {
+      await this.obtenerFolioSugerido()
     }
 
     this.snapshotHoja4 = JSON.parse(JSON.stringify(this.form.hoja4))

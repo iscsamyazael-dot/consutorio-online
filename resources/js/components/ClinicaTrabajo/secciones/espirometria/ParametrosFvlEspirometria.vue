@@ -150,15 +150,15 @@
                 <td class="font-weight-bold">FEV1/FVC</td>
                 <td class="text-center text-muted small">—</td>
                 <td class="text-center">
-                  <input type="text" inputmode="decimal" v-dec="{ valor: localForm.fev1_fvc_pred, dec: 1 }" @input="setDec(localForm, 'fev1_fvc_pred', $event.target.value)" class="form-control form-control-sm text-center" style="height: 34px;" />
+                  <input type="text" inputmode="decimal" v-dec="{ valor: localForm.fev1_fvc_pred != null ? localForm.fev1_fvc_pred / 100 : null, dec: 3 }" @input="setDecRatio(localForm, 'fev1_fvc_pred', $event.target.value)" class="form-control form-control-sm text-center" style="height: 34px;" />
                 </td>
                 <td class="text-center">
-                  <input type="text" inputmode="decimal" v-dec="{ valor: localForm.fev1_fvc_lln, dec: 1 }" @input="setDec(localForm, 'fev1_fvc_lln', $event.target.value)" class="form-control form-control-sm text-center" style="height: 34px;" />
+                  <input type="text" inputmode="decimal" v-dec="{ valor: localForm.fev1_fvc_lln != null ? localForm.fev1_fvc_lln / 100 : null, dec: 3 }" @input="setDecRatio(localForm, 'fev1_fvc_lln', $event.target.value)" class="form-control form-control-sm text-center" style="height: 34px;" />
                 </td>
                 <td class="text-center">{{ fmt(localForm.fev1_fvc_z, 2) || '—' }}</td>
-                <td class="text-center bg-blue-50 font-weight-bold text-blue-700">{{ fmt(localForm.mejor_fev1_fvc, 1) || '—' }}</td>
+                <td class="text-center bg-blue-50 font-weight-bold text-blue-700">{{ localForm.mejor_fev1_fvc != null ? fmt(localForm.mejor_fev1_fvc / 100, 3) : '—' }}</td>
                 <td class="text-center" v-for="(maniobra, index) in maniobrasOrdenadasDesc" :key="'ratio-'+index" :class="{ 'celda-marcada': esMarcado(maniobra, 'fev1_fvc_ratio') }">
-                  <input type="text" inputmode="decimal" v-dec="{ valor: maniobra.fev1_fvc_ratio, dec: 1 }" @input="setDec(maniobra, 'fev1_fvc_ratio', $event.target.value)" class="form-control form-control-sm text-center" style="height: 34px;" />
+                  <input type="text" inputmode="decimal" v-dec="{ valor: maniobra.fev1_fvc_ratio != null ? maniobra.fev1_fvc_ratio / 100 : null, dec: 3 }" @input="setDecRatio(maniobra, 'fev1_fvc_ratio', $event.target.value)" class="form-control form-control-sm text-center" style="height: 34px;" />
                 </td>
                 <td class="text-center font-weight-bold" :class="getColorPorcentaje('fev1_fvc')">{{ localForm.fev1_fvc_porcentaje_predicho || '—' }}%</td>
               </tr>
@@ -861,13 +861,13 @@ export default {
     },
     // Maniobra Mejor: la que coincide con el Mejor FEV1 del informe; si no, la de mayor FEV1
     maniobraMejor() {
-      const conFev1 = this.maniobrasOrdenadas.filter(m => numValido(m.fev1_l) !== null)
-      if (conFev1.length === 0) return null
-      const mejorFev1 = numValido(this.localForm.mejor_fev1)
-      const coincide = mejorFev1 !== null
-        ? conFev1.find(m => Math.abs(numValido(m.fev1_l) - mejorFev1) < 0.005)
-        : null
-      return coincide || conFev1.reduce((a, b) => (numValido(b.fev1_l) > numValido(a.fev1_l) ? b : a))
+      const validas = this.maniobrasOrdenadas.filter(m =>
+        numValido(m.fev1_l) !== null && numValido(m.fvc_l) !== null
+      )
+      if (validas.length === 0) return null
+      return validas.reduce((a, b) =>
+        (b.fev1_l + b.fvc_l) > (a.fev1_l + a.fvc_l) ? b : a
+      )
     },
     // Hay al menos una puntuación Z en el informe
     hayZ() {
@@ -939,6 +939,14 @@ export default {
       this.onEdicion()
     },
 
+    setDecRatio(objeto, campo, texto) {
+      const limpio = String(texto ?? '').trim().replace(',', '.')
+      const n = Number(limpio)
+      // Un cociente nunca pasa de 1; si el médico escribe 82.4, lo tomamos como porcentaje
+      objeto[campo] = (limpio === '' || isNaN(n)) ? null : (n > 1 ? n : Math.round(n * 1000) / 10)
+      this.onEdicion()
+    },
+
     esMarcado(maniobra, campo) {
       return !!(maniobra && maniobra.marcados && maniobra.marcados[campo])
     },
@@ -997,6 +1005,10 @@ export default {
         camposDelInforme.forEach(campo => {
           this.localForm[campo] = datos[campo] ?? null
         })
+        
+        // Referencia e interpretación predicha: solo se cambian si el reporte las trae
+        if (datos.referencia) this.localForm.referencia = datos.referencia
+        if (datos.interpretacion_predicha) this.localForm.interpretacion_predicha = datos.interpretacion_predicha
 
         if (numManiobras > 0) {
           this.localForm.maniobras = datos.maniobras.map((m, idx) => ({
@@ -1126,10 +1138,8 @@ export default {
 
       // FET del Mejor: el FET de la maniobra con mayor FEV1
       if (!(respetarImportado && this.localForm.mejor_fet != null)) {
-        const mejorManiobra = maniobras
-          .filter(m => m.fev1_l != null && m.fet_s != null)
-          .sort((a, b) => b.fev1_l - a.fev1_l)[0]
-        this.localForm.mejor_fet = mejorManiobra ? mejorManiobra.fet_s : null
+        const mejor = this.maniobraMejor
+        this.localForm.mejor_fet = mejor ? mejor.fet_s : null
       }
     },
 
@@ -1162,9 +1172,8 @@ export default {
         const valores = (this.localForm.maniobras || [])
           .map(m => m[campo])
           .filter(v => v !== null && v !== undefined && !isNaN(v))
-          .sort((a, b) => b - a)
         return valores.length >= 2
-          ? parseFloat(Math.abs(valores[0] - valores[1]).toFixed(3))
+          ? parseFloat((Math.max(...valores) - Math.min(...valores)).toFixed(3))
           : null
       }
 

@@ -141,7 +141,7 @@
             :modelValue="form.parametrosFVL"
             @update:modelValue="form.parametrosFVL = $event"
             @importar-interpretacion="alImportarInterpretacion($event)"
-            @importar-datos-generales="fusionarDatosIA({ datosGenerales: $event })"
+            @importar-datos-generales="importarDatosGeneralesIndividual($event)"
           ></parametros-fvl-espirometria>
           <div class="d-flex justify-content-between border-top pt-3 mt-4">
             <button type="button" class="btn btn-outline-secondary" @click="irAHoja(1)">
@@ -234,7 +234,7 @@ const CAMPOS_DATOS = [
   'fecha_nacimiento','fecha_prueba','id_empleado', 'empresa', 'remitido_por', 'prescrito_por', 'edad', 'sexo',
   'origen_etnico', 'altura_cm', 'peso_kg', 'peso_ideal_kg', 'fumador', 'cigarrillos_dia',
   'anos_fumador', 'asma', 'epoc', 'antecedente_covid', 'rinitis_alergica', 'tuberculosis',
-  'neumonia_previa', 'comentarios'
+  'neumonia_previa', 'comentarios', 'fumador_detalle'
 ]
 
 const CAMPOS_BOOLEANOS = [
@@ -299,7 +299,7 @@ function formularioVacio() {
     puesto_trabajo_id: null,
     fumador: false, asma: false, epoc: false, antecedente_covid: false,
     rinitis_alergica: false, tuberculosis: false, neumonia_previa: false,
-    cigarrillos_dia: 0, anos_fumador: 0,
+    cigarrillos_dia: null, anos_fumador: null,
     remitido_por: '', prescrito_por: '', comentarios: '', id_empleado: '', empresa: '',
     fecha_nacimiento: '', edad: null, altura_cm: null, peso_kg: null, peso_ideal_kg: null
   }
@@ -319,6 +319,10 @@ export default {
     DatosGeneralesEspirometria,
     ParametrosFvlEspirometria,
     InterpretacionEspirometria
+  },
+
+  props: {
+    borrador: { type: Object, default: null }
   },
 
   data() {
@@ -410,6 +414,7 @@ export default {
       } catch (error) {
         console.error('Error al cargar el paciente:', error)
         await notificar('error', 'Error al cargar el expediente', error.response?.data?.message || error.message)
+        if (this.borrador) return
         window.location.href = '/ficha-espirometria'
       } finally {
         this.cargando = false
@@ -436,6 +441,7 @@ export default {
       } catch (error) {
         console.error('Error al cargar la valoración:', error)
         await notificar('error', 'Error al cargar la valoración', error.response?.data?.message || error.message)
+        if (this.borrador) return
         window.location.href = '/ficha-espirometria'
       } finally {
         this.cargando = false
@@ -555,17 +561,63 @@ export default {
       }
     },
 
-    // Mezcla lo que propuso la IA o el importador con el formulario.
-    // Las secciones de datos y parámetros se reemplazan; el dictamen solo se completa.
-    fusionarDatosIA(nuevosDatos) {
-      for (const seccion in nuevosDatos) {
+        // Punto único para aplicar datos de la IA o del importador al formulario.
+    // datos: { datosGenerales?, parametrosFVL?, interpretacion? }
+    aplicarImportacion(datos = {}) {
+      for (const seccion in datos) {
         if (!this.form[seccion]) continue
 
         if (seccion === 'interpretacion') {
-          this.completarDictamen(nuevosDatos.interpretacion)
+          this.completarDictamen(datos.interpretacion)
         } else {
-          this.form[seccion] = { ...this.form[seccion], ...nuevosDatos[seccion] }
+          this.form[seccion] = { ...this.form[seccion], ...datos[seccion] }
         }
+      }
+    },
+
+    // Lo usan el chat y el importador de la hoja 2; su comportamiento no cambia
+    fusionarDatosIA(nuevosDatos) {
+      this.aplicarImportacion(nuevosDatos)
+    },
+
+    // Ficha individual: solo entran los campos que ya se importaban antes.
+    // El lote (borrador) aplica todo lo que extrajo la IA.
+    importarDatosGeneralesIndividual(datos) {
+      if (this.borrador) {
+        return this.fusionarDatosIA({ datosGenerales: datos })
+      }
+      const permitidos = ['fecha_prueba', 'fumador', 'cigarrillos_dia', 'anos_fumador', 'fumador_detalle']
+      const filtrados = {}
+      permitidos.forEach(c => {
+        if (datos[c] !== undefined) filtrados[c] = datos[c]
+      })
+      this.fusionarDatosIA({ datosGenerales: filtrados })
+    },
+
+    // Carga un borrador del lote: paciente (si ya existe), datos extraídos y dictamen guardado
+    async iniciarBorrador() {
+      this.cargando = true
+      try {
+        if (this.borrador.paciente_id) {
+          this.pacienteId = this.borrador.paciente_id
+          await this.cargarPaciente(this.pacienteId)
+        }
+        this.aplicarImportacion(this.borrador.datos_ia || {})
+        if (this.borrador.empresa_cliente_id) {
+          this.form.datosGenerales.empresa_cliente_id = this.borrador.empresa_cliente_id
+        }
+        this.esNuevo = true
+        this.esEdicion = false
+
+        // Si el lote ya generó el dictamen, se usa ese; si no, se pide a la IA
+        const dictamenGuardado = this.borrador.datos_ia?.dictamen?.campos_completados?.interpretacion
+        if (dictamenGuardado) {
+          this.completarDictamen(dictamenGuardado)
+        } else if (this.estaVacio(this.form.interpretacion.diagnostico_medico)) {
+          this.$nextTick(() => this.solicitarDictamen())
+        }
+      } finally {
+        this.cargando = false
       }
     },
 
@@ -668,22 +720,81 @@ export default {
       })
     },
 
+    async resolverExpediente(decisiones = {}) {
+      try {
+        const { data } = await apiClient.post(
+          `/espirometria-borradores/${this.borrador.id}/confirmar-expediente`,
+          { 
+            datos: this.form.datosGenerales,
+            paciente_id: this.pacienteId,
+            empresa_cliente_id: this.form.datosGenerales.empresa_cliente_id,
+            ...decisiones
+          }
+        )
+        this.pacienteId = data.paciente_id
+        this.form.datosGenerales.empresa_cliente_id = data.empresa_cliente_id
+        return true
+      } catch (error) {
+        if (error.response?.status === 409) {
+          const { requiere_decision, candidatos } = error.response.data
+          const decision = await this.pedirDecision(requiere_decision, candidatos)
+          if (!decision) return false
+          return this.resolverExpediente({ ...decisiones, ...decision })
+        }
+        await notificar('error', 'No se pudo resolver el expediente', error.response?.data?.message || error.message)
+        return false
+      }
+    },
+
+    async pedirDecision(tipo, candidatos) {
+      const etiqueta = tipo === 'paciente' ? 'paciente' : 'empresa'
+      const opciones = {}
+      candidatos.forEach(c => {
+        const nombre = tipo === 'paciente' ? c.nombre : c.razon_social
+        const eliminado = c.eliminado || c.inactiva ? ' · inactivo' : ''
+        opciones[c.id] = `${nombre} (${c.folio}) · ${c.motivo}${eliminado}`
+      })
+      opciones.nuevo = `Crear nuevo ${etiqueta}`
+
+      const { value, isConfirmed } = await Swal.fire({
+        icon: 'question',
+        title: `Posible ${etiqueta} existente`,
+        input: 'select',
+        inputOptions: opciones,
+        inputPlaceholder: 'Elige una opción',
+        showCancelButton: true,
+        confirmButtonText: 'Confirmar',
+        cancelButtonText: 'Cancelar'
+      })
+
+      if (!isConfirmed || !value) return null
+      if (value === 'nuevo') {
+        return tipo === 'paciente' ? { crear_nuevo_paciente: true } : { crear_nueva_empresa: true }
+      }
+      return tipo === 'paciente'
+        ? { paciente_id: Number(value) }
+        : { empresa_cliente_id: Number(value) }
+    },
+
     // ---------- Guardar ----------
     async guardar() {
-      if (!this.pacienteId) {
-        return notificar('warning', 'Falta el paciente', 'Abre la valoración desde el expediente del paciente.')
-      }
       if (!this.form.datosGenerales.nombre) {
         return notificar('warning', 'Falta el nombre', 'Ingresa el nombre del paciente en la Hoja 1.')
-      }
-      if (!this.form.datosGenerales.empresa_cliente_id) {
-        return notificar('warning', 'Sin empresa', 'El paciente no tiene empresa asignada en sus datos laborales.')
       }
       if (!this.form.interpretacion.aptitud) {
         return notificar('warning', 'Falta la aptitud', 'Selecciona la aptitud en la Hoja 3 para poder guardar.')
       }
       if (this.dictamenPendiente) {
         return notificar('warning', 'Dictamen sin confirmar', 'Revisa el dictamen sugerido por la IA y marca "Confirmo" en la Hoja 3 antes de guardar.')
+      }
+
+      if (this.borrador) {
+        const resuelto = await this.resolverExpediente()
+        if (!resuelto) return
+      } else if (!this.pacienteId) {
+        return notificar('warning', 'Falta el paciente', 'Abre la valoración desde el expediente del paciente.')
+      } else if (!this.form.datosGenerales.empresa_cliente_id) {
+        return notificar('warning', 'Sin empresa', 'El paciente no tiene empresa asignada en sus datos laborales.')
       }
 
       this.guardando = true
@@ -697,7 +808,6 @@ export default {
         if (respuesta.data.success) {
           const idGuardado = respuesta.data.id
 
-          // Después de guardar, el médico decide si imprime ahora
           const decision = await Swal.fire({
             icon: 'success',
             title: 'Reporte guardado',
@@ -709,11 +819,20 @@ export default {
             cancelButtonColor: '#6c757d'
           })
 
-          // El clic en el modal cuenta como acción del usuario, así que el navegador no bloquea la pestaña
           if (decision.isConfirmed) {
             window.open(`/espirometria-imprimir/${idGuardado}`, '_blank')
           }
 
+          if (this.borrador) {
+            await apiClient.put(`/espirometria-borradores/${this.borrador.id}`, {
+              estado: 'guardado',
+              valoracion_id: idGuardado,
+              paciente_id: this.pacienteId,
+              empresa_cliente_id: this.form.datosGenerales.empresa_cliente_id
+            })
+            this.$emit('borrador-guardado', idGuardado)
+            return
+          }
           window.location.href = `/ficha-espirometria/${this.pacienteId}?valoracion=${idGuardado}`
         }
       } catch (error) {
@@ -734,7 +853,13 @@ export default {
         confirmText: 'Sí, cancelar',
         cancelText: 'Seguir editando'
       })
-      if (ok) window.location.href = '/ficha-espirometria'
+
+      if (!ok) return
+      if (this.borrador) {
+        this.$emit('borrador-cancelado')
+        return
+      }
+      window.location.href = '/ficha-espirometria'
     },
 
     imprimir() {
@@ -777,7 +902,11 @@ export default {
   },
 
   mounted() {
-    this.detectarRuta()
+    if (this.borrador) {
+      this.iniciarBorrador()
+    } else {
+      this.detectarRuta()
+    }
   }
 }
 </script>

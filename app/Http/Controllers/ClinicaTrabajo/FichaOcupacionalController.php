@@ -15,6 +15,7 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class FichaOcupacionalController extends Controller
 {
@@ -503,15 +504,18 @@ class FichaOcupacionalController extends Controller
 
             $valoracion = ValoracionOcupacional::create(array_merge(
                 $this->atributosValoracion($datos, $laboral, $medicoId),
-                ['folio' => $this->generarFolio()]
+                ['folio' => 'TMP' . Str::random(8)]
             ));
+
+            $valoracion->folio = $this->formatearFolio($valoracion->id);
+            $valoracion->save();
 
             $this->poblarHijas($valoracion, $datos, $laboral, true);
 
             return $valoracion;
         });
     }
-
+    
     private function actualizarFicha(ValoracionOcupacional $valoracion, array $datos): ValoracionOcupacional
     {
         return DB::transaction(function () use ($valoracion, $datos) {
@@ -1015,32 +1019,18 @@ class FichaOcupacionalController extends Controller
     // ===================================================================
 
     /** Folio sugerido para el formulario nuevo (sin reservarlo). */
-    private function folioSugerido(): string
+    private function formatearFolio(int $id): string
     {
-        $prefijo = 'MED-' . now()->year . '-';
-
-        $ultimo = ValoracionOcupacional::where('folio', 'like', $prefijo . '%')
-            ->orderByDesc('folio')
-            ->value('folio');
-
-        $siguiente = $ultimo ? ((int) substr($ultimo, strlen($prefijo))) + 1 : 1;
-
-        return $prefijo . str_pad((string) $siguiente, 4, '0', STR_PAD_LEFT);
+        return 'MED-' . now()->year . '-' . str_pad((string) $id, 4, '0', STR_PAD_LEFT);
     }
 
-    /** Folio definitivo: se llama dentro de la transacción de crearFicha. */
-    private function generarFolio(): string
+    /** Folio sugerido para el formulario nuevo (sin reservarlo). */
+    private function folioSugerido(): string
     {
-        $prefijo = 'MED-' . now()->year . '-';
+        DB::statement('SET SESSION information_schema_stats_expiry = 0');
+        $tabla = DB::selectOne("SHOW TABLE STATUS LIKE 'valoraciones_ocupacionales'");
 
-        $ultimo = ValoracionOcupacional::where('folio', 'like', $prefijo . '%')
-            ->lockForUpdate()
-            ->orderByDesc('folio')
-            ->value('folio');
-
-        $siguiente = $ultimo ? ((int) substr($ultimo, strlen($prefijo))) + 1 : 1;
-
-        return $prefijo . str_pad((string) $siguiente, 4, '0', STR_PAD_LEFT);
+        return $this->formatearFolio((int) $tabla->Auto_increment);
     }
 
     private function vigencia(?string $seguimiento, string $fecha): ?string

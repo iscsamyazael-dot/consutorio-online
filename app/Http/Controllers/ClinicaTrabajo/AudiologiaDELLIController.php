@@ -64,7 +64,7 @@ class AudiologiaDELLIController extends Controller
     {
         return response()->json([
             'success' => true,
-            'folio' => $this->siguienteFolio(),
+            'folio' => $this->folioSugerido(),
         ]);
     }
 
@@ -267,37 +267,41 @@ class AudiologiaDELLIController extends Controller
     }
 
     /**
-     * Crea la ficha con folio AUD-AAAA-NNNN. Si dos guardados chocan en el folio
-     * (índice único, error 1062), reintenta hasta 3 veces.
-     */
+    * Crea la ficha con folio AUD-AAAA-NNNN, donde NNNN es el id autoincrementable.
+    */
     private function crearConFolio(array $columnas, array $payload, int $medicoId): FichaAudiologiaDelli
     {
-        for ($intento = 1; ; $intento++) {
-            try {
-                return DB::transaction(function () use ($columnas, $payload, $medicoId) {
-                    $folio = $this->siguienteFolio(true);
+        return DB::transaction(function () use ($columnas, $payload, $medicoId) {
+            $ficha = new FichaAudiologiaDelli(array_merge($columnas, [
+                'folio' => 'TMP' . Str::random(8),
+                'user_id' => Auth::id(),
+            ]));
+            $ficha->save();
 
-                    $ficha = new FichaAudiologiaDelli(array_merge($columnas, [
-                        'folio' => $folio,
-                        'user_id' => Auth::id(),
-                    ]));
+            $ficha->folio = $this->formatearFolio($ficha->id);
+            $ficha->datos_json = json_encode(array_merge($payload, [
+                'folio' => $ficha->folio,
+                'medico_id' => $medicoId,
+                'tipo_evaluacion' => 'delli_2026',
+            ]));
+            $ficha->save();
 
-                    $ficha->datos_json = json_encode(array_merge($payload, [
-                        'folio' => $folio,
-                        'medico_id' => $medicoId,
-                        'tipo_evaluacion' => 'delli_2026',
-                    ]));
+            return $ficha;
+        });
+    }
 
-                    $ficha->save();
+    private function formatearFolio(int $id): string
+    {
+        return 'AUD-' . now()->year . '-' . str_pad((string) $id, 4, '0', STR_PAD_LEFT);
+    }
 
-                    return $ficha;
-                });
-            } catch (QueryException $e) {
-                if (($e->errorInfo[1] ?? null) !== 1062 || $intento >= 3) {
-                    throw $e;
-                }
-            }
-        }
+    /** Folio sugerido para el formulario nuevo (sin reservarlo). */
+    private function folioSugerido(): string
+    {
+        DB::statement('SET SESSION information_schema_stats_expiry = 0');
+        $tabla = DB::selectOne("SHOW TABLE STATUS LIKE 'fichas_audiologia_delli'");
+
+        return $this->formatearFolio((int) $tabla->Auto_increment);
     }
 
         /** Frecuencias que entran al PTA, igual que en el componente. */

@@ -52,8 +52,8 @@
           </div>
           <div class="col-md-3 mb-3 d-flex align-items-end">
             <label class="font-weight-bold w-100 mb-1">Edad (años)</label>
-            <div v-if="form.edad !== null && form.edad !== undefined" class="w-100 bg-light text-dark font-weight-bold text-lg p-2 border rounded text-center" style="height: 38px; display: flex; align-items: center; justify-content: center;">
-              {{ form.edad }}
+            <div v-if="edadAuto !== null" class="w-100 bg-light text-dark font-weight-bold text-lg p-2 border rounded text-center">
+              {{ edadAuto }}
             </div>
             <div v-else class="w-100 bg-light text-muted p-2 border rounded text-center" style="height: 38px; display: flex; align-items: center; justify-content: center;">
               Complete fecha de nacimiento
@@ -154,6 +154,11 @@
                   </label>
                 </div>
                 <div v-if="form.fumador" class="mt-3 row">
+                  <div class="col-md-12 mb-2">
+                    <label class="font-weight-bold small">Detalle del tabaquismo</label>
+                    <input type="text" v-model="form.fumador_detalle" class="form-control form-control-sm"
+                      placeholder="Ej: ocasional, 1-2 cigarrillos/día" style="height: 34px;" />
+                  </div>
                   <div class="col-md-6 mb-2">
                     <label class="font-weight-bold small">Cigarrillos/día</label>
                     <input type="number" v-model.number="form.cigarrillos_dia" class="form-control form-control-sm" min="0" max="100" placeholder="Ej: 20" style="height: 34px;" />
@@ -367,6 +372,24 @@ export default {
         { key: 'fumador', label: 'Tabaquismo' }
       ]
       return checks.filter(a => this.form[a.key])
+    },
+    edadAuto() {
+      if (!this.form.fecha_nacimiento) return null
+      const [a, m, d] = this.form.fecha_nacimiento.split('-').map(Number)
+      // La edad se calcula a la fecha de la prueba; si no existe, a hoy
+      const referencia = this.form.fecha_prueba
+        ? new Date(this.form.fecha_prueba.slice(0, 10) + 'T00:00:00')
+        : new Date()
+      let edad = referencia.getFullYear() - a
+      const mes = referencia.getMonth() + 1 - m
+      if (mes < 0 || (mes === 0 && referencia.getDate() < d)) edad--
+      return edad
+    },
+    pesoIdealAuto() {
+      if (!this.form.altura_cm || !this.form.sexo) return null
+      const pulgadas = this.form.altura_cm / 2.54
+      const base = this.form.sexo === 'Masculino' ? 50 : 45.5
+      return +(base + 2.3 * (pulgadas - 60)).toFixed(1)
     }
   },
   methods: {
@@ -386,7 +409,25 @@ export default {
     },
     onFumadorChange() {
       if (!this.form.fumador) {
-        this.$emit('update:modelValue', { ...this.form, cigarrillos_dia: 0, anos_fumador: 0 })
+        this.$emit('update:modelValue', { ...this.form, cigarrillos_dia: null, anos_fumador: null, fumador_detalle: '' })
+      }
+    }
+  },
+  watch: {
+    edadAuto: {
+      immediate: true,
+      handler(nueva) {
+        if (nueva !== this.form.edad) {
+          this.$emit('update:modelValue', { ...this.form, edad: nueva })
+        }
+      }
+    },
+    pesoIdealAuto: {
+      immediate: true,
+      handler(nuevo) {
+        if (nuevo && !this.form.peso_ideal_kg) {
+          this.$emit('update:modelValue', { ...this.form, peso_ideal_kg: nuevo })
+        }
       }
     }
   }

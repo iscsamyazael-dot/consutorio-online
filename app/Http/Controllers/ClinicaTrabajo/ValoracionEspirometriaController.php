@@ -87,6 +87,7 @@ class ValoracionEspirometriaController extends Controller
        
         $validated = $request->validate($this->reglas(true));
         $validated['maniobras'] = $request->input('maniobras', []);
+        $validated = $this->completarCalculados($validated);
 
         $valoracion = $this->crearConFolio($validated, $medico->id);
 
@@ -115,6 +116,7 @@ class ValoracionEspirometriaController extends Controller
     {
         $valoracion = ValoracionEspirometria::findOrFail($id);
         $validated = $request->validate($this->reglas(false));
+        $validated = $this->completarCalculados($validated, true);
 
         if ($request->has('maniobras')) {
             $validated['maniobras'] = $request->input('maniobras');
@@ -152,7 +154,7 @@ class ValoracionEspirometriaController extends Controller
      * Datos del reporte: predichos, LLN, puntuación Z, porcentajes,
      * varianzas, calidad (sesión, FEV1 y FVC) y maniobras.
      */
-    public function imprimir(string $id,GraficasEspirometria $graficas)
+    public function imprimir(Request $request, string $id, GraficasEspirometria $graficas)
     {
         $valoracion = ValoracionEspirometria::with(['paciente', 'empresa', 'medico'])
             ->findOrFail($id);
@@ -180,7 +182,11 @@ class ValoracionEspirometriaController extends Controller
             'logoPath' => $datos['logoPath'],
         ])->setPaper('letter');
 
-        return $pdf->stream('espirometria-' . $valoracion->folio . '.pdf');
+        $nombre = 'espirometria-' . $valoracion->folio . '.pdf';
+
+        return $request->boolean('download')
+            ? $pdf->download($nombre)
+            : $pdf->stream($nombre);
     }
 
     private function filasReporte(ValoracionEspirometria $v, array $maniobras): array
@@ -400,47 +406,73 @@ class ValoracionEspirometriaController extends Controller
     }
 
     /**
-     * Crea la valoración con folio ESP-AAAA-NNNN. Si dos guardados chocan
-     * en el mismo folio (índice único), reintenta hasta 3 veces.
+     * Completa edad, IMC y superficie corporal solo cuando llegan vacíos.
+     * Si falta un dato o está fuera de rango, el campo queda null.
+     */
+    private function completarCalculados(array $datos, bool $forzar = false): array
+    {
+        $altura = isset($datos['altura_cm']) && is_numeric($datos['altura_cm']) && $datos['altura_cm'] >= 50 && $datos['altura_cm'] <= 250
+            ? (float) $datos['altura_cm'] : null;
+        $peso = isset($datos['peso_kg']) && is_numeric($datos['peso_kg']) && $datos['peso_kg'] >= 2 && $datos['peso_kg'] <= 400
+            ? (float) $datos['peso_kg'] : null;
+
+        if (($forzar || ($datos['edad'] ?? null) === null) && !empty($datos['fecha_nacimiento'])) {
+            try {
+                $nacimiento = new \DateTime($datos['fecha_nacimiento']);
+                $referencia = !empty($datos['fecha_prueba']) ? new \DateTime($datos['fecha_prueba']) : new \DateTime();
+                $datos['edad'] = $nacimiento->diff($referencia)->y;
+            } catch (\Exception $e) {
+                $datos['edad'] = null;
+            }
+        }
+
+        if (($forzar || ($datos['imc'] ?? null) === null) && $altura && $peso) {
+            $metros = $altura / 100;
+            $datos['imc'] = round($peso / ($metros * $metros), 2);
+        }
+
+        if (($forzar || ($datos['superficie_corporal'] ?? null) === null) && $altura && $peso) {
+            $datos['superficie_corporal'] = round(sqrt($altura * $peso / 3600), 2);
+        }
+
+        if (($forzar || ($datos['peso_ideal_kg'] ?? null) === null) && $altura && !empty($datos['sexo'])) {
+            $pulgadas = $altura / 2.54;
+            $base = $datos['sexo'] === 'Masculino' ? 50 : 45.5;
+            $datos['peso_ideal_kg'] = round($base + 2.3 * ($pulgadas - 60), 1);
+        }
+
+        if ($forzar && array_key_exists('fumador', $datos) && empty($datos['fumador'])) {
+            $datos['pack_years'] = null;
+        } elseif (($forzar || ($datos['pack_years'] ?? null) === null) && !empty($datos['fumador'])
+            && !empty($datos['cigarrillos_dia']) && !empty($datos['anos_fumador'])) {
+            $datos['pack_years'] = round(($datos['cigarrillos_dia'] / 20) * $datos['anos_fumador'], 2);
+        }
+
+        return $datos;
+    }
+    /**
+     * Crea la valoración con folio ESP-AAAA-NNNN, donde NNNN es el id autoincrementable.
+     * No reinicia al cambiar de año. El folio se asigna dentro de la transacción.
      */
     private function crearConFolio(array $validated, int $medicoId): ValoracionEspirometria
     {
-        $datos = array_merge($validated, [
-            'medico_id' => $medicoId,
-            'num_maniobras' => count($validated['maniobras'] ?? []) ?: null,
-        ]);
+        return DB::transaction(function () use ($validated, $medicoId) {
+            $valoracion = ValoracionEspirometria::create(array_merge($validated, [
+                'medico_id' => $medicoId,
+                'num_maniobras' => count($validated['maniobras'] ?? []) ?: null,
+                'folio' => 'TMP' . Str::random(8),
+            ]));
 
-        for ($intento = 1; ; $intento++) {
-            try {
-                return DB::transaction(function () use ($datos) {
-                    return ValoracionEspirometria::create(array_merge($datos, [
-                        'folio' => $this->generarFolio(),
-                    ]));
-                });
-            } catch (QueryException $e) {
-                // 1062 = clave duplicada (folio ya tomado por otro guardado)
-                if (($e->errorInfo[1] ?? null) !== 1062 || $intento >= 3) {
-                    throw $e;
-                }
-            }
-        }
+            $valoracion->folio = $this->formatearFolio($valoracion->id);
+            $valoracion->save();
+
+            return $valoracion;
+        });
     }
 
-    /**
-     * Siguiente folio del año: ESP-AAAA-NNNN. Debe llamarse dentro de una transacción.
-     */
-    private function generarFolio(): string
+    private function formatearFolio(int $id): string
     {
-        $prefijo = 'ESP-' . now()->year . '-';
-
-        $ultimo = ValoracionEspirometria::where('folio', 'like', $prefijo . '%')
-            ->lockForUpdate()
-            ->orderByDesc('folio')
-            ->value('folio');
-
-        $siguiente = $ultimo ? ((int) substr($ultimo, strlen($prefijo))) + 1 : 1;
-
-        return $prefijo . str_pad((string) $siguiente, 4, '0', STR_PAD_LEFT);
+        return 'ESP-' . now()->year . '-' . str_pad((string) $id, 4, '0', STR_PAD_LEFT);
     }
 
     /**
@@ -486,6 +518,7 @@ class ValoracionEspirometriaController extends Controller
             'anos_fumador' => 'nullable|integer|min:0|max:80',
             'pack_years' => $numero,
             'fumador' => $booleano,
+            'fumador_detalle' => 'nullable|string|max:255',
             'asma' => $booleano,
             'epoc' => $booleano,
             'antecedente_covid' => $booleano,

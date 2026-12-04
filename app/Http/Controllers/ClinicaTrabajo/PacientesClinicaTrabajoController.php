@@ -7,6 +7,7 @@ use App\Models\ClinicaTrabajo\PacientesClinicaTrabajo;
 use App\Models\ClinicaTrabajo\EmpresaCliente;
 use App\Models\ClinicaTrabajo\DatosLaboral;
 use App\Models\ClinicaTrabajo\PuestoTrabajo;
+use App\Services\ClinicaTrabajo\ResolucionDuplicadosService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Arr;
@@ -68,15 +69,35 @@ class PacientesClinicaTrabajoController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(Request $request, ResolucionDuplicadosService $duplicados)
     {
         DB::beginTransaction();
         try {
+            
+            // Revisión de duplicados antes de validar: así una CURP repetida también va a revisión
+            $evaluacion = $duplicados->evaluarPaciente([
+                'nombre' => $request->input('nombre'),
+                'fecha_nacimiento' => $request->input('fecha_nacimiento'),
+                'curp' => $request->input('curp'),
+            ]);
+            if ($evaluacion['accion'] === 'revision') {
+                $revision = $duplicados->registrarRevision('paciente', $request->all(), $evaluacion);
+                DB::commit();
+
+                return response()->json([
+                    'success' => false,
+                    'revision_pendiente' => true,
+                    'message' => 'Posible paciente existente. El registro quedó en revisión.',
+                    'revision_id' => $revision?->id,
+                    'candidatos' => $evaluacion['candidatos'],
+                ], 409);
+            }
+
             $validated = $request->validate(array_merge($this->reglasPaciente(), [
                 'folio' => 'prohibited',
                 'asignacion' => 'nullable|array',
             ], $this->reglasAsignacionAnidada()));
-
+            
             // Reintento por folio duplicado
             $maxAttempts = 3;
             $attempt = 0;
@@ -406,7 +427,14 @@ class PacientesClinicaTrabajoController extends Controller
         $datos = Arr::only($validated, [
             'empresa_cliente_id', 'puesto_trabajo_id', 'numero_empleado',
             'fecha_ingreso_empresa', 'tipo_contrato', 'turno',
-        ]);
+        ]); 
+
+        $this->validarDuplicadoAsignacion(
+                $pacienteId,
+                (int) $empresaId,
+                $datos['numero_empleado'] ?? null,
+                $asignacionId
+        );
 
         if ($asignacionId) {
             DatosLaboral::where('paciente_id', $pacienteId)
@@ -415,6 +443,44 @@ class PacientesClinicaTrabajoController extends Controller
                 ->update($datos);
         } else {
             DatosLaboral::create(['paciente_id' => $pacienteId] + $datos);
+        }
+    }
+
+    /**
+     * Valida que no se repita la empresa ni el número de empleado para el paciente.
+     * $ignorarId excluye la asignación que se está editando.
+     */
+    private function validarDuplicadoAsignacion(int $pacienteId, int $empresaId, ?string $numeroEmpleado, ?int $ignorarId = null): void
+    {   
+        // La base solo permite una asignación por paciente (uk_datoslaborales_paciente)
+        if (!$ignorarId && DatosLaboral::where('paciente_id', $pacienteId)->exists()) {
+            throw ValidationException::withMessages([
+                'asignacion.empresa_cliente_id' => ['Este paciente ya tiene una asignación laboral. Edítala en lugar de crear otra.']
+            ]);
+        }
+
+        $mismaEmpresa = DatosLaboral::where('paciente_id', $pacienteId)
+            ->where('empresa_cliente_id', $empresaId);
+        if ($ignorarId) {
+            $mismaEmpresa->where('id', '!=', $ignorarId);
+        }
+        if ($mismaEmpresa->exists()) {
+            throw ValidationException::withMessages([
+                'asignacion.empresa_cliente_id' => ['Este paciente ya tiene una asignación con esta empresa.']
+            ]);
+        }
+
+        if (!empty($numeroEmpleado)) {
+            $numeroRepetido = DatosLaboral::where('empresa_cliente_id', $empresaId)
+                ->where('numero_empleado', $numeroEmpleado);
+            if ($ignorarId) {
+                $numeroRepetido->where('id', '!=', $ignorarId);
+            }
+            if ($numeroRepetido->exists()) {
+                throw ValidationException::withMessages([
+                    'asignacion.numero_empleado' => ['Ese número de empleado ya existe en esta empresa.']
+                ]);
+            }
         }
     }
 

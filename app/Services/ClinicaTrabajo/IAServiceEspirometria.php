@@ -141,7 +141,11 @@ class IAServiceEspirometria
             ];
         }
 
-        $campos = $this->mapearImportacion($datos);
+        $paciente = $tipo === 'pdf'
+            ? ($datos['datos_paciente'] ?? [])
+            : $this->extraerDatosPacienteExcel($ruta);
+
+        $campos = $this->mapearImportacion($datos, $paciente);
 
         Log::info('Importación: claves de interpretación', [
             'claves' => array_keys($campos['interpretacion']),
@@ -158,7 +162,7 @@ class IAServiceEspirometria
      * (mismas claves en ambos) a las secciones del formulario. Quita las claves
      * nulas para que nunca borren lo que ya existe.
      */
-    private function mapearImportacion(array $d): array
+    private function mapearImportacion(array $d, array $p = []): array
     {
         $parametros = [];
 
@@ -217,16 +221,75 @@ class IAServiceEspirometria
             'interpretacion_sistema' => $this->patronDesdeTexto($d['interpretacion'] ?? null),
         ];
 
-        $datosGenerales = array_filter(array_merge(
-            ['fecha_prueba' => $this->fechaPrueba($d['fecha_prueba'] ?? null)],
-            $this->tabaquismoDesdeTexto($d['fumador_texto'] ?? null)
-        ), fn ($v) => $v !== null);
+        // Referencia e interpretación predicha: la IA las lee del encabezado y se validan contra el catálogo
+        $parametros['referencia'] = $this->referenciaCatalogo($p['referencia_texto'] ?? null);
+        $parametros['interpretacion_predicha'] = $this->interpretacionCatalogo($p['interpretacion_predicha_texto'] ?? null);
+
+        // Datos del paciente y del estudio: vienen de la IA (PDF o Excel)
+        $datosGenerales = array_filter([
+            'nombre' => $this->nombreDesdeInforme($p['nombre'] ?? null),
+            'fecha_nacimiento' => $this->fechaIso($p['fecha_nacimiento'] ?? null),
+            'fecha_prueba' => $this->fechaIso($p['fecha_prueba'] ?? null),
+            'sexo' => in_array($p['sexo'] ?? null, ['Masculino', 'Femenino'], true) ? $p['sexo'] : null,
+            'empresa' => $this->textoOrNull($p['empresa'] ?? null),
+            'remitido_por' => $this->textoOrNull($p['empresa'] ?? null),
+            'prescrito_por' => $this->textoOrNull($p['prescrito_por'] ?? null),
+            'altura_cm' => $this->aNumero($p['altura_cm'] ?? null),
+            'peso_kg' => $this->aNumero($p['peso_kg'] ?? null),
+            'asma' => $this->siNo($p['asma'] ?? null),
+            'epoc' => $this->siNo($p['epoc'] ?? null),
+            'fumador_estado' => $this->estadoTabaquismo($p['fumador_texto'] ?? null),
+            'fumador_detalle' => $this->detalleTabaquismo($p['fumador_comentario'] ?? null),
+        ], fn ($v) => $v !== null);
+
+        $datosGenerales += $this->tabaquismoDesdeTexto($p['fumador_texto'] ?? null);
+        $datosGenerales += $this->tabaquismoDesdeTexto($p['fumador_comentario'] ?? null);
 
         return [
             'datosGenerales' => $datosGenerales,
             'parametrosFVL' => array_filter($parametros, fn ($v) => $v !== null),
             'interpretacion' => array_filter($interpretacion, fn ($v) => $v !== null),
         ];
+    }
+
+    /** Convierte el campo "Fumador" del informe a un estado fijo. */
+    private function estadoTabaquismo(?string $texto): ?string
+    {
+        $t = mb_strtolower(trim((string) $texto));
+        if ($t === '') return null;
+        if (str_starts_with($t, 'ex')) return 'Exfumador';
+        if (str_starts_with($t, 'sí') || str_starts_with($t, 'si') || str_starts_with($t, 'activo')) return 'Activo';
+        if (str_starts_with($t, 'no') || str_starts_with($t, 'nunca')) return 'Nunca fumó';
+        return null;
+    }
+
+    private function detalleTabaquismo(?string $comentario): ?string
+    {
+        $texto = $this->textoOrNull($comentario);
+        if ($texto === null) {
+            return null;
+        }
+        if (preg_match('/^(?:exfumador|ex fumador|fumador activo|nunca fumó|nunca fumo)\s*\((.+)\)$/iu', $texto, $m)) {
+            $texto = trim($m[1]);
+        }
+        return mb_strtoupper(mb_substr($texto, 0, 1)) . mb_substr($texto, 1);
+    }
+
+    /** Lee el encabezado del Excel como texto y pide a la IA los datos del paciente. */
+    private function extraerDatosPacienteExcel(string $ruta): array
+    {
+        $encabezado = $this->lectorExcel->encabezadoComoTexto($ruta);
+        if (trim($encabezado) === '') {
+            return [];
+        }
+
+        $prompt = $this->instruccionesDatosInforme()
+            . "\n\nENCABEZADO DEL INFORME (filas en orden, celdas separadas por |):\n" . $encabezado
+            . "\n\nResponde EXCLUSIVAMENTE con JSON: {\"datos_paciente\": {...}}";
+
+        $data = $this->consultarGeminiConPartes([['text' => $prompt]], 'datosPacienteExcel');
+
+        return is_array($data['datos_paciente'] ?? null) ? $data['datos_paciente'] : [];
     }
 
     // =========================================================
@@ -635,6 +698,7 @@ MENSAJES ANTERIORES DE ESTA MISMA VALORACIÓN (acumula lo dicho; no inventes que
         set_time_limit(300);
 
         $criterios = $this->criteriosObjetivos($contexto['parametrosFVL'] ?? []);
+        $criterios['fumador_detalle'] = $contexto['datosGenerales']['fumador_detalle'] ?? null;
 
         if ($criterios['patron'] === null) {
             return [
@@ -729,6 +793,9 @@ MENSAJES ANTERIORES DE ESTA MISMA VALORACIÓN (acumula lo dicho; no inventes que
             $limitrofes[] = 'FEF25-75 a menos de 0.1 L/s del LLN';
         }
 
+        $fev1 = $this->aNumero($p['mejor_fev1'] ?? null);
+        $fev1Lln = $this->aNumero($p['fev1_lln'] ?? null);
+
         return [
             'patron' => $patron,
             'calidad' => $calidad,
@@ -736,6 +803,7 @@ MENSAJES ANTERIORES DE ESTA MISMA VALORACIÓN (acumula lo dicho; no inventes que
             'restriccion' => $restriccion,
             'fev1_fvc' => ['mejor_pct' => $ratio, 'lln_pct' => $ratioLln],
             'fvc' => ['mejor_l' => $fvc, 'lln_l' => $fvcLln, 'pct_predicho' => $fvcPct],
+            'fev1' => ['mejor_l' => $fev1, 'lln_l' => $fev1Lln, 'pct_predicho' => $fev1Pct],
             'fev1_pct_predicho' => $fev1Pct,
             'gravedad_obstructiva' => match (true) {
                 $fev1Pct === null => null,
@@ -769,11 +837,17 @@ Eres un asistente de IA de apoyo al médico neumólogo de Medicina del Trabajo. 
 
 REGLAS
 - Usa EXCLUSIVAMENTE los hechos calculados por el sistema que aparecen abajo. No inventes valores ni agregues datos que no estén aquí.
+- Las cifras que cites deben salir de HECHOS. No uses cifras de ejemplo ni valores de otros estudios.
 - El patrón y la calidad ya fueron determinados por el sistema; no los cambies ni los repitas como texto dictaminado.
-- Cita los valores que sostienen cada afirmación (por ejemplo, "FEV1/FVC 77.9% contra LLN 75%").
+- El diagnóstico debe citar, con sus unidades, estos campos de HECHOS:
+  - FEV1 en litros: fev1.mejor_l, y su % del predicho: fev1.pct_predicho.
+  - Relación FEV1/FVC contra su LLN: fev1_fvc.mejor_pct y fev1_fvc.lln_pct.
+  - FVC en litros contra su LLN: fvc.mejor_l y fvc.lln_l, y su % del predicho: fvc.pct_predicho.
 - Si hay maniobras marcadas o valores limítrofes, menciónalos.
 - Recomendaciones: medidas generales según los hallazgos (seguimiento, cesación tabáquica si aplica, protección respiratoria si hay exposición). No prescribas medicamentos.
+- Si HECHOS trae fumador_detalle, tómalo en cuenta para las recomendaciones (cesación tabáquica, exposición). Redáctalo en lenguaje clínico, sin copiar la palabra "Sí" ni la frase "refiere".
 - Aptitud: solo una de estas tres, textual: "Apto", "Apto con restricciones", "No apto". Es una sugerencia; el médico decide.
+- Si el puesto evaluado no aparece en HECHOS, no lo supongas y menciónalo en "respuesta".
 {$bloquePaciente}
 {$bloqueHistorial}
 
@@ -1049,6 +1123,36 @@ PROMPT;
         return $n <= 1 ? round($n * 100, 1) : round($n, 1);
     }
 
+        /** Toma el nombre de la ecuación del texto del equipo y lo devuelve como está en el catálogo. */
+    private function referenciaCatalogo(?string $texto): ?string
+    {
+        if ($texto === null || trim($texto) === '') {
+            return null;
+        }
+        // Hankinson va primero: "Hankinson (NHANES III), 1999" también contiene "NHANES III"
+        foreach (['Hankinson', 'GLI-2012', 'Lloveras', 'Pellegrino', 'NHANES III'] as $catalogo) {
+            if (stripos($texto, $catalogo) !== false) {
+                return $catalogo;
+            }
+        }
+        return null;
+    }
+
+    /** Toma el criterio de interpretación del texto del equipo y lo devuelve como está en el ENUM. */
+    private function interpretacionCatalogo(?string $texto): ?string
+    {
+        if ($texto === null || trim($texto) === '') {
+            return null;
+        }
+        $limpio = fn (string $s) => strtoupper(str_replace(' ', '', $s));
+        foreach (['GOLD(2008)/Hardie', 'ATS/ERS 2021', 'GOLD-2023'] as $catalogo) {
+            if (str_contains($limpio($texto), $limpio($catalogo))) {
+                return $catalogo;
+            }
+        }
+        return null;
+    }
+
     private function enumOrNull(mixed $valor, array $permitidos): ?string
     {
         return in_array($valor, $permitidos, true) ? $valor : null;
@@ -1170,7 +1274,7 @@ PROMPT;
                 }
 
                 $partes = [[
-                    'text' => $promptEspirometria . "\n\nTEXTO COMPLETO DEL PDF:\n" . $textoNativo,
+                    'text' => $promptEspirometria . "\n\n" . $this->instruccionesDatosInforme() . "\n\nTEXTO COMPLETO DEL PDF:\n" . $textoNativo,
                 ]];
 
                 $paginaImagen = $this->renderizarPaginaPdfComoImagen($rutaCompleta);
@@ -1204,14 +1308,35 @@ PROMPT;
                     $resultado['maniobras'] = $tabla['maniobras'];
                 }
 
-                $resultado['fecha_prueba'] = $this->capturarPrimero($textoNativo, '/Fecha del test\s+(\d{2}\/\d{2}\/\d{4})/u');
-                $resultado['fumador_texto'] = $this->capturarPrimero($textoNativo, '/^Fumador\s+(.+)$/mu');
+                $resultado['datos_paciente'] = is_array($data['datos_paciente'] ?? null) ? $data['datos_paciente'] : [];
 
                 return $resultado;
             } catch (\Throwable $e) {
                 Log::error('Error al analizar espirometría', ['error' => $e->getMessage()]);
                 return null;
             }
+    }
+
+    /** Instrucciones para que la IA lea los datos del paciente del encabezado, sin posiciones fijas. */
+    private function instruccionesDatosInforme(): string
+    {
+        return <<<TXT
+    DATOS DEL PACIENTE Y DEL ESTUDIO (encabezado del informe). Busca cada dato por su significado: la etiqueta puede variar, estar en otro orden o en otro idioma.
+    - nombre: nombre completo tal como aparece en el informe (puede venir como "Apellido, Nombre").
+    - fecha_nacimiento: AAAA-MM-DD. Si el informe solo muestra la edad con una fecha entre paréntesis, usa esa fecha.
+    - sexo: "Masculino" o "Femenino" (puede aparecer como "Sexo" o "Sexo de nacimiento").
+    - empresa: empresa que remite al paciente ("Remitido por" o el nombre de la empresa en la línea de identificación).
+    - prescrito_por: médico que prescribe, si aparece.
+    - altura_cm y peso_kg: números.
+    - asma y epoc: "Sí" o "No", si aparecen.
+    - fumador_texto: solo el valor del campo "Fumador" (por ejemplo "Exfumador", "Sí" o "No"), sin comentarios.
+    - fumador_comentario: solo el texto de la línea "Comentario", tal como aparece. Si no hay comentario, null. No repitas el valor de Fumador aquí.
+    - fecha_prueba: AAAA-MM-DD.
+    - referencia_texto: ecuación de referencia del predicho, tal como aparece (por ejemplo "NHANES III" o "Hankinson").
+    - interpretacion_predicha_texto: criterio de interpretación, tal como aparece (por ejemplo "GOLD(2008)/Hardie").
+    Si un dato no aparece, usa null. No inventes datos.
+    Incluye todo esto dentro de la clave "datos_paciente" del JSON de respuesta.
+    TXT;
     }
 
     /**
@@ -1629,15 +1754,54 @@ PROMPT;
             return [];
         }
         $t = trim($texto);
-        $salida = ['fumador' => !preg_match('/^(EX|No)\b/iu', $t)];
+        $salida = ['fumador' => !preg_match('/^(ex|no)\b|^exfumador/iu', $t)];
 
-        if (preg_match('/(\d+)\s*Cigarrillo/iu', $t, $m)) {
+        // Un rango (1-2 cigarrillos) no es una cantidad exacta: no se guarda número
+        if (!preg_match('/\d\s*[-–]\s*\d/u', $t) && preg_match('/(\d+)\s*Cigarrillo/iu', $t, $m)) {
             $salida['cigarrillos_dia'] = (int) $m[1];
         }
+
         if (preg_match('/a[ñn]os de fumador\s*(\d+)/iu', $t, $m)) {
             $salida['anos_fumador'] = (int) $m[1];
         }
         return $salida;
+    }
+
+    private function textoOrNull(mixed $valor): ?string
+    {
+        $texto = is_string($valor) ? trim($valor) : '';
+        return $texto !== '' ? mb_substr($texto, 0, 255) : null;
+    }
+
+    private function siNo(mixed $valor): ?bool
+    {
+        $texto = mb_strtolower(trim((string) $valor));
+        if (in_array($texto, ['sí', 'si', 'yes', 'true'], true)) return true;
+        if (in_array($texto, ['no', 'false'], true)) return false;
+        return null;
+    }
+
+    /** Acepta AAAA-MM-DD; si la IA devuelve dd/mm/aaaa, lo convierte. */
+    private function fechaIso(mixed $valor): ?string
+    {
+        $texto = is_string($valor) ? trim($valor) : '';
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $texto) && \DateTime::createFromFormat('Y-m-d', $texto) !== false) {
+            return $texto;
+        }
+        return $this->fechaPrueba($texto);
+    }
+
+    /** "Díaz Canto, Sofía Alejandra" => "Sofía Alejandra Díaz Canto", el formato de la base. */
+    private function nombreDesdeInforme(mixed $valor): ?string
+    {
+        $nombre = $this->textoOrNull($valor);
+        if ($nombre === null) return null;
+
+        if (str_contains($nombre, ',')) {
+            [$apellidos, $nombres] = array_map('trim', explode(',', $nombre, 2));
+            $nombre = trim($nombres . ' ' . $apellidos);
+        }
+        return $nombre;
     }
 
     

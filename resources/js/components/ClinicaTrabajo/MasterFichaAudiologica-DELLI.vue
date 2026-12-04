@@ -417,12 +417,7 @@ export default {
 
   computed: {
     folioDelli() {
-      if (!this.form.hoja1.folio) {
-        const ano = new Date().getFullYear()
-        const random = String(Math.floor(Math.random() * 9000) + 1000)
-        return `AUD-${ano}-${random}`
-      }
-      return this.form.hoja1.folio
+      return this.form.hoja1.folio || ''
     },
     firmaAudiometria() {
       const h4 = this.form.hoja4
@@ -542,7 +537,7 @@ export default {
         // HOJA 1: Datos Básicos
         this.form.hoja1 = {
           ...this.form.hoja1,
-          folio: data.folio || this.form.hoja1.folio,
+          folio: this.form.hoja1.folio,
           nombre: data.nombre || '',
           fecha_nacimiento: data.fecha_nacimiento ? data.fecha_nacimiento.split('T')[0] : '', // Formato YYYY-MM-DD
           edad: calcularEdad(data.fecha_nacimiento),
@@ -832,6 +827,18 @@ export default {
           // Nuevo campo de Hoja 4 según Excel
           valoracion: ''
         }
+      }
+      this.fichaId = null
+      this.obtenerFolioSugerido()
+    },
+
+    async obtenerFolioSugerido() {
+      try {
+        const response = await clinicaTrabajo.get('/DelliAudiologia/create')
+        this.form.hoja1.folio = response.data.folio
+      } catch (error) {
+        console.error('No se pudo obtener el folio sugerido:', error)
+        this.form.hoja1.folio = ''
       }
     },
 
@@ -1160,10 +1167,7 @@ export default {
     if (this.pacienteId && this.pacienteId !== 'FichaDelliAudiologia') {
       await this.obtenerPacientes();
     } else {
-      // 3. SI NO HAY ID, ES UN REGISTRO NUEVO (Generar folio)
-      if (!this.form.hoja1.folio) {
-        this.form.hoja1.folio = this.folioDelli;
-      }
+  
     }
     
     // ESTA PARTE SIRVE COMO PARTE DONDE SE CARGAN LOS DATOS DE LA FICHA AUDIOLOGIA HISTORIA CLINICA///
@@ -1172,9 +1176,9 @@ export default {
         await this.cargarFicha(fichaParam)
       }
 
-    // Auto-generar folio si es nuevo
-    if (!this.form.hoja1.folio) {
-      this.form.hoja1.folio = this.folioDelli
+   // Folio sugerido por el servidor solo para registros nuevos
+    if (!this.fichaId && !this.form.hoja1.folio) {
+      await this.obtenerFolioSugerido()
     }
 
     // Inicializar valores por defecto para nuevos campos

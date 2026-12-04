@@ -87,10 +87,29 @@ class LectorEspirometriaExcel
         $resultado += $this->leerCalidadEInterpretacion($filas);
         $resultado['maniobras'] = array_values($maniobras);
         $resultado['advertencias'] = $this->validar($valores, $maniobras, $resultado);
-        $resultado['fecha_prueba'] = $this->leerCampoEtiqueta($filas, 'Fecha del test');
-        $resultado['fumador_texto'] = $this->leerCampoEtiqueta($filas, 'Fumador');
-
+       
         return $resultado;
+    }
+
+    /** Primeras filas de la hoja como texto, para que la IA lea el encabezado del informe. */
+    public function encabezadoComoTexto(string $rutaCompleta, int $maximoFilas = 25): string
+    {
+        $libro = IOFactory::load($rutaCompleta);
+        // formatData = true: las fechas salen como texto legible, no como número serial
+        $filas = $libro->getActiveSheet()->toArray(null, true, true, false);
+
+        $lineas = [];
+        foreach (array_slice($filas, 0, $maximoFilas) as $fila) {
+            $celdas = array_values(array_filter(
+                array_map(fn ($c) => $this->normalizarTexto($c), $fila),
+                fn ($c) => $c !== ''
+            ));
+            if ($celdas !== []) {
+                $lineas[] = implode(' | ', $celdas);
+            }
+        }
+
+        return implode("\n", $lineas);
     }
 
     /**
@@ -179,6 +198,27 @@ class LectorEspirometriaExcel
         foreach ($filas as $fila) {
             if ($this->normalizarTexto($fila[0] ?? null) === $etiqueta) {
                 return $fila[2] ?? null;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Busca la etiqueta en cualquier columna y devuelve el primer texto a su derecha.
+     * Hace falta porque en el Excel "Predicho" y "Interpretación" están en la columna O, no en A.
+     */
+    private function leerCampoEtiquetaLibre(array $filas, string $etiqueta): ?string
+    {
+        foreach ($filas as $fila) {
+            foreach ($fila as $indice => $celda) {
+                if ($this->normalizarTexto($celda) !== $etiqueta) {
+                    continue;
+                }
+                for ($j = $indice + 1; $j < count($fila); $j++) {
+                    if (is_string($fila[$j]) && trim($fila[$j]) !== '') {
+                        return trim($fila[$j]);
+                    }
+                }
             }
         }
         return null;

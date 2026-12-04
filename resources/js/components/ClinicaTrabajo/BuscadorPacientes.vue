@@ -80,6 +80,24 @@
             </div>
           </div>
         </div>
+        <div v-if="tipoEvaluacion === 'espirometria'" class="row mb-3">
+          <div class="col-12">
+            <button type="button" class="btn btn-outline-primary" @click="$refs.inputLoteEspirometria.click()" :disabled="procesandoLote">
+              <i class="fas fa-layer-group mr-1"></i> Múltiples Estudios Espirometría
+            </button>
+            <input ref="inputLoteEspirometria" type="file" multiple accept=".pdf,.xls,.xlsx" hidden @change="iniciarLoteEspirometria" />
+            <small class="text-muted d-block mt-1">Hasta 50 reportes. Cada uno queda como borrador para revisión.</small>
+            <div v-if="procesandoLote" class="rl-lote-prog mt-2">
+              <div class="d-flex justify-content-between small mb-1">
+                <span><i class="fas fa-spinner fa-spin mr-1"></i> Procesando reportes con IA</span>
+                <strong>{{ progresoLote.hechos }} de {{ progresoLote.total }} · {{ porcentajeLote }}%</strong>
+              </div>
+              <div class="rl-lote-bar">
+                <div class="rl-lote-fill" :style="{ width: porcentajeLote + '%' }"></div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -208,6 +226,7 @@
 
 <script>
 import clinicaTrabajo from '@/services/ApiServiceClinicaTrabajo'
+import Swal from 'sweetalert2'
 
 export default {
   name: 'BuscadorPacientes',
@@ -220,6 +239,8 @@ export default {
       empresas: [],
       cargando: false,
       cargandoEmpresas: false,
+      procesandoLote: false,
+      progresoLote: { hechos: 0, total: 0, avance: 0 },
       debounceTimer: null,
       
       // Paginación
@@ -262,6 +283,10 @@ export default {
         paginas.push(i)
       }
       return paginas
+    },
+    porcentajeLote() {
+      const { avance, total } = this.progresoLote
+      return total ? Math.min(100, Math.round((avance / total) * 100)) : 0
     }
   },
   methods: {
@@ -324,25 +349,33 @@ export default {
     },
 
     iniciarEvaluacion(paciente) {
-  // 1. Validar que haya un tipo seleccionado
-  if (!this.tipoEvaluacion) {
-    alert('⚠️ Por favor, seleccione un tipo de evaluación antes de continuar.')
-    return
-  }
+      // 1. Validar que haya un tipo seleccionado
+      if (!this.tipoEvaluacion) {
+        alert('⚠️ Por favor, seleccione un tipo de evaluación antes de continuar.')
+        return
+      }
 
-  // 2. Buscar la configuración del tipo seleccionado
-  const tipo = this.tiposEvaluacion.find(t => t.value === this.tipoEvaluacion)
-  if (!tipo) return
+      // 2. Buscar la configuración del tipo seleccionado
+      const tipo = this.tiposEvaluacion.find(t => t.value === this.tipoEvaluacion)
+      if (!tipo) return
 
-  // 3. Construir la URL de forma segura (asegura que empiece con /)
-  const rutaBase = tipo.ruta.startsWith('/') ? tipo.ruta : `/${tipo.ruta}`
-  const urlCompleta = `${rutaBase}/${paciente.id}`
-  
-  console.log('🚀 Redirigiendo a:', urlCompleta)
-  
-  // 4. Redirigir
-  window.location.href = urlCompleta
-},
+      // 3. Construir la URL de forma segura (asegura que empiece con /)
+      const rutaBase = tipo.ruta.startsWith('/') ? tipo.ruta : `/${tipo.ruta}`
+      const urlCompleta = `${rutaBase}/${paciente.id}`
+      
+      console.log('🚀 Redirigiendo a:', urlCompleta)
+      
+      // 4. Mostrar splash y redirigir
+      Swal.fire({
+        title: 'Abriendo evaluación',
+        text: paciente.nombre || 'Paciente',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        showConfirmButton: false,
+        didOpen: () => Swal.showLoading()
+      })
+      window.location.href = urlCompleta
+    },
 
     limpiarFiltros() {
       this.busqueda = ''
@@ -380,7 +413,95 @@ export default {
     getEtiqueta(tipo) {
       const t = this.tiposEvaluacion.find(x => x.value === tipo)
       return t ? t.label : (tipo || 'Sin tipo')
-    }
+    },
+
+    generarLoteId() {
+      if (window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID()
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+        const r = Math.random() * 16 | 0
+        return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16)
+      })
+    },
+
+    async iniciarLoteEspirometria(event) {
+      const archivos = Array.from(event.target.files || [])
+      event.target.value = ''
+      if (!archivos.length) return
+      if (archivos.length > 50) {
+        alert('Puedes subir hasta 50 reportes a la vez.')
+        return
+      }
+
+      const loteId = this.generarLoteId()
+      let siguiente = 0
+      const noGuardados = []   // archivos cuyo borrador no se pudo crear
+      const sinDictamen = []   // archivos guardados pero sin dictamen de la IA
+      this.procesandoLote = true
+      this.progresoLote = { hechos: 0, total: archivos.length, avance: 0 }
+
+      // Cada archivo tiene 3 etapas: lectura con IA, guardado del borrador y dictamen
+      const avanzar = () => { this.progresoLote.avance += 1 / 3 }
+
+      const trabajador = async () => {
+        while (siguiente < archivos.length) {
+          const archivo = archivos[siguiente++]
+          const payload = { lote_id: loteId, archivo_nombre: archivo.name }
+
+          // Etapa 1: lectura del reporte con IA
+          try {
+            const fd = new FormData()
+            fd.append('archivo', archivo)
+            const { data } = await clinicaTrabajo.post('/espirometria-importar', fd)
+            if (data.success) {
+              payload.datos_ia = data.data
+            } else {
+              payload.error_mensaje = data.message || 'No se pudo procesar el archivo'
+            }
+          } catch (error) {
+            payload.error_mensaje = error.response?.data?.message || error.message
+          }
+          avanzar()
+
+          // Etapa 2: guardar el borrador
+          let creado = null
+          try {
+            const { data } = await clinicaTrabajo.post('/espirometria-borradores', payload)
+            creado = data
+          } catch (error) {
+            noGuardados.push(`${archivo.name} (${error.response?.data?.message || error.message})`)
+          }
+          avanzar()
+
+          // Etapa 3: dictamen de la IA
+          if (creado && !payload.error_mensaje && creado.id) {
+            try {
+              await clinicaTrabajo.post(`/espirometria-borradores/${creado.id}/dictamen`)
+            } catch (error) {
+              sinDictamen.push(archivo.name)
+            }
+          }
+          avanzar()
+
+          this.progresoLote.hechos++
+          this.progresoLote.avance = this.progresoLote.hechos
+        }
+      }
+
+      // 5 en paralelo, igual que la prueba de tiempos
+      await Promise.all(Array.from({ length: 5 }, trabajador))
+      this.procesandoLote = false
+
+      const avisos = []
+      if (noGuardados.length) {
+        avisos.push(`No se guardaron ${noGuardados.length} archivo(s), vuelve a subirlos:\n- ${noGuardados.join('\n- ')}`)
+      }
+      if (sinDictamen.length) {
+        avisos.push(`Sin dictamen de la IA (${sinDictamen.length}): se puede generar al revisarlos.\n- ${sinDictamen.join('\n- ')}`)
+      }
+      if (avisos.length) alert(avisos.join('\n\n'))
+
+      window.location.href = `/espirometria-lote/${loteId}`
+    },
   },
   mounted() {
     this.cargarEmpresas()
@@ -448,4 +569,8 @@ export default {
   background-color: #fff;
   border-color: #dee2e6;
 }
+
+.rl-lote-bar { height: 12px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+.rl-lote-fill { height: 100%; background: linear-gradient(90deg, #2563eb, #60a5fa); transition: width .3s ease; }
+
 </style>

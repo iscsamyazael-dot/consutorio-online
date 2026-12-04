@@ -350,6 +350,7 @@
 
 <script>
 import ApiServiceClinicaTrabajo from '@/services/ApiServiceClinicaTrabajo.js'
+import Swal from 'sweetalert2'
 
 export default {
   props: {
@@ -492,6 +493,26 @@ export default {
 
       } catch (error) {
         console.error('Error al guardar empresa:', error);
+
+        if (error.response && error.response.status === 409) {
+          const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+          }[c]));
+
+          const candidatos = error.response.data.candidatos || [];
+          const lista = candidatos
+            .map(c => `${esc(c.razon_social)} · RFC: ${esc(c.rfc || 'Sin RFC')} · ${esc(c.motivo)}`)
+            .join('<br>');
+
+          Swal.fire({
+            icon: 'warning',
+            title: 'Posible empresa existente',
+            html: `${esc(error.response.data.message)}<br><br>${lista}`,
+            confirmButtonText: 'Aceptar',
+            confirmButtonColor: '#0061f2'
+          });
+          return;
+        }
 
         if (error.response && error.response.data) {
           if (error.response.status === 422 && error.response.data.errors) {

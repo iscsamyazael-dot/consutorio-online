@@ -330,7 +330,7 @@ export default {
   data() {
     return {
       form: this.modelValue || {
-        folio: this.generarFolio(),
+        
         tipo_evaluacion: '',
         fecha_evaluacion: new Date().toISOString().split('T')[0],
         hora_evaluacion: '',
@@ -380,14 +380,7 @@ export default {
     }
   },
   methods: {
-    generarFolio() {
-      const fecha = new Date()
-      const ano = fecha.getFullYear()
-      const mes = String(fecha.getMonth() + 1).padStart(2, '0')
-      const dia = String(fecha.getDate()).padStart(2, '0')
-      const numero = String(Math.floor(Math.random() * 10000)).padStart(4, '0')
-      return `MED-${ano}${mes}${dia}-${numero}`
-    }
+    
   },
   watch: {
     modelValue(newVal) {

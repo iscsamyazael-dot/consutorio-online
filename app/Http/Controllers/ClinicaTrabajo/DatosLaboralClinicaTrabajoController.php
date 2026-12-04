@@ -85,6 +85,26 @@ class DatosLaboralClinicaTrabajoController extends Controller
                 }
             }
 
+            // La base solo permite una asignación por paciente (uk_datoslaborales_paciente)
+            $yaTieneAsignacion = DatosLaboral::where('paciente_id', $paciente->id)->exists();
+            if ($yaTieneAsignacion) {
+                throw ValidationException::withMessages([
+                    'paciente_id' => ['Este paciente ya tiene una asignación laboral. Edítala en lugar de crear otra.']
+                ]);
+            }
+
+            // Evitar número de empleado repetido dentro de la misma empresa
+            if (!empty($validated['numero_empleado'])) {
+                $numeroRepetido = DatosLaboral::where('empresa_cliente_id', $validated['empresa_cliente_id'])
+                    ->where('numero_empleado', $validated['numero_empleado'])
+                    ->exists();
+                if ($numeroRepetido) {
+                    throw ValidationException::withMessages([
+                        'numero_empleado' => ['Ese número de empleado ya existe en esta empresa.']
+                    ]);
+                }
+            }
+
             // Create asignacion
             $asignacionData = [
                 'paciente_id' => $paciente->id,
@@ -180,6 +200,19 @@ class DatosLaboralClinicaTrabajoController extends Controller
                 $puesto = PuestoTrabajo::find($validated['puesto_trabajo_id']);
                 if (!$puesto || $puesto->empresa_cliente_id != $empresa->id) {
                     throw ValidationException::withMessages(['puesto_trabajo_id' => ['El puesto no pertenece a la empresa seleccionada.']]);
+                }
+            }
+            
+            // Evitar número de empleado repetido dentro de la misma empresa (excluyendo este registro)
+            if (!empty($validated['numero_empleado'])) {
+                $numeroRepetido = DatosLaboral::where('empresa_cliente_id', $datosLaboral->empresa_cliente_id)
+                    ->where('numero_empleado', $validated['numero_empleado'])
+                    ->where('id', '!=', $datosLaboral->id)
+                    ->exists();
+                if ($numeroRepetido) {
+                    throw ValidationException::withMessages([
+                        'numero_empleado' => ['Ese número de empleado ya existe en esta empresa.']
+                    ]);
                 }
             }
 

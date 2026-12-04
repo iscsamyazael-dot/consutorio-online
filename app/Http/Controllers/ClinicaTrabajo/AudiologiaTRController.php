@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use App\Services\ClinicaTrabajo\IAServiceAudiologiaTR;
 use App\Services\ClinicaTrabajo\GraficasAudiologia;
+use Illuminate\Support\Str;
 
 class AudiologiaTRController extends Controller
 {
@@ -54,13 +55,13 @@ class AudiologiaTRController extends Controller
     /**
      * GET /clinica/audiologia/tr/create
      * Devuelve el folio SUGERIDO para el formulario nuevo.
-     * (El folio definitivo se genera en store con lockForUpdate)
+     * El folio definitivo se genera en store con el id de la ficha
      */
     public function create(): JsonResponse
     {
         return response()->json([
             'success' => true,
-            'folio' => $this->siguienteFolio(),
+            'folio' => $this->folioSugerido(),
         ]);
     }
 
@@ -270,61 +271,44 @@ class AudiologiaTRController extends Controller
         ]);
     }
 
-    // =========================================================
-    // MÉTODOS PRIVADOS — GENERACIÓN DE FOLIO
-    // =========================================================
-
     /**
-     * Genera el siguiente folio TR-AAAA-NNNN.
-     * Con $bloquear = true debe llamarse dentro de una transacción.
-     */
-    private function siguienteFolio(bool $bloquear = false): string
-    {
-        $prefijo = 'TR-' . now()->year . '-';
-        $consulta = FichaAudiologiaTR::where('folio', 'like', $prefijo . '%')
-            ->orderByDesc('folio');
-
-        if ($bloquear) {
-            $consulta->lockForUpdate();
-        }
-
-        $ultimo = $consulta->value('folio');
-        $siguiente = $ultimo ? ((int) substr($ultimo, strlen($prefijo))) + 1 : 1;
-
-        return $prefijo . str_pad((string) $siguiente, 4, '0', STR_PAD_LEFT);
-    }
-
-    /**
-     * Crea la ficha con folio TR-AAAA-NNNN.
-     * Si dos guardados chocan en el folio (índice único, error 1062), reintenta hasta 3 veces.
+     * Crea la ficha con folio TR-AAAA-NNNN, donde NNNN es el id autoincrementable.
+     * Se guarda primero con folio temporal y después se asigna el definitivo.
      */
     private function crearConFolio(array $columnas, array $payload, int $medicoId): FichaAudiologiaTR
     {
-        for ($intento = 1; ; $intento++) {
-            try {
-                return DB::transaction(function () use ($columnas, $payload, $medicoId) {
-                    $folio = $this->siguienteFolio(true);
+        return DB::transaction(function () use ($columnas, $payload, $medicoId) {
+            $ficha = new FichaAudiologiaTR(array_merge($columnas, [
+                'folio' => 'TMP' . Str::random(8),
+                'user_id' => Auth::id(),
+            ]));
+            $ficha->save();
 
-                    $ficha = new FichaAudiologiaTR(array_merge($columnas, [
-                        'folio' => $folio,
-                        'user_id' => Auth::id(),
-                    ]));
+            $ficha->folio = $this->formatearFolio($ficha->id);
+            $ficha->datos_json = json_encode(array_merge($payload, [
+                'folio' => $ficha->folio,
+                'medico_id' => $medicoId,
+                'tipo_evaluacion' => 'examen_tr_2026',
+            ]));
+            $ficha->save();
 
-                    $ficha->datos_json = json_encode(array_merge($payload, [
-                        'folio' => $folio,
-                        'medico_id' => $medicoId,
-                        'tipo_evaluacion' => 'examen_tr_2026',
-                    ]));
+            return $ficha;
+        });
+    }
 
-                    $ficha->save();
-                    return $ficha;
-                });
-            } catch (QueryException $e) {
-                if (($e->errorInfo[1] ?? null) !== 1062 || $intento >= 3) {
-                    throw $e;
-                }
-            }
-        }
+    private function formatearFolio(int $id): string
+    {
+        return 'TR-' . now()->year . '-' . str_pad((string) $id, 4, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * Folio sugerido para el formulario nuevo: el próximo id según la tabla.
+     */
+    private function folioSugerido(): string
+    {
+        $tabla = DB::selectOne("SHOW TABLE STATUS LIKE 'examenes_audiologia_tr'");
+
+        return $this->formatearFolio((int) ($tabla->Auto_increment ?? 1));
     }
 
     // =========================================================

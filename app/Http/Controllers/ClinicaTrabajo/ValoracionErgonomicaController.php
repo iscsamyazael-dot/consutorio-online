@@ -401,11 +401,10 @@ class ValoracionErgonomicaController extends Controller
     }
 
     /**
-     * Crea la valoración con folio ERG-AAAA-NNNN. Si dos guardados chocan
-     * en el mismo folio (índice único), reintenta hasta 3 veces.
+     * Crea la valoración con folio ERG-AAAA-NNNN, donde NNNN es el id autoincrementable
+     * del registro, así que el número no reinicia al cambiar de año.
+     * El folio se asigna dentro de la transacción; no requiere bloqueo ni reintento.
      */
-
-    /** Siguiente folio del año. Debe llamarse dentro de una transacción. */
     private function crearConFolio(array $validated, array $extra): ValoracionErgonomica
     {
         return DB::transaction(function () use ($validated, $extra) {
@@ -441,7 +440,6 @@ class ValoracionErgonomicaController extends Controller
     }
 
     // Solo para mostrar el folio sugerido en el formulario nuevo; el definitivo se asigna al guardar
-        // Solo para mostrar el folio sugerido en el formulario nuevo; el definitivo se asigna al guardar
     private function siguienteFolio(): string
     {
         // MySQL 8 cachea las estadísticas de la tabla; sin esto devuelve un AUTO_INCREMENT viejo

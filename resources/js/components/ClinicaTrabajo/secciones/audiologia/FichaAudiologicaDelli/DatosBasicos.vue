@@ -337,13 +337,6 @@ export default {
   },
   mounted() {
     // Generar folio si es nuevo
-    if (!this.localData.folio) {
-      const ano = new Date().getFullYear()
-      const random = String(Math.floor(Math.random() * 9000) + 1000)
-      this.localData.folio = `AUD-${ano}-${random}`
-      this.emitChange()
-    }
-    
     if (this.modelValue && Object.keys(this.modelValue).length > 0) {
       this.localData = { ...this.modelValue }
     }
