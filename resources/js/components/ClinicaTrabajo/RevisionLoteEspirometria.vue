@@ -50,7 +50,7 @@
               :class="{ on: filtroAptitud === op.valor }"
               @click="filtroAptitud = op.valor"
             >
-              <i v-if="op.valor" class="rl-fico" :class="[iconoAptitud(op.valor), colorAptitud(op.valor)]"></i>{{ op.etiqueta }}
+              <i v-if="op.valor" class="rl-fico" :class="[iconoAptitud(op.valor), colorAptitud(op.valor)]"></i>{{ op.etiqueta }} ({{ contarAptitud(op.valor) }})
             </button>
           </div>
         </div>
@@ -66,7 +66,7 @@
 
       <!-- TABLA -->
       <div class="card-body p-0">
-        <div class="table-responsive" style="max-height: 360px; overflow-y: auto;">
+        <div class="table-responsive">
           <table class="table table-sm mb-0 align-middle rl-table">
             <thead>
               <tr>
@@ -736,6 +736,15 @@ export default {
 
     contarSemaforo(color) {
       return this.borradores.filter(b => this.semaforo(b) === color).length
+    },
+
+    contarAptitud(valor) {
+      return this.borradores.filter(b => {
+        if (valor === '') return true
+        const aptitud = this.aptitudDe(b)
+        if (valor === 'sin') return aptitud === ''
+        return aptitud === valor
+      }).length
     },
 
     accionDe(borrador, tipo) {
