@@ -232,6 +232,7 @@ class IAServiceEspirometria
             'fecha_prueba' => $this->fechaIso($p['fecha_prueba'] ?? null),
             'sexo' => in_array($p['sexo'] ?? null, ['Masculino', 'Femenino'], true) ? $p['sexo'] : null,
             'empresa' => $this->textoOrNull($p['empresa'] ?? null),
+            'puesto' => $this->textoOrNull($p['puesto'] ?? null),
             'remitido_por' => $this->textoOrNull($p['empresa'] ?? null),
             'prescrito_por' => $this->textoOrNull($p['prescrito_por'] ?? null),
             'altura_cm' => $this->aNumero($p['altura_cm'] ?? null),
@@ -1326,6 +1327,7 @@ PROMPT;
     - fecha_nacimiento: AAAA-MM-DD. Si el informe solo muestra la edad con una fecha entre paréntesis, usa esa fecha.
     - sexo: "Masculino" o "Femenino" (puede aparecer como "Sexo" o "Sexo de nacimiento").
     - empresa: empresa que remite al paciente ("Remitido por" o el nombre de la empresa en la línea de identificación).
+    - puesto: puesto de trabajo del paciente, tal como aparece en el informe; null si el informe no lo muestra. No lo deduzcas de la empresa ni de otros datos.
     - prescrito_por: médico que prescribe, si aparece.
     - altura_cm y peso_kg: números.
     - asma y epoc: "Sí" o "No", si aparecen.

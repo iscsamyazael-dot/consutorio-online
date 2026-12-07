@@ -1,5 +1,10 @@
 <template>
   <div class="revision-lote-espirometria">
+    <div class="rl-volver-wrap">
+      <button type="button" class="rl-volver" @click="volverBuscador">
+        <i class="fas fa-arrow-left"></i> Volver
+      </button>
+    </div>
      <!-- LISTA DEL LOTE -->
     <div class="card shadow-sm mb-3 rl-card">
       <div class="rl-hdr d-flex justify-content-between align-items-center flex-wrap">
@@ -1276,6 +1281,10 @@ export default {
       return '#f3f4f6'; // Gris claro por defecto
     },
 
+    volverBuscador() {
+      window.location.href = '/buscador-pacientes-clinicaTrabajo'
+    },
+
   }
 }
 </script>
@@ -1450,6 +1459,31 @@ export default {
 
 @media (max-width: 768px) {
   .rl-dup-grid { grid-template-columns: 1fr; }
+}
+
+.rl-volver-wrap {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -66px;
+  margin-bottom: 18px;
+}
+
+.rl-volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff;
+  border: 1.5px solid #1E88E5;
+  color: #1E88E5;
+  border-radius: 999px;
+  padding: 8px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .2s ease;
+}
+.rl-volver:hover {
+  background: #e3f2fd;
 }
 
 </style>

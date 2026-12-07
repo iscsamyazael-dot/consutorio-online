@@ -63,6 +63,6 @@ export function actualizarSplashAnillo(hechos, total) {
 
 // Mantiene el 100% visible un momento antes de cerrar
 export async function cerrarSplashAnillo() {
-  await new Promise(resolve => setTimeout(resolve, 900))
+  await new Promise(resolve => setTimeout(resolve, 1200))
   Swal.close()
 }

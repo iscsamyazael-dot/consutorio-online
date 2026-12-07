@@ -295,10 +295,14 @@ class EspirometriaBorradorController extends Controller
                     'fecha_nacimiento' => $general['fecha_nacimiento'] ?? null,
                     'genero' => $this->generoDesdeInforme($general['sexo'] ?? null),
                 ]);
-
+            
+            $puestoId = $this->resolverPuesto($general['puesto'] ?? null, $empresa->id);
+            $this->guardarDatosLaborales($paciente->id, $empresa->id, $puestoId, $general);
+            
             $datosValoracion = [
                 'paciente_id' => $paciente->id,
                 'empresa_cliente_id' => $empresa->id,
+                'puesto_trabajo_id' => $puestoId,
                 'medico_id' => $medico->id,
                 'tipo_evaluacion' => 'ingreso',
                 'fecha_valoracion' => $general['fecha_prueba'] ?? now()->toDateString(),
@@ -440,5 +444,61 @@ class EspirometriaBorradorController extends Controller
                 'razon_social' => $datosGenerales['empresa'] ?? null,
             ]),
         ];
+    }
+
+    
+    /**
+     * Devuelve el id del puesto dentro de la empresa. Si el reporte no trae puesto, devuelve null.
+     * Si el puesto no existe en esa empresa, lo crea.
+     */
+    private function resolverPuesto(?string $nombre, int $empresaId): ?int
+    {
+        $nombre = trim((string) $nombre);
+        if ($nombre === '') {
+            return null;
+        }
+
+        $id = DB::table('puestos_trabajo')
+            ->where('empresa_cliente_id', $empresaId)
+            ->whereRaw('LOWER(nombre) = ?', [mb_strtolower($nombre)])
+            ->value('id');
+
+        if ($id) {
+            return (int) $id;
+        }
+
+        return (int) DB::table('puestos_trabajo')->insertGetId([
+            'empresa_cliente_id' => $empresaId,
+            'nombre' => mb_substr($nombre, 0, 255),
+        ]);
+    }
+
+    /**
+     * Crea o actualiza datos_laborales del paciente (paciente_id es único).
+     * El puesto solo se sobrescribe si el reporte lo trae.
+     */
+    private function guardarDatosLaborales(int $pacienteId, int $empresaId, ?int $puestoId, array $general): void
+    {
+        $valores = [
+            'empresa_cliente_id' => $empresaId,
+            'updated_at' => now(),
+        ];
+        if ($puestoId !== null) {
+            $valores['puesto_trabajo_id'] = $puestoId;
+        }
+        if (!empty($general['id_empleado'])) {
+            $valores['numero_empleado'] = $general['id_empleado'];
+        }
+
+        $existe = DB::table('datos_laborales')->where('paciente_id', $pacienteId)->exists();
+
+        if ($existe) {
+            DB::table('datos_laborales')->where('paciente_id', $pacienteId)->update($valores);
+        } else {
+            DB::table('datos_laborales')->insert($valores + [
+                'paciente_id' => $pacienteId,
+                'created_at' => now(),
+            ]);
+        }
     }
 }
