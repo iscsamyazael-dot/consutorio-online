@@ -628,14 +628,14 @@ export default {
       const nuevos = {}
 
       for (const campo in resto) {
-        if (this.estaVacio(actual[campo])) {
+        if (this.estaVacio(actual[campo]) || this.camposSugeridos.includes(campo)) {
           nuevos[campo] = resto[campo]
         }
       }
 
-      // La aptitud nunca se preselecciona: solo se muestra como sugerencia
-      if (aptitud && this.estaVacio(actual.aptitud)) {
-        this.aptitudSugerida = aptitud
+      // La aptitud sugerida se marca; el médico puede cambiarla y debe confirmar el dictamen
+      if (aptitud && (this.estaVacio(actual.aptitud) || this.camposSugeridos.includes('aptitud'))) {
+        nuevos.aptitud = aptitud
       }
 
       if (Object.keys(nuevos).length > 0) {
@@ -644,7 +644,7 @@ export default {
         this.form.interpretacion = { ...actual, ...nuevos }
       }
 
-      if (Object.keys(nuevos).length > 0 || this.aptitudSugerida) {
+      if (Object.keys(nuevos).length > 0) {
         this.dictamenPendiente = true
         this.dictamenConfirmado = false
       }

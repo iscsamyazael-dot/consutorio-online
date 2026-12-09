@@ -26,6 +26,12 @@ class EspirometriaBorradorController extends Controller
         if ($request->filled('estado')) {
             $consulta->where('estado', $request->estado);
         }
+        if ($request->boolean('pendientes')) {
+            $consulta->whereIn('estado', [
+                EspirometriaBorrador::ESTADO_EN_REVISION,
+                EspirometriaBorrador::ESTADO_ERROR,
+            ]);
+        }
 
         $borradores = $consulta->get();
 
@@ -55,6 +61,25 @@ class EspirometriaBorradorController extends Controller
         });
 
         return response()->json(['success' => true, 'data' => $borradores]);
+    }
+
+    /** Lotes con borradores pendientes (en revisión o con error), para que el médico los retome. */
+    public function lotesPendientes(Request $request)
+    {
+        $lotes = EspirometriaBorrador::query()
+            ->whereIn('estado', ['en_revision', 'error'])
+            ->selectRaw("
+                lote_id,
+                SUM(estado = 'en_revision') AS en_revision,
+                SUM(estado = 'error') AS errores,
+                MIN(created_at) AS creado_en,
+                MAX(updated_at) AS actualizado_en
+            ")
+            ->groupBy('lote_id')
+            ->orderByDesc('creado_en')
+            ->get();
+
+        return response()->json(['success' => true, 'data' => $lotes]);
     }
 
     public function store(Request $request)
@@ -242,6 +267,12 @@ class EspirometriaBorradorController extends Controller
             $datos['dictamen']['campos_completados']['interpretacion'] ?? [],
             $datos['interpretacion'] ?? []
         );
+
+        // El patrón sale de los criterios objetivos (FEV1/FVC contra LLN), no del texto libre del equipo
+        $patronCriterio = $datos['dictamen']['campos_completados']['interpretacion']['interpretacion_sistema'] ?? null;
+        if ($patronCriterio !== null) {
+            $interpretacion['interpretacion_sistema'] = $patronCriterio;
+        }
 
         // Mismos motivos rojos que la lista: si algo falta, no se guarda nada
         $faltantes = [];

@@ -510,6 +510,7 @@ Route::middleware('auth')->group(function () {
             Route::post('espirometria-importar', [ValoracionEspirometriaController::class, 'importarArchivo'])->name('espirometria.importar');
             Route::get('espirometria-imprimir/{id}', [ValoracionEspirometriaController::class, 'imprimir'])->name('espirometria.imprimir');
             Route::post('espirometria-consultarIA', [ValoracionEspirometriaController::class, 'consultarIA'])->name('espirometria.consultarIA');
+            Route::get('espirometria-borradores/lotes-pendientes', [EspirometriaBorradorController::class, 'lotesPendientes']);
             Route::resource('espirometria-borradores', EspirometriaBorradorController::class)->parameters(['espirometria-borradores' => 'borrador'])->except(['create', 'edit']);
             Route::post('espirometria-borradores/{borrador}/confirmar-expediente', [EspirometriaBorradorController::class, 'confirmarExpediente'])
                  ->name('espirometria-borradores.confirmar-expediente');

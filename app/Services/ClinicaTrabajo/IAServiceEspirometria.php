@@ -8,6 +8,7 @@ use Smalot\PdfParser\Parser as PdfParser;
 use App\Services\Terminologia\DiccionarioMedico;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 /**
  * Servicio de IA del submódulo de Espirometría.
@@ -29,6 +30,8 @@ class IAServiceEspirometria
     private const MODELO = 'gemini-3.5-flash-lite';
     private const MAX_MENSAJES_HISTORIAL = 10;
     private const MAX_TOKENS_ENTRADA = 20000;
+    /** Punto de corte PIF/PEF validado por el neumólogo. Mientras sea null, el cociente solo se informa. */
+    private const UMBRAL_PIF_PEF = null;
 
     /** Palabras que indican que un booleano se dictó (ej. "niega asma" -> asma false). */
     private const PALABRAS_BOOLEANOS = [
@@ -352,7 +355,7 @@ REGLAS
 NOMBRES DE CAMPOS PERMITIDOS
 - datosGenerales: fecha_nacimiento (AAAA-MM-DD), altura_cm, peso_kg, peso_ideal_kg, sexo (Masculino|Femenino), origen_etnico (Hispano|Caucásico|Afrodescendiente|Otro), id_empleado, empresa, remitido_por, prescrito_por, fumador, cigarrillos_dia, anos_fumador, asma, epoc, antecedente_covid, rinitis_alergica, tuberculosis, neumonia_previa, comentarios.
 - parametrosFVL: referencia (NHANES III|GLI-2012|Hankinson|Lloveras|Pellegrino), interpretacion_predicha (GOLD(2008)/Hardie|ATS/ERS 2021|GOLD-2023), fvc_pred, fvc_lln, fev1_pred, fev1_lln, fev1_fvc_pred, fev1_fvc_lln, fef25_75_pred, fef25_75_lln, pef_pred, pef_lln, fivc_pred, fivc_lln, pif_pred, pif_lln, eotv_pred, eotv_lln, bev_pred, bev_lln, mejor_fvc, mejor_fev1, mejor_fev1_fvc, mejor_fef25_75, mejor_pef, mejor_fivc, mejor_pif, mejor_eotv, mejor_bev, mejor_fet, fev1_var_l, fvc_var_l, calidad_fev1, calidad_fvc (A|B|C|D|E|F|U).
-- interpretacion: calidad_sesion (A|B|C|D|E|F|U), interpretacion_sistema (Espirometría Normal|Patrón Obstructivo|Patrón Restrictivo|Patrón Mixto|Prueba no válida), diagnostico_medico, aptitud (Apto|Apto con restricciones|No apto), recomendaciones, edad_pulmonar, seguimiento_requerido, plazo_proximo_seguimiento (AAAA-MM-DD).
+- interpretacion: calidad_sesion (A|B|C|D|E|F|U), interpretacion_sistema (Espirometría Normal|Patrón Obstructivo|Patrón Restrictivo|Patrón Mixto|Patrón PRISm|Prueba no válida), diagnostico_medico, aptitud (Apto|Apto con restricciones|No apto), recomendaciones, edad_pulmonar, seguimiento_requerido, plazo_proximo_seguimiento (AAAA-MM-DD).
 
 Devuelve EXCLUSIVAMENTE este JSON, sin Markdown ni texto adicional:
 {"respuesta": "texto para el médico", "campos_completados": {"datosGenerales": {}, "parametrosFVL": {}, "interpretacion": {}}}
@@ -487,7 +490,7 @@ MENSAJES ANTERIORES DE ESTA MISMA VALORACIÓN (acumula lo dicho; no inventes que
             ],
             'interpretacion' => [
                 'calidad_sesion' => ['enum', $calidades],
-                'interpretacion_sistema' => ['enum', ['Espirometría Normal', 'Patrón Obstructivo', 'Patrón Restrictivo', 'Patrón Mixto', 'Prueba no válida']],
+                'interpretacion_sistema' => ['enum', ['Espirometría Normal', 'Patrón Obstructivo', 'Patrón Restrictivo', 'Patrón Mixto', 'Patrón PRISm', 'Prueba no válida']],
                 'diagnostico_medico' => ['text', 4000],
                 'aptitud' => ['enum', ['Apto', 'Apto con restricciones', 'No apto']],
                 'recomendaciones' => ['text', 4000],
@@ -700,6 +703,10 @@ MENSAJES ANTERIORES DE ESTA MISMA VALORACIÓN (acumula lo dicho; no inventes que
 
         $criterios = $this->criteriosObjetivos($contexto['parametrosFVL'] ?? []);
         $criterios['fumador_detalle'] = $contexto['datosGenerales']['fumador_detalle'] ?? null;
+        $criterios['interpretacion_equipo'] = $contexto['interpretacion']['interpretacion_equipo'] ?? null;
+        $criterios['puesto'] = $contexto['datosGenerales']['puesto'] ?? null;
+        $criterios['fumador_estado'] = $contexto['datosGenerales']['fumador_estado'] ?? null;
+        $criterios['calidad'] ??= $contexto['interpretacion']['calidad_sesion'] ?? null;
 
         if ($criterios['patron'] === null) {
             return [
@@ -763,11 +770,17 @@ MENSAJES ANTERIORES DE ESTA MISMA VALORACIÓN (acumula lo dicho; no inventes que
             $advertencias[] = 'Falta FVC o su LLN: no se puede evaluar la restricción.';
         }
 
+        $fev1Mejor = $this->aNumero($p['mejor_fev1'] ?? null);
+        $fev1LlnHechos = $this->aNumero($p['fev1_lln'] ?? null);
+        // PRISm (ATS/ERS): FEV1/FVC conservado, FEV1 bajo su LLN y sin obstrucción
+        $prism = $obstruccion === false && $fev1Mejor !== null && $fev1LlnHechos !== null && $fev1Mejor < $fev1LlnHechos;
+
         $patron = null;
         if ($obstruccion !== null && $restriccion !== null) {
             $patron = match (true) {
                 $obstruccion && $restriccion => 'Patrón Mixto',
                 $obstruccion => 'Patrón Obstructivo',
+                $prism => 'Patrón PRISm',
                 $restriccion => 'Patrón Restrictivo',
                 default => 'Espirometría Normal',
             };
@@ -786,16 +799,23 @@ MENSAJES ANTERIORES DE ESTA MISMA VALORACIÓN (acumula lo dicho; no inventes que
 
         $limitrofes = [];
         if ($ratio !== null && $ratioLln !== null && $ratio >= $ratioLln && $ratio - $ratioLln < 1.0) {
-            $limitrofes[] = 'FEV1/FVC a menos de 1 punto del LLN';
+            $limitrofes[] = 'FEV1/FVC a menos de 1 punto por encima de su LLN';
         }
         $fef = $this->aNumero($p['mejor_fef25_75'] ?? null);
         $fefLln = $this->aNumero($p['fef25_75_lln'] ?? null);
         if ($fef !== null && $fefLln !== null && $fef >= $fefLln && $fef - $fefLln < 0.1) {
-            $limitrofes[] = 'FEF25-75 a menos de 0.1 L/s del LLN';
+            $limitrofes[] = 'FEF25-75 a menos de 0.1 L/s por encima de su LLN';
         }
 
         $fev1 = $this->aNumero($p['mejor_fev1'] ?? null);
         $fev1Lln = $this->aNumero($p['fev1_lln'] ?? null);
+        $pif = $this->aNumero($p['mejor_pif'] ?? null);
+        $pef = $this->aNumero($p['mejor_pef'] ?? null);
+        $cocientePifPef = ($pif !== null && $pef !== null && $pef > 0) ? round($pif / $pef, 2) : null;
+
+        $limitacionInspiratoria = ($cocientePifPef !== null && self::UMBRAL_PIF_PEF !== null)
+            ? $cocientePifPef < self::UMBRAL_PIF_PEF
+            : null;
 
         return [
             'patron' => $patron,
@@ -808,7 +828,7 @@ MENSAJES ANTERIORES DE ESTA MISMA VALORACIÓN (acumula lo dicho; no inventes que
             'fev1_pct_predicho' => $fev1Pct,
             'gravedad_obstructiva' => match (true) {
                 $fev1Pct === null => null,
-                $fev1Pct >= 80 => 'normal o leve (FEV1 >= 80%)',
+                $fev1Pct >= 80 => 'leve (FEV1 >= 80%)',
                 $fev1Pct >= 50 => 'moderada (FEV1 50-79%)',
                 $fev1Pct >= 30 => 'grave (FEV1 30-49%)',
                 default => 'muy grave (FEV1 < 30%)',
@@ -820,6 +840,8 @@ MENSAJES ANTERIORES DE ESTA MISMA VALORACIÓN (acumula lo dicho; no inventes que
             ],
             'maniobras_marcadas' => $marcadas,
             'valores_limitrofes' => $limitrofes,
+            'cociente_pif_pef' => $cocientePifPef,
+            'limitacion_inspiratoria' => $limitacionInspiratoria,
             'advertencias' => $advertencias,
         ];
     }
@@ -837,7 +859,10 @@ MENSAJES ANTERIORES DE ESTA MISMA VALORACIÓN (acumula lo dicho; no inventes que
 Eres un asistente de IA de apoyo al médico neumólogo de Medicina del Trabajo. Redactas una PROPUESTA de dictamen de espirometría. El médico la revisa, la corrige y decide la aptitud.
 
 REGLAS
+- Usa la gravedad en lenguaje clínico, sin paréntesis ni símbolos de comparación: "leve", "moderada", "grave" o "muy grave". Evita la palabra "normal" para describir la gravedad.
+- Cuando menciones la interpretación del equipo, di "la interpretación del equipo de espirometría", no "el equipo automatizado" ni "el sistema".
 - Usa EXCLUSIVAMENTE los hechos calculados por el sistema que aparecen abajo. No inventes valores ni agregues datos que no estén aquí.
+- Si HECHOS.limitacion_inspiratoria es true, menciónala junto con HECHOS.cociente_pif_pef como limitación del flujo inspiratorio, y plantea descartar obstrucción extratorácica variable (disanapsis incluida como diferencial). Si es null o false, informa el valor de HECHOS.cociente_pif_pef con dos decimales como dato objetivo, en una frase neutra (por ejemplo: "El cociente entre el pico inspiratorio y el pico espiratorio es de [valor de HECHOS.cociente_pif_pef]."). No agregues calificativos ni palabras como sugerencia, hipótesis, a validar, probable o posible, y no interpretes su significado. No hagas un diagnóstico solo con ese cociente.
 - Las cifras que cites deben salir de HECHOS. No uses cifras de ejemplo ni valores de otros estudios.
 - El patrón y la calidad ya fueron determinados por el sistema; no los cambies ni los repitas como texto dictaminado.
 - El diagnóstico debe citar, con sus unidades, estos campos de HECHOS:
@@ -845,9 +870,28 @@ REGLAS
   - Relación FEV1/FVC contra su LLN: fev1_fvc.mejor_pct y fev1_fvc.lln_pct.
   - FVC en litros contra su LLN: fvc.mejor_l y fvc.lln_l, y su % del predicho: fvc.pct_predicho.
 - Si hay maniobras marcadas o valores limítrofes, menciónalos.
-- Recomendaciones: medidas generales según los hallazgos (seguimiento, cesación tabáquica si aplica, protección respiratoria si hay exposición). No prescribas medicamentos.
-- Si HECHOS trae fumador_detalle, tómalo en cuenta para las recomendaciones (cesación tabáquica, exposición). Redáctalo en lenguaje clínico, sin copiar la palabra "Sí" ni la frase "refiere".
+- Si HECHOS.interpretacion_equipo trae texto, menciona la interpretación del equipo de espirometría y su diagnóstico diferencial, sin copiarla literal.
+- Si el patrón es obstructivo, recomienda como primer punto espirometría con prueba post-broncodilatador para confirmar reversibilidad.
+- Si el patrón es obstructivo y hay señales de obstrucción de vía aérea variable (aplanamiento de la asa inspiratoria, HECHOS.limitacion_inspiratoria true, o disanapsis mencionada en HECHOS.interpretacion_equipo), sugiere valoración por otorrinolaringología de vía aérea superior. Si HECHOS.limitacion_inspiratoria es null, preséntala como sugerencia a validar por el médico, no como hallazgo confirmado.
+- El motivo de la sugerencia de otorrinolaringología debe citar solo la disanapsis (si aparece en HECHOS.interpretacion_equipo) o la limitación del flujo inspiratorio (si HECHOS.limitacion_inspiratoria es true). No cites HECHOS.cociente_pif_pef como motivo.
+- Redacta las recomendaciones en lista numerada, y en cada punto indica el motivo entre paréntesis usando solo datos de HECHOS.
+- Cada punto de recomendaciones debe terminar con su motivo entre paréntesis, con la forma "(motivo: ...)". Si el punto es la reevaluación, el motivo es "(motivo: integrar los resultados de las pruebas solicitadas)".
+- Si HECHOS.puesto trae texto, relaciona la protección respiratoria con las tareas de ese puesto. No inventes tareas.
 - Aptitud: solo una de estas tres, textual: "Apto", "Apto con restricciones", "No apto". Es una sugerencia; el médico decide.
+- Escribe diagnostico_medico y recomendaciones en lenguaje clínico. No uses nombres de campos de HECHOS, la palabra "null" ni frases como "se informa sin interpretarlo". Esas son reglas internas, no texto para el médico.
+- Si HECHOS.limitacion_inspiratoria es null, no menciones la limitación del flujo inspiratorio en ninguna parte del diagnóstico ni de las recomendaciones; solo informa el valor del cociente como dato objetivo.
+- Está prohibido en diagnostico_medico y recomendaciones usar las palabras: "normal", "normalidad", "pendiente", "validación", "posible", "probable", "hipótesis" y "sugerencia". La única excepción es la recomendación de otorrinolaringología, que puede decir "sugerencia a validar por el médico".
+- Escribe las cifras con dígitos y decimales, nunca en palabras (por ejemplo "2.48 L/s", no "veinticinco setenta y cinco"). Para el límite inferior de referencia usa "LLN" o "límite inferior de referencia"; nunca escribas "normalidad".
+- No copies textualmente la interpretación del equipo; descríbela con tus palabras y sin repetir "normal".
+- En la recomendación de otorrinolaringología, el motivo debe ser solo la disanapsis mencionada por la interpretación del equipo de espirometría.
+- Si HECHOS.patron es "Patrón PRISm", abre diagnostico_medico con "Patrón PRISm", indica que el FEV1 está por debajo de su LLN con cociente FEV1/FVC conservado, y no lo describas como obstrucción ni como restricción confirmada.
+- Si HECHOS.restriccion es true y HECHOS.obstruccion es false, en diagnostico_medico escribe que la restricción no está confirmada y que requiere confirmación con volúmenes pulmonares. No escribas "restricción confirmada".
+- Si HECHOS.restriccion es true, incluye en recomendaciones pletismografía o dilución de helio (motivo: confirmar o descartar restricción). Si HECHOS.puesto indica exposición a polvo (por ejemplo fundición, granallado, minería o construcción), incluye radiografía de tórax (motivo: exposición laboral a polvo).
+- Si HECHOS.calidad es C, D o F, incluye repetir la espirometría con mejor esfuerzo (motivo: calidad de la sesión).
+- HECHOS.fumador_detalle es un comentario del equipo, no un dato de tabaquismo. Para hablar de tabaquismo usa solo HECHOS.fumador_estado: si es "Activo", menciona tabaquismo activo; si es "Exfumador", menciona el antecedente y recomienda mantener la abstinencia tabáquica (motivo: antecedente de tabaquismo); si es "Nunca fumó" o null, no lo menciones.
+- Si HECHOS.patron es "Patrón Obstructivo" o "Patrón Mixto", abre diagnostico_medico con la conclusión del patrón y su gravedad, usando el valor de HECHOS.gravedad_obstructiva (por ejemplo, "Patrón obstructivo [gravedad], con [hallazgo principal]"), y después las cifras que la sostienen.
+- Cierra las recomendaciones con un punto de reevaluación: resultados de post-broncodilatador y de ORL si aplican, con plazo a criterio del médico.
+- En recomendaciones, pon cada punto numerado en su propia línea.
 - Si el puesto evaluado no aparece en HECHOS, no lo supongas y menciónalo en "respuesta".
 {$bloquePaciente}
 {$bloqueHistorial}
@@ -1168,16 +1212,30 @@ PROMPT;
 
         $t = mb_strtolower($texto);
 
+        // Quita frases negadas ("sin obstrucción", "no hay restricción") antes de clasificar
+        $t = preg_replace(
+            '/\b(sin|no hay|ausencia de|descarto|no se observa)\s+(?:[\p{L}]+\s+){0,2}(?:obstruc|restric|mixt)[\p{L}]*/u',
+            ' ',
+            $t
+        ) ?? $t;
+
+        // PRISm antes que las raíces de restricción: el texto del equipo lo describe como "Posible Restricción"
+        if (preg_match('/\bprism\b/u', $t)) {
+            return 'Patrón PRISm';
+        }
+
         if (str_contains($t, 'mixt')) {
             return 'Patrón Mixto';
         }
-        if (str_contains($t, 'obstruct')) {
+        // Raíces que cubren obstrucción/obstructivo y restricción/restrictivo
+        if (str_contains($t, 'obstruc')) {
             return 'Patrón Obstructivo';
         }
-        if (str_contains($t, 'restrict')) {
+        if (str_contains($t, 'restric')) {
             return 'Patrón Restrictivo';
         }
-        if (str_contains($t, 'normal')) {
+        // "normal" solo cuenta si califica la espirometría o el patrón, no un valor como "FEV1 normal"
+        if (preg_match('/espirometr[ií]a\s+normal|patr[oó]n\s+normal/u', $t)) {
             return 'Espirometría Normal';
         }
 
@@ -1209,13 +1267,11 @@ Eres un extractor de datos clínicos especializado en informes de espirometría 
 
 Tu tarea es devolver CADA valor asociado a su columna por NOMBRE, nunca por posición. Usa la tabla del informe (y la imagen de la página si se adjunta) como fuente principal.
 
-ORDEN DE LAS COLUMNAS EN EL TEXTO EXTRAÍDO (de izquierda a derecha en el texto, que es el inverso del orden visual del informe):
-%Pred | Prueba 3 | Prueba 4 | Prueba 6 | Mejor | LLN | Pred | Parámetro
-
-Esta es solo la referencia del orden en el texto. Para asignar cada valor, identifica el encabezado de su columna y úsalo.
+COLUMNAS: el orden varía según el informe. Lee el encabezado de la tabla y asigna cada valor a la columna cuyo nombre corresponde (%Pred, Prueba N, Mejor, LLN, Pred, Z). Nunca asignes por posición.
 
 REGLAS POR FILA:
-- Filas con 7 valores numéricos (FVC, FEV1, FEV1/FVC, FEF25-75%, PEF, FIVC): asigna por columna: %Pred, Prueba 3, Prueba 4, Prueba 6, Mejor, LLN, Pred.
+- Asigna cada valor por el nombre de su encabezado. Si un informe no tiene una columna, usa null para ese campo.
+- COLUMNA Z (puntuación Z): puede aparecer como "Z", "Puntuación Z" o "Z-score". Cuando exista, asigna su valor con signo a "z" de cada fila. Si la columna no existe o la celda está vacía ("-"), usa null.
 - Filas con guiones '--' o '---' pegados al nombre (BEV, PIF, EOTV, FET u otras sin Pred/LLN): 'pred', 'lln' y 'mejor' son null SOLO si el informe no muestra valor en esas columnas. Si hay un valor en la columna Mejor, debe extraerse.
 - Si una fila tiene 4 valores (Mejor + 3 pruebas), asigna en orden: Mejor, Prueba 6, Prueba 4, Prueba 3. Nunca desplaces valores entre filas.
 - Si una columna está vacía en el informe, usa null. NUNCA desplaces valores para rellenar huecos.
@@ -1230,17 +1286,17 @@ REGLAS DE EXTRACCIÓN:
 
 Responde EXCLUSIVAMENTE con este JSON, sin texto adicional ni Markdown. Cada maniobra y cada fila va identificada por nombre:
 {
-  "filas": {
-    "fvc":       {"unidad": "L",    "pred": null, "lln": null, "mejor": null, "prueba6": null, "prueba4": null, "prueba3": null, "pct_pred": null},
-    "fev1":      {"unidad": "L",    "pred": null, "lln": null, "mejor": null, "prueba6": null, "prueba4": null, "prueba3": null, "pct_pred": null},
-    "fev1_fvc":  {"unidad": "",     "pred": null, "lln": null, "mejor": null, "prueba6": null, "prueba4": null, "prueba3": null, "pct_pred": null},
-    "fef25_75":  {"unidad": "L/s",  "pred": null, "lln": null, "mejor": null, "prueba6": null, "prueba4": null, "prueba3": null, "pct_pred": null},
-    "pef":       {"unidad": "L/s",  "pred": null, "lln": null, "mejor": null, "prueba6": null, "prueba4": null, "prueba3": null, "pct_pred": null},
-    "fet":       {"unidad": "s",    "pred": null, "lln": null, "mejor": null, "prueba6": null, "prueba4": null, "prueba3": null, "pct_pred": null},
-    "fivc":      {"unidad": "L",    "pred": null, "lln": null, "mejor": null, "prueba6": null, "prueba4": null, "prueba3": null, "pct_pred": null},
-    "pif":       {"unidad": "L/s",  "pred": null, "lln": null, "mejor": null, "prueba6": null, "prueba4": null, "prueba3": null, "pct_pred": null},
-    "eotv":      {"unidad": "L",    "pred": null, "lln": null, "mejor": null, "prueba6": null, "prueba4": null, "prueba3": null, "pct_pred": null},
-    "bev":       {"unidad": "L",    "pred": null, "lln": null, "mejor": null, "prueba6": null, "prueba4": null, "prueba3": null, "pct_pred": null}
+"filas": {
+    "fvc":       {"unidad": "L",    "pred": null, "lln": null, "mejor": null, "prueba6": null, "prueba4": null, "prueba3": null, "pct_pred": null, "z": null},
+    "fev1":      {"unidad": "L",    "pred": null, "lln": null, "mejor": null, "prueba6": null, "prueba4": null, "prueba3": null, "pct_pred": null, "z": null},
+    "fev1_fvc":  {"unidad": "",     "pred": null, "lln": null, "mejor": null, "prueba6": null, "prueba4": null, "prueba3": null, "pct_pred": null, "z": null},
+    "fef25_75":  {"unidad": "L/s",  "pred": null, "lln": null, "mejor": null, "prueba6": null, "prueba4": null, "prueba3": null, "pct_pred": null, "z": null},
+    "pef":       {"unidad": "L/s",  "pred": null, "lln": null, "mejor": null, "prueba6": null, "prueba4": null, "prueba3": null, "pct_pred": null, "z": null},
+    "fet":       {"unidad": "s",    "pred": null, "lln": null, "mejor": null, "prueba6": null, "prueba4": null, "prueba3": null, "pct_pred": null, "z": null},
+    "fivc":      {"unidad": "L",    "pred": null, "lln": null, "mejor": null, "prueba6": null, "prueba4": null, "prueba3": null, "pct_pred": null, "z": null},
+    "pif":       {"unidad": "L/s",  "pred": null, "lln": null, "mejor": null, "prueba6": null, "prueba4": null, "prueba3": null, "pct_pred": null, "z": null},
+    "eotv":      {"unidad": "L",    "pred": null, "lln": null, "mejor": null, "prueba6": null, "prueba4": null, "prueba3": null, "pct_pred": null, "z": null},
+    "bev":       {"unidad": "L",    "pred": null, "lln": null, "mejor": null, "prueba6": null, "prueba4": null, "prueba3": null, "pct_pred": null, "z": null}
   },
   "calidad_sesion": null,
   "fev1_var": null,
@@ -1415,6 +1471,7 @@ PROMPT;
             $resultado[$fila . '_lln']      = $valores['lln'] ?? null;
             $resultado['mejor_' . $fila]    = $valores['mejor'] ?? null;
             $resultado[$fila . '_pct']      = $valores['pct_pred'] ?? null;
+            $resultado[$fila . '_z']        = $valores['z'] ?? null;
         }
 
         $this->validarFev1Fvc($resultado['maniobras']);
@@ -1512,6 +1569,7 @@ PROMPT;
                 'lln'      => $v['lln'] ?? null,
                 'mejor'    => $v['mejor'] ?? null,
                 'pct_pred' => $v['pct'] ?? null,
+                'z'        => $v['z'] ?? null,
             ];
 
             // Cada columna "Prueba N" del encabezado se convierte en una maniobra N
@@ -1603,29 +1661,32 @@ PROMPT;
     private function extraerColumnasEncabezado(string $texto): ?array
     {
         foreach (preg_split('/\R/', $texto) as $linea) {
-            if (!str_contains($linea, 'Parámetro') || !str_contains($linea, 'Mejor')) {
+            $norm = Str::ascii(mb_strtolower($linea));
+            if (!str_contains($norm, 'parametro') || !str_contains($norm, 'mejor')) {
                 continue;
             }
 
-            preg_match_all('/%Pred|Prueba \d+|Mejor|LLN|Pred/u', $linea, $m);
+            $norm = preg_replace('/puntuac\s*ion/', 'puntuacion', $norm);
+            preg_match_all(
+                '/%\s*pred|prueba\s*\d+|puntuacion\s*z|z\s*-?\s*score|\bz\b|mejor|\blln\b|predicho|\bpred\b/u',
+                $norm,
+                $m
+            );
 
             $columnas = [];
             foreach ($m[0] as $token) {
-                if ($token === '%Pred') {
-                    $columnas[] = 'pct';
-                } elseif ($token === 'Pred') {
-                    $columnas[] = 'pred';
-                } elseif ($token === 'LLN') {
-                    $columnas[] = 'lln';
-                } elseif ($token === 'Mejor') {
-                    $columnas[] = 'mejor';
-                } else {
-                    $columnas[] = 'run:' . (int) substr($token, 7); // "Prueba 3" => run:3
-                }
+                $token = preg_replace('/\s+/', ' ', $token);
+                $columnas[] = match (true) {
+                    str_starts_with($token, '%') => 'pct',
+                    str_starts_with($token, 'prueba') => 'run:' . (int) preg_replace('/\D/', '', $token),
+                    str_starts_with($token, 'puntuacion'), str_contains($token, 'score'), $token === 'z' => 'z',
+                    $token === 'mejor' => 'mejor',
+                    $token === 'lln' => 'lln',
+                    default => 'pred',
+                };
             }
 
-            $hayPruebas = array_filter($columnas, fn ($c) => str_starts_with($c, 'run:'));
-            return $hayPruebas ? $columnas : null;
+            return collect($columnas)->contains(fn ($c) => str_starts_with($c, 'run:')) ? $columnas : null;
         }
 
         return null;

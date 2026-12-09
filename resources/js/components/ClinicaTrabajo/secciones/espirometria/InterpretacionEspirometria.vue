@@ -22,7 +22,7 @@
                 </span>
               </div>
               <div class="d-flex justify-content-between mt-2">
-                <span class="text-muted small">Clasificación FEV1:</span>
+                <span class="text-muted small">Clasificación FEV1 (solo volumen):</span>
                 <span :class="getFev1BadgeClass" class="badge badge-pill">{{ clasificacionFev1 }}</span>
               </div>
             </div>
@@ -73,6 +73,7 @@
               <option value="Patrón Obstructivo">Patrón Obstructivo</option>
               <option value="Patrón Restrictivo">Patrón Restrictivo</option>
               <option value="Patrón Mixto">Patrón Mixto</option>
+              <option value="Patrón PRISm">Patrón PRISm</option>
               <option value="Prueba no válida">Prueba no válida</option>
             </select>
           </div>
@@ -270,18 +271,16 @@ export default {
     clasificacionFev1() {
       const pct = this.parametros.fev1_porcentaje_predicho
       if (!pct) return '—'
-      if (pct >= 80) return 'Normal'
-      if (pct >= 70) return 'Límite inferior normal'
-      if (pct >= 60) return 'Moderado'
-      if (pct >= 50) return 'Moderado-severo'
-      if (pct >= 30) return 'Severo'
-      return 'Muy severo'
+      if (pct >= 80) return 'Normal / Leve'
+      if (pct >= 50) return 'Moderado'
+      if (pct >= 30) return 'Grave'
+      return 'Muy grave'
     },
     getFev1BadgeClass() {
       const pct = this.parametros.fev1_porcentaje_predicho
       if (!pct) return 'text-muted'
       if (pct >= 80) return 'badge-success'
-      if (pct >= 70) return 'badge-warning'
+      if (pct >= 50) return 'badge-warning'
       return 'badge-danger'
     },
     getPatronColorClass() {
@@ -291,6 +290,7 @@ export default {
       if (patron.includes('Obstructivo')) return 'badge-warning'
       if (patron.includes('Restrictivo')) return 'badge-info'
       if (patron.includes('Mixto')) return 'badge-danger'
+      if (patron.includes('PRISm')) return 'badge-primary';
       return 'text-muted'
     }
   },

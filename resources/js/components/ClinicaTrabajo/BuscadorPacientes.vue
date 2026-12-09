@@ -67,7 +67,7 @@
             </label>
             <div class="row">
               <div class="col-md-2 col-sm-4 mb-2" v-for="tipo in tiposEvaluacion" :key="tipo.value">
-                <button 
+                <button
                   class="btn w-100"
                   :class="tipoEvaluacion === tipo.value ? 'btn-success' : 'btn-outline-success'"
                   @click="tipoEvaluacion = tipo.value"
@@ -77,20 +77,47 @@
                   <small>{{ tipo.label }}</small>
                 </button>
               </div>
+
+              <div class="col-md-2 col-sm-4 mb-2">
+                <button
+                  type="button"
+                  class="btn btn-outline-primary w-100"
+                  style="min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center;"
+                  :disabled="procesandoLote"
+                  title="Sube hasta 50 reportes; cada uno queda como borrador para revisión"
+                  @click="$refs.inputLoteEspirometria.click()"
+                >
+                  <i class="fas fa-layer-group" style="font-size: 1.5rem; margin-bottom: 5px;"></i>
+                  <small>Múltiples Estudios Espirometría</small>
+                </button>
+                <input ref="inputLoteEspirometria" type="file" multiple accept=".pdf,.xls,.xlsx" hidden @change="iniciarLoteEspirometria" />
+              </div>
+
+              <div class="col-md-2 col-sm-4 mb-2">
+                <button
+                  type="button"
+                  class="btn w-100"
+                  :class="mostrarPendientes ? 'btn-warning' : 'btn-outline-warning'"
+                  style="min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center;"
+                  @click="abrirPendientes"
+                >
+                  <i class="fas fa-hourglass-half" style="font-size: 1.5rem; margin-bottom: 5px;"></i>
+                  <small>Estudios Pendientes Espirometría ({{ totalPendientes }})</small>
+                </button>
+              </div>
             </div>
-          </div>
-        </div>
-        <div v-if="tipoEvaluacion === 'espirometria'" class="row mb-3">
-          <div class="col-12">
-            <button type="button" class="btn btn-outline-primary" @click="$refs.inputLoteEspirometria.click()" :disabled="procesandoLote">
-              <i class="fas fa-layer-group mr-1"></i> Múltiples Estudios Espirometría
-            </button>
-            <input ref="inputLoteEspirometria" type="file" multiple accept=".pdf,.xls,.xlsx" hidden @change="iniciarLoteEspirometria" />
-            <small class="text-muted d-block mt-1">Hasta 50 reportes. Cada uno queda como borrador para revisión.</small>
           </div>
         </div>
       </div>
     </div>
+
+    <!-- LOTES PENDIENTES -->
+    <!-- <lotes-pendientes-espirometria
+      :lotes="lotesPendientes"
+      :cargando="cargandoPendientes"
+      class="mb-4"
+      @abrir="abrirLote"
+    /> -->
 
     <!-- RESULTADOS -->
     <div class="card shadow-sm">
@@ -219,9 +246,13 @@
 import clinicaTrabajo from '@/services/ApiServiceClinicaTrabajo'
 import Swal from 'sweetalert2'
 import { abrirSplashAnillo, actualizarSplashAnillo, cerrarSplashAnillo } from '@/utils/splashAnillo'
+import LotesPendientesEspirometria from './LotesPendientesEspirometria.vue'
 
 export default {
   name: 'BuscadorPacientes',
+  components: {
+    LotesPendientesEspirometria,
+  },
   data() {
     return {
       busqueda: '',
@@ -238,6 +269,9 @@ export default {
       paginaActual: 1,
       porPagina: 20,
       totalPacientes: 0,
+      mostrarPendientes: false,
+      lotesPendientes: [],
+      cargandoPendientes: false,
       
       tiposEvaluacion: [
         { value: 'nutricion', label: 'Nutrición', icono: 'fas fa-apple-alt', ruta: '/ficha-nutricion' },
@@ -274,6 +308,13 @@ export default {
         paginas.push(i)
       }
       return paginas
+    },
+
+    totalPendientes() {
+      return this.lotesPendientes.reduce(
+        (suma, lote) => suma + Number(lote.en_revision || 0) + Number(lote.errores || 0),
+        0
+      )
     },
     
   },
@@ -373,6 +414,27 @@ export default {
       this.pacientes = []
       this.totalPacientes = 0
       this.buscarPacientes()
+    },
+
+    abrirLote(loteId) {
+      window.location.href = `/espirometria-lote/${loteId}`
+    },
+
+    async cargarPendientes() {
+      this.cargandoPendientes = true
+      try {
+        const { data } = await clinicaTrabajo.get('/espirometria-borradores/lotes-pendientes')
+        this.lotesPendientes = data.data || []
+      } catch (error) {
+        console.error('Error cargando estudios pendientes:', error)
+        this.lotesPendientes = []
+      } finally {
+        this.cargandoPendientes = false
+      }
+    },
+
+    abrirPendientes() {
+      window.location.href = '/espirometria-lote/pendientes'
     },
 
     getBadgeClass(tipo) {
@@ -494,6 +556,7 @@ export default {
   mounted() {
     this.cargarEmpresas()
     this.buscarPacientes()
+    this.cargarPendientes()
   }
 }
 </script>

@@ -11,8 +11,12 @@
         <div class="d-flex align-items-center">
           <div class="rl-hdr-ic"><i class="fas fa-layer-group"></i></div>
           <div>
-            <div class="rl-hdr-title">Lote {{ loteId.slice(0, 8) }}</div>
-            <div class="rl-hdr-sub">Revisión de espirometría</div>
+            <div class="rl-hdr-title">
+              {{ esPendientes ? 'Estudios pendientes de revisión' : 'Lote ' + loteId.slice(0, 8) }}
+            </div>
+            <div class="rl-hdr-sub">
+              {{ esPendientes ? 'Todos los lotes con borradores en revisión o con error' : 'Revisión de espirometría' }}
+            </div>
           </div>
         </div>
         <div class="rl-pills">
@@ -87,7 +91,10 @@
                 :class="{ 'rl-sel': b.id === seleccionadoId }"
               >
                 <td class="p-2"><span class="rl-idx">{{ b.id }}</span></td>
-                <td class="p-2 small rl-file"><i class="far fa-file-pdf rl-pdf"></i>{{ b.archivo_nombre }}</td>
+                <td class="p-2 small rl-file">
+                  <i class="far fa-file-pdf rl-pdf"></i>{{ b.archivo_nombre }}
+                  <small class="text-muted d-block">Lote {{ b.lote_id.slice(0, 8) }}</small>
+                </td>
                 <td class="p-2">
                   <div class="rl-pac">
                     <span class="rl-av">{{ iniciales(b) }}</span>
@@ -690,6 +697,9 @@ export default {
     seleccionado() {
       return this.borradores.find(b => b.id === this.seleccionadoId) || null
     },
+    esPendientes() {
+      return this.loteId === 'pendientes'
+    },
     borradoresFiltrados() {
       return this.borradores.filter(b => {
         if (this.filtroSemaforo && this.semaforo(b) !== this.filtroSemaforo) return false
@@ -708,9 +718,9 @@ export default {
     async cargar() {
       this.cargando = true
       try {
-        const { data } = await clinicaTrabajo.get('/espirometria-borradores', {
-          params: { lote_id: this.loteId }
-        })
+        const esPendientes = this.loteId === 'pendientes'
+        const params = esPendientes ? { pendientes: 1 } : { lote_id: this.loteId }
+        const { data } = await clinicaTrabajo.get('/espirometria-borradores', { params })
         this.borradores = data.data || []
 
         // Si el reporte seleccionado ya no existe en la lista, se limpia la selección
