@@ -707,6 +707,7 @@ MENSAJES ANTERIORES DE ESTA MISMA VALORACIÓN (acumula lo dicho; no inventes que
         $criterios['puesto'] = $contexto['datosGenerales']['puesto'] ?? null;
         $criterios['fumador_estado'] = $contexto['datosGenerales']['fumador_estado'] ?? null;
         $criterios['calidad'] ??= $contexto['interpretacion']['calidad_sesion'] ?? null;
+        $criterios['imc'] = $this->imcDesdeContexto($contexto['datosGenerales'] ?? []);
 
         if ($criterios['patron'] === null) {
             return [
@@ -739,6 +740,16 @@ MENSAJES ANTERIORES DE ESTA MISMA VALORACIÓN (acumula lo dicho; no inventes que
             ],
             'advertencias' => $criterios['advertencias'],
         ];
+    }
+
+    private function imcDesdeContexto(array $g): ?float
+    {
+        $altura = $this->aNumero($g['altura_cm'] ?? null);
+        $peso = $this->aNumero($g['peso_kg'] ?? null);
+        if ($altura === null || $peso === null || $altura <= 0) {
+            return null;
+        }
+        return round($peso / (($altura / 100) ** 2), 2);
     }
 
     /**
@@ -864,7 +875,7 @@ REGLAS
 - Usa EXCLUSIVAMENTE los hechos calculados por el sistema que aparecen abajo. No inventes valores ni agregues datos que no estén aquí.
 - Si HECHOS.limitacion_inspiratoria es true, menciónala junto con HECHOS.cociente_pif_pef como limitación del flujo inspiratorio, y plantea descartar obstrucción extratorácica variable (disanapsis incluida como diferencial). Si es null o false, informa el valor de HECHOS.cociente_pif_pef con dos decimales como dato objetivo, en una frase neutra (por ejemplo: "El cociente entre el pico inspiratorio y el pico espiratorio es de [valor de HECHOS.cociente_pif_pef]."). No agregues calificativos ni palabras como sugerencia, hipótesis, a validar, probable o posible, y no interpretes su significado. No hagas un diagnóstico solo con ese cociente.
 - Las cifras que cites deben salir de HECHOS. No uses cifras de ejemplo ni valores de otros estudios.
-- El patrón y la calidad ya fueron determinados por el sistema; no los cambies ni los repitas como texto dictaminado.
+- El patrón y la calidad fueron determinados por el sistema; no los cambies, pero sí puedes nombrarlos en el diagnóstico cuando las reglas correspondientes lo pidan.
 - El diagnóstico debe citar, con sus unidades, estos campos de HECHOS:
   - FEV1 en litros: fev1.mejor_l, y su % del predicho: fev1.pct_predicho.
   - Relación FEV1/FVC contra su LLN: fev1_fvc.mejor_pct y fev1_fvc.lln_pct.
@@ -875,7 +886,8 @@ REGLAS
 - Si el patrón es obstructivo y hay señales de obstrucción de vía aérea variable (aplanamiento de la asa inspiratoria, HECHOS.limitacion_inspiratoria true, o disanapsis mencionada en HECHOS.interpretacion_equipo), sugiere valoración por otorrinolaringología de vía aérea superior. Si HECHOS.limitacion_inspiratoria es null, preséntala como sugerencia a validar por el médico, no como hallazgo confirmado.
 - El motivo de la sugerencia de otorrinolaringología debe citar solo la disanapsis (si aparece en HECHOS.interpretacion_equipo) o la limitación del flujo inspiratorio (si HECHOS.limitacion_inspiratoria es true). No cites HECHOS.cociente_pif_pef como motivo.
 - Redacta las recomendaciones en lista numerada, y en cada punto indica el motivo entre paréntesis usando solo datos de HECHOS.
-- Cada punto de recomendaciones debe terminar con su motivo entre paréntesis, con la forma "(motivo: ...)". Si el punto es la reevaluación, el motivo es "(motivo: integrar los resultados de las pruebas solicitadas)".
+- Cada punto de recomendaciones debe terminar con su motivo entre paréntesis, con la forma "(motivo: ...)", usando solo datos de HECHOS.
+- Si el punto es la reevaluación, el motivo debe explicar por qué se reevalúa (por ejemplo: calidad de la sesión, patrón obstructivo o limitación del flujo inspiratorio). No uses "integrar los resultados de las pruebas solicitadas" si no hubo pruebas solicitadas.
 - Si HECHOS.puesto trae texto, relaciona la protección respiratoria con las tareas de ese puesto. No inventes tareas.
 - Aptitud: solo una de estas tres, textual: "Apto", "Apto con restricciones", "No apto". Es una sugerencia; el médico decide.
 - Escribe diagnostico_medico y recomendaciones en lenguaje clínico. No uses nombres de campos de HECHOS, la palabra "null" ni frases como "se informa sin interpretarlo". Esas son reglas internas, no texto para el médico.
@@ -883,16 +895,17 @@ REGLAS
 - Está prohibido en diagnostico_medico y recomendaciones usar las palabras: "normal", "normalidad", "pendiente", "validación", "posible", "probable", "hipótesis" y "sugerencia". La única excepción es la recomendación de otorrinolaringología, que puede decir "sugerencia a validar por el médico".
 - Escribe las cifras con dígitos y decimales, nunca en palabras (por ejemplo "2.48 L/s", no "veinticinco setenta y cinco"). Para el límite inferior de referencia usa "LLN" o "límite inferior de referencia"; nunca escribas "normalidad".
 - No copies textualmente la interpretación del equipo; descríbela con tus palabras y sin repetir "normal".
-- En la recomendación de otorrinolaringología, el motivo debe ser solo la disanapsis mencionada por la interpretación del equipo de espirometría.
 - Si HECHOS.patron es "Patrón PRISm", abre diagnostico_medico con "Patrón PRISm", indica que el FEV1 está por debajo de su LLN con cociente FEV1/FVC conservado, y no lo describas como obstrucción ni como restricción confirmada.
 - Si HECHOS.restriccion es true y HECHOS.obstruccion es false, en diagnostico_medico escribe que la restricción no está confirmada y que requiere confirmación con volúmenes pulmonares. No escribas "restricción confirmada".
 - Si HECHOS.restriccion es true, incluye en recomendaciones pletismografía o dilución de helio (motivo: confirmar o descartar restricción). Si HECHOS.puesto indica exposición a polvo (por ejemplo fundición, granallado, minería o construcción), incluye radiografía de tórax (motivo: exposición laboral a polvo).
-- Si HECHOS.calidad es C, D o F, incluye repetir la espirometría con mejor esfuerzo (motivo: calidad de la sesión).
+- Si HECHOS.calidad es C, D o F, la recomendación es repetir la espirometría con mejor esfuerzo (motivo: calidad de la sesión). No agregues otro punto de reevaluación por la misma causa.
 - HECHOS.fumador_detalle es un comentario del equipo, no un dato de tabaquismo. Para hablar de tabaquismo usa solo HECHOS.fumador_estado: si es "Activo", menciona tabaquismo activo; si es "Exfumador", menciona el antecedente y recomienda mantener la abstinencia tabáquica (motivo: antecedente de tabaquismo); si es "Nunca fumó" o null, no lo menciones.
 - Si HECHOS.patron es "Patrón Obstructivo" o "Patrón Mixto", abre diagnostico_medico con la conclusión del patrón y su gravedad, usando el valor de HECHOS.gravedad_obstructiva (por ejemplo, "Patrón obstructivo [gravedad], con [hallazgo principal]"), y después las cifras que la sostienen.
 - Cierra las recomendaciones con un punto de reevaluación: resultados de post-broncodilatador y de ORL si aplican, con plazo a criterio del médico.
+- Agrega un punto de reevaluación solo si HECHOS.calidad es C, D o F, si HECHOS.patron es distinto de "Espirometría Normal", o si HECHOS.limitacion_inspiratoria es true. El plazo queda a criterio del médico. Si el patrón es "Espirometría Normal" y la calidad es A o B, no agregues reevaluación ni pruebas adicionales.
 - En recomendaciones, pon cada punto numerado en su propia línea.
 - Si el puesto evaluado no aparece en HECHOS, no lo supongas y menciónalo en "respuesta".
+- Si HECHOS.imc es 30 o mayor, agrega en recomendaciones un punto de observación, no de restricción, con la forma "Observación: IMC de [valor de HECHOS.imc], [clasificación OMS]. (motivo: IMC por encima de 30)."
 {$bloquePaciente}
 {$bloqueHistorial}
 
@@ -921,7 +934,7 @@ PROMPT;
         foreach (['diagnostico_medico' => ['text', 4000], 'recomendaciones' => ['text', 4000]] as $campo => $regla) {
             $valor = $this->validarValor($campos[$campo] ?? null, $regla);
             if ($valor !== null) {
-                $salida[$campo] = $valor;
+                $salida[$campo] = $this->limpiarPalabrasProhibidas($valor);
             }
         }
 
@@ -931,6 +944,13 @@ PROMPT;
         }
 
         return $salida;
+    }
+
+    /** Red de seguridad: si el modelo igual usa "normal", lo cambia por texto clínico. */
+    private function limpiarPalabrasProhibidas(string $texto): string
+    {
+        $texto = preg_replace('/\bespirometr[ií]a normal\b/iu', 'espirometría dentro de límites', $texto);
+        return preg_replace('/\bnormalidad\b|\bnormal\b/iu', 'dentro de límites', $texto);
     }
 
     private function peorCalidadIA(array $grados): string
@@ -1817,7 +1837,7 @@ PROMPT;
             return [];
         }
         $t = trim($texto);
-        $salida = ['fumador' => !preg_match('/^(ex|no)\b|^exfumador/iu', $t)];
+        $salida = ['fumador' => !preg_match('/^(no|nunca)\b/iu', $t)];
 
         // Un rango (1-2 cigarrillos) no es una cantidad exacta: no se guarda número
         if (!preg_match('/\d\s*[-–]\s*\d/u', $t) && preg_match('/(\d+)\s*Cigarrillo/iu', $t, $m)) {
