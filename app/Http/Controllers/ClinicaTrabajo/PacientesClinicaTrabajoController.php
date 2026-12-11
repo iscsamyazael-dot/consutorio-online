@@ -283,15 +283,77 @@ class PacientesClinicaTrabajoController extends Controller
     {
         $totalPacientes = PacientesClinicaTrabajo::count();
 
-        $pacientesPendientes = PacientesClinicaTrabajo::select('id', 'nombre', 'folio')
-            ->where(function ($query) {
-                $query->whereNull('email')->orWhere('email', '')
-                      ->orWhereNull('genero')->orWhere('genero', '')
-                      ->orWhereNull('tipo_sangre')->orWhere('tipo_sangre', '')
-                      ->orWhereNull('curp')->orWhere('curp', '')
-                      ->orWhereNull('fecha_nacimiento')->orWhere('fecha_nacimiento', '');
+        // Campos de la tabla de pacientes => etiqueta del chip
+        $camposPaciente = [
+            'email' => 'Correo',
+            'genero' => 'Género',
+            'fecha_nacimiento' => 'Fecha de nacimiento',
+            'lugar_nacimiento' => 'Lugar de nacimiento',
+            'curp' => 'CURP',
+            'telefono' => 'Teléfono',
+            'celular' => 'Celular',
+            'direccion' => 'Dirección',
+            'contacto_emergencia' => 'Contacto de emergencia',
+            'relacion_contacto_emergencia' => 'Relación de emergencia',
+            'telefono_emergencia' => 'Tel. de emergencia',
+            'tipo_sangre' => 'Tipo de sangre',
+            'rh' => 'RH',
+            'alergias' => 'Alergias',
+            'alergia_medicamentos' => 'Alergia a medicamentos',
+            'antecedentes_medicos' => 'Antecedentes médicos',
+            'antecedentes_quirurgicos' => 'Antecedentes quirúrgicos',
+            'enfermedades_cronicas' => 'Enfermedades crónicas',
+            'medicamentos_actuales' => 'Medicamentos actuales',
+            'fecha_ultima_consulta_medica' => 'Fecha última consulta',
+            'motivo_ultima_consulta_medica' => 'Motivo última consulta',
+            'notas_generales' => 'Notas generales',
+        ];
+
+        // Campos de la tabla datos_laborales
+        $camposLaborales = [
+            'puesto_trabajo_id' => 'Puesto de trabajo',
+            'numero_empleado' => 'Número de empleado',
+            'fecha_ingreso_empresa' => 'Fecha de ingreso',
+            'tipo_contrato' => 'Tipo de contrato',
+            'turno' => 'Turno',
+        ];
+
+        $pacientesPendientes = PacientesClinicaTrabajo::with('datosLaborales')
+            ->get()
+            ->map(function ($paciente) use ($camposPaciente, $camposLaborales) {
+                $faltantes = [];
+
+                foreach ($camposPaciente as $campo => $etiqueta) {
+                    if (blank($paciente->{$campo})) {
+                        $faltantes[] = $etiqueta;
+                    }
+                }
+
+                // Acepta tanto relación hasOne como hasMany
+                $laboral = $paciente->datosLaborales;
+                if ($laboral instanceof \Illuminate\Support\Collection) {
+                    $laboral = $laboral->first();
+                }
+
+                if (!$laboral) {
+                    $faltantes[] = 'Asignación laboral';
+                } else {
+                    foreach ($camposLaborales as $campo => $etiqueta) {
+                        if (blank($laboral->{$campo})) {
+                            $faltantes[] = $etiqueta;
+                        }
+                    }
+                }
+
+                return [
+                    'id' => $paciente->id,
+                    'nombre' => $paciente->nombre,
+                    'folio' => $paciente->folio,
+                    'faltantes' => $faltantes,
+                ];
             })
-            ->get();
+            ->filter(fn ($p) => count($p['faltantes']) > 0)
+            ->values();
 
         return response()->json([
             'success' => true,
@@ -302,7 +364,6 @@ class PacientesClinicaTrabajoController extends Controller
             ]
         ]);
     }
-
     /* ==========================================================
      |  Helpers privados
      * ========================================================== */

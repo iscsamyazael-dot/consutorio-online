@@ -58,6 +58,15 @@
                     <div>
                       <span class="fw-bold">{{ p.nombre }}</span>
                       <small class="text-muted d-block">{{ p.folio }}</small>
+                      <div class="d-flex flex-wrap gap-1 mt-1">
+                        <span
+                          v-for="campo in p.faltantes"
+                          :key="campo"
+                          class="badge rounded-pill bg-light text-danger border border-danger fw-normal"
+                        >
+                          <i class="fas fa-times me-1"></i>{{ campo }}
+                        </span>
+                      </div>
                     </div>
                   </div>
                   <button
@@ -115,7 +124,7 @@ const togglePendientes = () => {
 
 const completarDatos = (paciente) => {
   localStorage.setItem('pacientePrecargar', JSON.stringify(paciente))
-  window.location.href = '/PacienteNuevo' // Ajusta esta ruta si es diferente
+  window.location.href = `/ActualizarPaciente/${paciente.id}`
 }
 
 const obtenerColor = (nombre) => {
