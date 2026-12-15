@@ -1,5 +1,5 @@
 <template>
-  <div class="master-historia-clinica-nutricional">
+ <div class="master-historia-clinica-nutricional marca-estudio">
     <!-- LISTADO (Si no es nueva ni edición) -->
     <!-- <listado-valoraciones v-if="!esNuevo && !esEdicion" submodulo="nutricion"></listado-valoraciones> -->
     <!-- FORMULARIO DE EVALUACIÓN (Si es nueva o edición) -->

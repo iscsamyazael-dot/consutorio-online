@@ -4,7 +4,7 @@
 
 @section('content_header')
     <h1>
-        <i class="fas fa-ear mr-2 text-warning"></i>
+        <i class="fas fa-ear mr-2 text-marca"></i>
         Valoración Audiológica Ocupacional
     </h1>
 @stop

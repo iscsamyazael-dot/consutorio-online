@@ -1,11 +1,11 @@
 <template>
-  <div class="master-examen-trabajo-tr">
+  <div class="master-examen-trabajo-tr marca-estudio">
     <!-- CHAT IA (ARRIBA) -->
     <div class="col-12 mb-4">
       <div class="card card-primary card-outline shadow-sm">
         <div class="card-header">
           <h3 class="card-title">
-            <i class="fas fa-microphone-alt text-danger mr-2"></i>
+            <i class="fas fa-microphone-alt mr-2"></i>
             Consulta en Tiempo Real (EXAMEN_TR)
           </h3>
           <div class="card-tools">

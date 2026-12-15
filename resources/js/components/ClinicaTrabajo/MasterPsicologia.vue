@@ -1,5 +1,5 @@
 <template>
-  <div class="master-psicologia">
+  <div class="master-psicologia marca-estudio">
     <!-- LISTADO (Si no es nueva ni edición) -->
     <!-- <listado-valoraciones v-if="!esNuevo && !esEdicion" submodulo="psicologia"></listado-valoraciones> -->
 

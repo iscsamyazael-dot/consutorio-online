@@ -13,6 +13,7 @@
 
     {{-- Scripts --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @include('partials.identidad-tema')
 </head>
 
 <body class="font-sans antialiased bg-[#0f172a] overflow-x-hidden">

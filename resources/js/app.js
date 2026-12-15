@@ -78,6 +78,8 @@ import RegitroPacienteClinicaTrabajo from './components/ClinicaTrabajo/Pacientes
 import ListaPacientesClinicaTrabajo from './components/ClinicaTrabajo/Pacientes/MasterListaPacientes.vue'
 import ExpedienteClinicaTrabajo from './components/ClinicaTrabajo/Pacientes/Masterexpediente.vue'
 import BuscadorPacientesClinicaTrabajo from './components/ClinicaTrabajo/BuscadorPacientes.vue'
+
+import IdentidadVisual from './components/configuracion-sistema/IdentidadVisual.vue'
 // ------------------------------------------------------
 // Instancia única de la app
 // ------------------------------------------------------
@@ -140,6 +142,8 @@ app.component('registro-paciente-clinicatrabajo', RegitroPacienteClinicaTrabajo)
 app.component('lista-paciente-clinicatrabajo', ListaPacientesClinicaTrabajo);
 app.component('master-expediente-clinica-trabajo', ExpedienteClinicaTrabajo);
 app.component('buscador-pacientes-clinica-trabajo', BuscadorPacientesClinicaTrabajo);
+
+app.component('identidad-visual', IdentidadVisual);
 // 3. MONTAJE DE LA APP
 app.mount('#app');
 

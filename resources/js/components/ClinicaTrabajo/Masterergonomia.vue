@@ -1,5 +1,5 @@
 <template>
-  <div class="master-ergonomia">
+  <div class="master-ergonomia marca-estudio">
     <!-- FORMULARIO DE EVALUACIÓN (Si es nueva o edición) -->
     <div class="container-fluid p-0">
 

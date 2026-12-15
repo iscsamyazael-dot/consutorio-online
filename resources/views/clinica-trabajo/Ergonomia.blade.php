@@ -4,7 +4,7 @@
 
 @section('content_header')
     <h1>
-        <i class="fas fa-chair mr-2 text-danger"></i>
+        <i class="fas fa-chair mr-2 text-marca"></i>
         Valoración Ergonómica Ocupacional
     </h1>
 @stop

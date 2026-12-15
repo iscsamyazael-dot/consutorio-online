@@ -1,5 +1,5 @@
 <template>
-  <div class="container-fluid py-4">
+  <div class="container-fluid py-4 marca-estudio">
     <!-- EVALUACIÓN ACTIVA -->
     <!-- <div v-else class="row"> -->
     <div class="row">
@@ -8,7 +8,7 @@
         <div class="card card-primary card-outline shadow-sm">
           <div class="card-header">
             <h3 class="card-title">
-              <i class="fas fa-microphone-alt text-danger mr-2"></i>
+              <i class="fas fa-microphone-alt mr-2"></i>
               Consulta en Tiempo Real (WORLDSTRIDE)
             </h3>
             <div class="card-tools">

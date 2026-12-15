@@ -305,6 +305,7 @@ class FichaOcupacionalController extends Controller
             'paciente'  => $ficha->paciente,
             'version'   => $version,
             'medico'    => $ficha->medico?->usuario,
+            'medicoId' => $ficha->medico_id,
             'cedula'    => $ficha->medico?->cedula_profesional,
             'ubicacion' => $consultorio['ubicacion'],
             'logoPath'  => $consultorio['logoPath'],

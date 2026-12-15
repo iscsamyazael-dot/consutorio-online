@@ -5,6 +5,7 @@
     <meta name="base-url" content="{{ url('/') }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @vite(['resources/css/app.css'])
+    @include('partials.identidad-tema')
     @stack('css')
     @yield('css')
 @stop

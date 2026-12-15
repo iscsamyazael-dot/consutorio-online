@@ -4,7 +4,7 @@
 
 @section('content_header')
     <h1>
-        <i class="fas fa-apple-alt mr-2 text-success"></i>
+        <i class="fas fa-apple-alt mr-2 text-marca"></i>
         Valoración Nutricional Ocupacional
     </h1>
 @stop

@@ -7,6 +7,9 @@ use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\View;
+use App\Http\View\Composers\IdentidadPdfComposer;
+use App\Http\View\Composers\IdentidadWebComposer;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -23,6 +26,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {   
+        // Identidad visual y firma para todos los PDF de Clínica de Trabajo
+        View::composer('pdf.ClinicaTrabajo.*', IdentidadPdfComposer::class);
+        // Identidad visual para la interfaz (layouts con <head>)
+        View::composer(['layouts.master', 'layouts.app', 'layouts.guest'], IdentidadWebComposer::class);
+        View::composer(['layouts.master', 'layouts.app', 'layouts.guest', 'adminlte::page'], IdentidadWebComposer::class);
+
         $this->aplicarBrandingEmpresa();
 
          // El Administrador ve absolutamente todo en el sistema...

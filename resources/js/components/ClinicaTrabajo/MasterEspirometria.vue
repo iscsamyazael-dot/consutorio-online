@@ -1,5 +1,5 @@
 <template>
-  <div class="master-espirometria">
+  <div class="master-espirometria marca-estudio">
     <!-- FORMULARIO (nueva o edición); el listado vive en su propia vista -->
     <div v-if="esNuevo || esEdicion" class="container-fluid p-0">
 

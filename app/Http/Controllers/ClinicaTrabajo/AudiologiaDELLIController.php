@@ -205,6 +205,7 @@ class AudiologiaDELLIController extends Controller
                 'audiograma' => $graficas->audiograma($umbrales),
             ],
             'medico' => $medico?->usuario,
+            'medicoId' => $medico?->id,
             'cedula' => $medico?->cedula_profesional,
             'ubicacion' => $consultorio['ubicacion'],
             'logoPath' => $consultorio['logoPath'],

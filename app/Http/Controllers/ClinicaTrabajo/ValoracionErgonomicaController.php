@@ -204,6 +204,7 @@ class ValoracionErgonomicaController extends Controller
             'v' => $valoracion,
             'datos' => json_decode($valoracion->datos_json, true) ?? [],
             'medico' => $medico?->usuario,
+            'medicoId' => $medico?->id,
             'cedula' => $medico?->cedula_profesional,
             'ubicacion' => $consultorio['ubicacion'],
             'logoPath' => $consultorio['logoPath'],

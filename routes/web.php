@@ -52,6 +52,10 @@ use App\Http\Controllers\ClinicaTrabajo\DatosLaboralClinicaTrabajoController;
 use App\Http\Controllers\ClinicaTrabajo\TriageClinicaTrabajoController;
 use App\Http\Controllers\ClinicaTrabajo\BuscadorPacientesController;
 use App\Http\Controllers\ClinicaTrabajo\EspirometriaBorradorController;
+use App\Http\Controllers\ClinicaTrabajo\IdentidadVisualController;
+use App\Http\Controllers\ClinicaTrabajo\IdentidadManualController;
+use App\Http\Controllers\ClinicaTrabajo\FirmaMedicoController;
+use App\Models\ClinicaTrabajo\IdentidadVisual;
 
 
 
@@ -529,6 +533,23 @@ Route::middleware('auth')->group(function () {
             Route::get('FichaMedicinaOcupacional-imprimir/{id}', [FichaOcupacionalController::class, 'imprimir'])->name('FichaMedicinaOcupacional.imprimir');
             Route::post('FichaMedicinaOcupacional-consultarIA', [FichaOcupacionalController::class, 'consultarIA'])->name('FichaMedicinaOcupacional.consultarIA');
             Route::post('FichaMedicinaOcupacional-proponer', [FichaOcupacionalController::class, 'proponer']);
+            Route::resource('Identidad-Visual', IdentidadVisualController::class)->except(['create']);
+            Route::resource('Identidad-Manual', IdentidadManualController::class)->except(['create']);
+            Route::resource('Firma-Medico', FirmaMedicoController::class)->except(['create']);
+            Route::get('Identidad-Manual/{id}/logos/{archivo}', function ($id, $archivo) {
+                $manual = \Illuminate\Support\Facades\DB::table('identidad_manuales')->where('id', $id)->first();
+                abort_unless($manual, 404);
+
+                $permitidos = json_decode($manual->logos_candidatos ?? '[]', true);
+                abort_unless(in_array(basename($archivo), $permitidos, true), 404);
+
+                $ruta = pathinfo($manual->ruta, PATHINFO_DIRNAME) . DIRECTORY_SEPARATOR
+                    . pathinfo($manual->ruta, PATHINFO_FILENAME) . DIRECTORY_SEPARATOR . basename($archivo);
+                abort_unless(is_file($ruta), 404);
+
+                return response()->file($ruta);
+            })->name('identidad-manual.logo-candidato');
+
             // =========================================================================
             // RUTAS PARA EL BUSCADOR INTELIGENTE DE PACIENTES (CLÍNICA DE TRABAJO)
             // =========================================================================
@@ -595,6 +616,7 @@ Route::middleware('auth')->group(function () {
             Route::get('ConsultarEspecialidades',function(){ return view('specialties.index'); })->name('specialties.index');
             Route::get('RegistroMedico', function (){ return view('medicos.medicocreate'); })->name('medicos.medicocreate');
             Route::get('perfil',function(){ return view('configuracion-sistema.perfil'); })->name('configuracion-sistema.perfil');
+            Route::get('identidad', function () { return view('configuracion-sistema.identidad'); })->name('configuracion-sistema.identidad');
             Route::get('cambiar-contraseña', function () { return view('configuracion-sistema.cambiar-contraseña'); })->name('configuracion-sistema.cambiar-contraseña');
             //NUEVAS RUTAS DE CONFIGURACION EMPRESA
             Route::get('/configuracion-empresa', [ConfiguracionEmpresaController::class, 'show']);
@@ -728,5 +750,11 @@ Route::get('TVKiosco', function () { return view('Kiosco.kioscoTV'); })->name('K
 Route::post('api/kiosco/dispositivos/emparejar', [DispositivoController::class, 'emparejar'])
     ->middleware('throttle:5,1');
 
+// Logo de la identidad visual. Público, porque también aparece en el inicio de sesión.
+Route::get('identidad/logo', function () {
+    $ruta = IdentidadVisual::actual()->logo_ruta;
+    abort_unless($ruta && file_exists($ruta), 404);
+    return response()->file($ruta);
+})->name('identidad.logo');
 
 require __DIR__.'/auth.php';

@@ -177,6 +177,7 @@ class ValoracionEspirometriaController extends Controller
                 'z' => $graficas->puntuacionZ($valoracion),
             ],
             'medico' => $medicoUsuario,
+            'medicoId' => $medicoCatalogo?->id,
             'cedula' => $medicoCatalogo?->cedula_profesional,
             'ubicacion' => $datos['ubicacion'],
             'logoPath' => $datos['logoPath'],

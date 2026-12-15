@@ -842,6 +842,12 @@ return [
                     'icon' => 'fas fa-fw fa-user',
                     'can'  => 'acceso-medico-admin', // 🔒 Oculta el botón
                 ],
+                [
+                    'text' => 'Identidad visual',
+                    'url'  => 'identidad',
+                    'icon' => 'fas fa-fw fa-palette',
+                    'can'  => 'acceso-medico-admin',
+                ],
             ],
         ],
         [

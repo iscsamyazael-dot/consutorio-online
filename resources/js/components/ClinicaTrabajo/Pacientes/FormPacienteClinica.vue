@@ -285,18 +285,18 @@ defineExpose({ handleSubmit })
 }
 
 .registro-header {
-  background: linear-gradient(135deg, #0061f2 0%, #00ba94 100%);
+  background: var(--marca-accion);
   border-radius: 16px;
   padding: 30px;
   margin-bottom: 30px;
-  box-shadow: 0 10px 30px rgba(0, 97, 242, 0.2);
+  box-shadow: 0 10px 30px rgba(var(--marca-sombra), 0.2);
 }
 
 .header-content {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: white;
+  color: var(--marca-accion-texto);
 }
 
 .header-icon {
@@ -373,13 +373,13 @@ defineExpose({ handleSubmit })
 
 .custom-tabs .nav-link:hover {
   background: #f1f5f9;
-  color: #0061f2;
+  color: var(--marca-accion);
 }
 
 .custom-tabs .nav-link.active {
-  background: linear-gradient(135deg, #0061f2 0%, #00ba94 100%);
-  color: white;
-  box-shadow: 0 4px 15px rgba(0, 97, 242, 0.3);
+  background: var(--marca-accion);
+  color: var(--marca-accion-texto);
+  box-shadow: 0 4px 15px rgba(var(--marca-sombra), 0.3);
 }
 
 .tab-icon {
@@ -411,8 +411,8 @@ defineExpose({ handleSubmit })
 }
 
 .btn-save {
-  background: linear-gradient(135deg, #0061f2 0%, #00ba94 100%);
-  color: white;
+  background: var(--marca-accion);
+  color: var(--marca-accion-texto);
   border: none;
   padding: 15px 30px;
   border-radius: 50px;
@@ -421,14 +421,14 @@ defineExpose({ handleSubmit })
   display: flex;
   align-items: center;
   gap: 10px;
-  box-shadow: 0 6px 20px rgba(0, 97, 242, 0.4);
+  box-shadow: 0 6px 20px rgba(var(--marca-sombra), 0.4);
   transition: all 0.3s ease;
   cursor: pointer;
 }
 
 .btn-save:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(0, 97, 242, 0.5);
+  box-shadow: 0 8px 25px rgba(var(--marca-sombra), 0.5);
 }
 
 .btn-save:disabled {

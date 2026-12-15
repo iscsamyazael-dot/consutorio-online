@@ -4,7 +4,7 @@
 
 @section('content_header')
     <h1>
-        <i class="fas fa-brain mr-2 text-info"></i>
+        <i class="fas fa-brain mr-2 text-marca"></i>
         Valoración Psicológica Ocupacional
     </h1>
 @stop

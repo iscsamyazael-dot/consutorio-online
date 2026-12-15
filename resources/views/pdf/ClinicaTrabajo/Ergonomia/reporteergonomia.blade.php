@@ -254,6 +254,9 @@
 
 {{-- FIRMA --}}
 <div class="firma">
+    @if(!empty($firmaImagen))
+        <img src="{{ $firmaImagen }}" style="height: 55px; margin-bottom: 2px;"><br>
+    @endif
     <div class="firma-linea"></div>
     <div style="font-weight: bold;">{{ $medico->name ?? '' }}</div>
     @if(!empty($cedula))
