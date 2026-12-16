@@ -2,7 +2,7 @@
   <div class="hoja1-datosbasicos-delli">
     <!-- SECTION: FOLIO + IDENTIFICACIÓN PERSONAL -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-file-alt mr-2"></i> FOLIO E IDENTIFICACIÓN PERSONAL
         </h5>
@@ -62,7 +62,7 @@
 
     <!-- SECTION: EMPRESA ACTUAL -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-building mr-2"></i> EMPRESA ACTUAL
         </h5>
@@ -182,7 +182,7 @@
 
     <!-- SECTION: EMPRESAS ANTERIORES / OTRA EMPRESA ACTUAL -->
     <div class="card">
-      <div class="card-header" style="background: linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-history mr-2"></i> EMPRESAS ANTERIORES / OTRA EMPRESA ACTUAL
         </h5>
@@ -362,7 +362,7 @@ export default {
 }
 
 .form-control:focus {
-  border-color: #5F6E7E;
+  border-color: var(--marca-accion);
   box-shadow: 0 0 0 0.2rem rgba(95, 110, 126, 0.25);
 }
 

@@ -232,7 +232,7 @@ export default {
   font-size: 0.7rem;
   font-weight: 600;
 }
-.badge-blue { background: #dbeafe; color: #1e40af; }
+.badge-blue { background: var(--marca-claro); color: var(--marca-accion); }
 .badge-green { background: #dcfce7; color: #166534; }
 .badge-yellow { background: #fef3c7; color: #92400e; }
 .badge-orange { background: #ffedd5; color: #c2410c; }

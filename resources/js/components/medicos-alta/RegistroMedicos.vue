@@ -625,7 +625,7 @@ export default {
 
     /* VARIABLES DE COLOR MODERNAS */
     :root {
-        --primary-gradient: linear-gradient(135deg, #0061f2 0%, #00ba94 100%);
+        --primary-gradient: var(--marca-accion);
         --success-gradient: linear-gradient(135deg, #10b981 0%, #059669 100%);
         --warning-gradient: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
         --bg-light-blue: #f8faff;
@@ -642,7 +642,7 @@ export default {
     
     /* Contenedor del header animado */
     .header-custom-container {
-        border-left: 5px solid #0061f2;
+        border-left: 5px solid var(--marca-accion);
         background: #ffffff;
     }
 
@@ -676,7 +676,7 @@ export default {
         align-items: center;
         justify-content: center;
     }
-    .bg-primary-light { background-color: rgba(0, 97, 242, 0.1); }
+    .bg-primary-light { background-color: rgba(var(--marca-sombra), 0.1); }
     .bg-success-light { background-color: rgba(16, 185, 129, 0.1); }
     .bg-warning-light { background-color: rgba(245, 158, 11, 0.1); }
 
@@ -709,8 +709,8 @@ export default {
 
     .form-control-custom:focus {
         background-color: #ffffff;
-        border-color: #0061f2;
-        box-shadow: 0 0 0 4px rgba(0, 97, 242, 0.15);
+        border-color: var(--marca-accion);
+        box-shadow: 0 0 0 4px rgba(var(--marca-sombra), 0.15);
         outline: none;
     }
 
@@ -723,7 +723,7 @@ export default {
     }
 
     .form-control-custom:focus + .input-icon {
-        color: #0061f2;
+        color: var(--marca-accion);
     }
 
     .select-custom {
@@ -760,7 +760,7 @@ export default {
     .day-btn-checkbox input[type="checkbox"]:checked + .day-box {
         background: var(--primary-gradient);
         color: #ffffff;
-        box-shadow: 0 4px 10px rgba(0, 97, 242, 0.3);
+        box-shadow: 0 4px 10px rgba(var(--marca-sombra), 0.3);
         transform: scale(1.05);
     }
 
@@ -779,7 +779,7 @@ export default {
     }
     .btn-primary-gradient:hover {
         opacity: 0.95;
-        box-shadow: 0 6px 20px rgba(0, 97, 242, 0.4) !important;
+        box-shadow: 0 6px 20px rgba(var(--marca-sombra), 0.4) !important;
         transform: translateY(-1px);
         color: white;
     }
@@ -818,7 +818,7 @@ export default {
 
     /* Cambia el color del $ al enfocar el input de precio */
     .form-control-price:focus + .input-icon-price {
-        color: #0061f2;
+        color: var(--marca-accion);
     }
 
     /* Margen izquierdo extra exclusivo para el input de precio para que no choque con el $ */

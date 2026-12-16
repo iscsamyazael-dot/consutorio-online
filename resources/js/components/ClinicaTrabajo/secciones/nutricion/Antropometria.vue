@@ -2,7 +2,7 @@
  <div class= "seccion-antropometria-nutricion " >
  <!-- SECTION: ANTROPOMETRÍA Y COMPOSICIÓN CORPORAL -->
  <div class= "card mb-3 " >
- <div class= "card-header " style= "background: linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%); color: white; " >
+ <div class= "card-header " style= "background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white; " >
  <h5 class= "mb-0 " >
  <i class= "fas fa-ruler mr-2 " > </i > ANTROPOMETRÍA Y COMPOSICIÓN CORPORAL
  </h5 >
@@ -362,7 +362,7 @@ padding: 10px 12px;
 }
 
 .form-control:focus {
-border-color: #5F6E7E;
+border-color: var(--marca-accion);
 box-shadow: 0 0 0 0.2rem rgba(95, 110, 126, 0.25);
 }
 
@@ -383,7 +383,7 @@ border-radius: 2rem;
 }
 
 .badge-primary {
-background-color: #5F6E7E;
+background-color: var(--marca-accion);
 color: white;
 }
 

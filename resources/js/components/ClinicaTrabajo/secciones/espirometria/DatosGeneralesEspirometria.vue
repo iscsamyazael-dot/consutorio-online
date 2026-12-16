@@ -2,7 +2,7 @@
   <div class="seccion-datos-generales-espirometria">
     <!-- SECTION: DATOS GENERALES Y ANTECEDENTES RESPIRATORIOS -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #2C7BE5 0%, #1A56C1 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-accion); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-user-injured mr-2"></i> DATOS GENERALES Y ANTECEDENTES RESPIRATORIOS
         </h5>
@@ -445,7 +445,7 @@ export default {
 }
 
 .card-header {
-  background: linear-gradient(135deg, #2C7BE5 0%, #1A56C1 100%) !important;
+  background: var(--marca-accion) !important;
   color: white !important;
   border-bottom: none;
   padding: 0.75rem 1.25rem;
@@ -463,8 +463,8 @@ export default {
 }
 
 .form-control:focus {
-  border-color: #2C7BE5;
-  box-shadow: 0 0 0 0.2rem rgba(44, 123, 229, 0.25);
+  border-color: var(--marca-accion);
+  box-shadow: 0 0 0 0.2rem rgba(var(--marca-sombra), 0.25);
 }
 
 .form-control-sm {
@@ -490,7 +490,7 @@ export default {
 }
 
 .badge-primary {
-  background-color: #2C7BE5;
+  background-color: var(--marca-accion);
   color: white;
 }
 
@@ -509,12 +509,12 @@ export default {
   color: white;
 }
 
-.text-primary { color: #2C7BE5 !important; }
-.text-info { color: #17a2b8 !important; }
+.text-primary { color: var(--marca-accion) !important; }
+.text-info { color: var(--marca-acento) !important; }
 .text-success { color: #28a745 !important; }
 .text-warning { color: #ffc107 !important; }
 .text-danger { color: #dc3545 !important; }
-.text-purple { color: #6f42c1 !important; }
+.text-purple { color: var(--marca-accion) !important; }
 .text-secondary { color: #6c757d !important; }
 
 .text-muted { color: #6c757d !important; }
@@ -524,12 +524,12 @@ export default {
 .bg-success { background-color: #28a745 !important; }
 .bg-warning { background-color: #ffc107 !important; }
 .bg-danger { background-color: #dc3545 !important; }
-.bg-info { background-color: #17a2b8 !important; }
+.bg-info { background-color: var(--marca-acento) !important; }
 
 .border { border: 1px solid #dee2e6 !important; }
 .border-top { border-top: 1px solid #dee2e6 !important; }
 .border-left { border-left: 4px solid !important; }
-.border-info { border-color: #17a2b8 !important; }
+.border-info { border-color: var(--marca-acento) !important; }
 .border-success { border-color: #28a745 !important; }
 .border-danger { border-color: #dc3545 !important; }
 .border-warning { border-color: #ffc107 !important; }

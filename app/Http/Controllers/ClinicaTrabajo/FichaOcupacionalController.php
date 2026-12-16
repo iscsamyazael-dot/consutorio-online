@@ -309,6 +309,7 @@ class FichaOcupacionalController extends Controller
             'cedula'    => $ficha->medico?->cedula_profesional,
             'ubicacion' => $consultorio['ubicacion'],
             'logoPath'  => $consultorio['logoPath'],
+            'empresa'   => $consultorio['empresa'],
             'riesgos'   => $riesgos,
         ])->setPaper('letter');
 
@@ -391,6 +392,8 @@ class FichaOcupacionalController extends Controller
     /** Sucursal del médico (o empresa si no tiene) y logo del tenant, con respaldo genérico. */
     private function datosConsultorio(ValoracionOcupacional $valoracion): array
     {
+        $empresa = Empresa::first();
+
         $ubicacion = null;
         $medicoCatalogo = $valoracion->medico;
         if ($medicoCatalogo) {
@@ -398,39 +401,39 @@ class FichaOcupacionalController extends Controller
             $ubicacion = $medicoCatalogo->configuraciones->first()?->ubicacion;
         }
 
-        if (!$ubicacion) {
-            $empresa = Empresa::first();
-            if ($empresa) {
-                $ubicacion = (object) [
-                    'nombre'    => $empresa->nombre_empresa,
-                    'direccion' => $empresa->direccion,
-                    'telefono'  => $empresa->telefono,
-                    'imagen'    => $empresa->logo_url,
-                ];
-            }
+        if (!$ubicacion && $empresa) {
+            $ubicacion = (object) [
+                'nombre'    => $empresa->nombre_empresa,
+                'direccion' => $empresa->direccion,
+                'telefono'  => $empresa->telefono,
+                'imagen'    => $empresa->logo_url,
+            ];
         }
 
-        $logoRelativo = Empresa::first()?->logo_url ?: $ubicacion?->imagen;
+        // Logo: primero el manual de identidad; si no hay, la empresa, luego la sucursal y el genérico
+        $rutaIdentidad = \App\Models\ClinicaTrabajo\IdentidadVisual::actual()?->logo_ruta;
+        $logoPath = ($rutaIdentidad && file_exists($rutaIdentidad)) ? $rutaIdentidad : null;
 
-        $logoPath = null;
-        if (!empty($logoRelativo)) {
-            $valorImagen = ltrim($logoRelativo, '/');
-
-            $rutaCandidata = str_starts_with($valorImagen, 'personalisarperfil/')
-                ? public_path($valorImagen)
-                : public_path('personalisarperfil/' . $valorImagen);
-
-            $logoPath = file_exists($rutaCandidata) ? $rutaCandidata : null;
+        $logoRelativo = $empresa?->logo_url ?: $ubicacion?->imagen;
+        if (!$logoPath && !empty($logoRelativo)) {
+            $valor = ltrim($logoRelativo, '/');
+            $candidata = str_starts_with($valor, 'personalisarperfil/')
+                ? public_path($valor)
+                : public_path('personalisarperfil/' . $valor);
+            $logoPath = file_exists($candidata) ? $candidata : null;
         }
 
         if (!$logoPath) {
-            $logoGenerico = public_path('images/logo.png');
-            $logoPath = file_exists($logoGenerico) ? $logoGenerico : null;
+            $generico = public_path('images/logo.png');
+            $logoPath = file_exists($generico) ? $generico : null;
         }
 
-        return ['ubicacion' => $ubicacion, 'logoPath' => $logoPath];
+        return [
+            'ubicacion' => $ubicacion,
+            'logoPath'  => $logoPath,
+            'empresa'   => $empresa,
+        ];
     }
-
 
     /** Riesgos capturados en la valoración (tablas ligadas a valoracion_id). */
     private function riesgosValoracion(int $valoracionId): array

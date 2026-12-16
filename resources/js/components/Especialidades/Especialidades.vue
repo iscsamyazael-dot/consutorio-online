@@ -650,7 +650,7 @@ export default {
 
     // Genera un color de avatar basado en el nombre para asignar colores consistentes
     avatarColor(name) {
-      const palette = ["#2563eb", "#0d9488", "#7c3aed", "#0891b2", "#4f46e5", "#0e7490"];
+      const palette = ["var(--marca-accion)", "#0d9488", "#7c3aed", "#0891b2", "var(--marca-acento)", "#0e7490"];
       if (!name) return palette[0];
       let hash = 0;
       for (let i = 0; i < name.length; i++) {
@@ -693,9 +693,9 @@ export default {
   }
 }
 .specialties-page{
-    --primary:#2563eb;
-    --primary-dark:#1d4ed8;
-    --primary-soft:#eff6ff;
+    --primary:var(--marca-accion);
+    --primary-dark:var(--marca-accion);
+    --primary-soft:var(--marca-claro-suave);
     --ink:#0f172a;
     --body-text:#475569;
     --muted:#94a3b8;
@@ -714,7 +714,7 @@ export default {
     padding:36px;
     min-height:100vh;
     background:
-        radial-gradient(1100px 560px at 8% -10%, rgba(37,99,235,.07), transparent 60%),
+        radial-gradient(1100px 560px at 8% -10%, rgba(var(--marca-sombra),.07), transparent 60%),
         radial-gradient(900px 500px at 100% 0%, rgba(13,148,136,.05), transparent 55%),
         var(--bg);
 }
@@ -743,8 +743,8 @@ export default {
 .text-muted{ color:var(--body-text); margin-top:6px; font-size:15px; }
 
 /* ===== BOTÓN PRIMARIO ===== */
-.btn-primary{ display:inline-flex; align-items:center; gap:8px; background:linear-gradient(135deg, var(--primary), var(--primary-dark)); color:#fff; border:none; border-radius:12px; padding:13px 24px; font-weight:600; font-size:14.5px; cursor:pointer; box-shadow:0 10px 22px rgba(37,99,235,.28); transition:transform .2s ease, box-shadow .2s ease; }
-.btn-primary:hover{ background:linear-gradient(135deg, var(--primary-dark), var(--primary-dark)); transform:translateY(-2px); box-shadow:0 14px 28px rgba(37,99,235,.34); }
+.btn-primary{ display:inline-flex; align-items:center; gap:8px; background:linear-gradient(135deg, var(--primary), var(--primary-dark)); color:#fff; border:none; border-radius:12px; padding:13px 24px; font-weight:600; font-size:14.5px; cursor:pointer; box-shadow:0 10px 22px rgba(var(--marca-sombra),.28); transition:transform .2s ease, box-shadow .2s ease; }
+.btn-primary:hover{ background:linear-gradient(135deg, var(--primary-dark), var(--primary-dark)); transform:translateY(-2px); box-shadow:0 14px 28px rgba(var(--marca-sombra),.34); }
 .btn-primary:active{ transform:translateY(0); }
 
 /* ===== TOOLBAR ===== */
@@ -758,7 +758,7 @@ export default {
 .filter-row{ display:flex; gap:10px; flex-wrap:wrap; }
 .filter-pill{ border:1.5px solid var(--border); background:var(--surface); color:var(--body-text); padding:9px 18px; border-radius:30px; font-weight:600; font-size:13.5px; cursor:pointer; transition:all .2s ease; }
 .filter-pill:hover{ border-color:var(--primary); color:var(--primary); }
-.filter-pill.active{ background:var(--primary); border-color:var(--primary); color:#fff; box-shadow:0 6px 14px rgba(37,99,235,.28); }
+.filter-pill.active{ background:var(--primary); border-color:var(--primary); color:#fff; box-shadow:0 6px 14px rgba(var(--marca-sombra),.28); }
 
 /* CONTADOR */
 .count-label{ display:flex; align-items:center; gap:8px; margin:4px 0 20px; color:var(--body-text); font-weight:600; font-size:14px; }
@@ -824,7 +824,7 @@ export default {
 /* Campos del formulario */
 .modal-box label{ display:block; font-size:12px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--body-text); margin-bottom:6px; }
 .modal-box input, .modal-box textarea, .modal-box select{ width:100%; padding:12px 14px; margin-bottom:16px; border:1.5px solid var(--border); border-radius:10px; outline:none; font-family:'Inter',sans-serif; font-size:14.5px; color:var(--ink); background:var(--surface); transition:.2s; box-sizing:border-box; }
-.modal-box input:focus, .modal-box textarea:focus, .modal-box select:focus{ border-color:var(--primary); box-shadow:0 0 0 3px rgba(37,99,235,.12); }
+.modal-box input:focus, .modal-box textarea:focus, .modal-box select:focus{ border-color:var(--primary); box-shadow:0 0 0 3px rgba(var(--marca-sombra),.12); }
 .modal-box textarea{ resize:vertical; min-height:110px; }
 .input-readonly{ background:var(--bg); color:var(--body-text); cursor:not-allowed; }
 .field-hint{ margin:-10px 0 16px; font-size:12px; color:var(--muted); }

@@ -2,7 +2,7 @@
   <div class="hoja3-antecedentessintomas-delli">
     <!-- SECTION: ANTECEDENTES MÉDICOS -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-hospital-user mr-2"></i> ANTECEDENTES MÉDICOS PERSONALES
         </h5>
@@ -115,7 +115,7 @@
 
     <!-- SECTION: OTROS ANTECEDENTES -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-medkit mr-2"></i> OTROS ANTECEDENTES
         </h5>
@@ -281,7 +281,7 @@
 
     <!-- SECTION: SÍNTOMAS AUDITIVOS -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-volume-mute mr-2"></i> SÍNTOMAS AUDITIVOS
         </h5>
@@ -421,7 +421,7 @@
 
     <!-- SECTION: OTOSCOPIA -->
     <div class="card">
-      <div class="card-header" style="background: linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-microscope mr-2"></i> EXAMEN OTOSCÓPICO
         </h5>
@@ -614,7 +614,7 @@ export default {
 }
 
 .form-control:focus {
-  border-color: #5F6E7E;
+  border-color: var(--marca-accion);
   box-shadow: 0 0 0 0.2rem rgba(95, 110, 126, 0.25);
 }
 

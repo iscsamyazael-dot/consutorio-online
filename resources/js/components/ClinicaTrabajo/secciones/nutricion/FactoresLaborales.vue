@@ -2,7 +2,7 @@
   <div class="seccion-factores-laborales-nutricion">
     <!-- SECTION: FACTORES DE RIESGO LABORAL (NOM-035 / NOM-036) -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-briefcase mr-2"></i> FACTORES DE RIESGO LABORAL (NOM-035 / NOM-036)
         </h5>

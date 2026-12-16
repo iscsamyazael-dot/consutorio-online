@@ -138,8 +138,8 @@ export default {
     flex-shrink: 0;
 }
 
-.stat-card.blue .stat-icon { background: #E6F1FB; color: #185FA5; }
-.stat-card.blue h2         { color: #185FA5; }
+.stat-card.blue .stat-icon { background: #E6F1FB; color: var(--marca-accion); }
+.stat-card.blue h2         { color: var(--marca-accion); }
 
 .stat-card.green .stat-icon { background: #EAF3DE; color: #3B6D11; }
 .stat-card.green h2         { color: #3B6D11; }

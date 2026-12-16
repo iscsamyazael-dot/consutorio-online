@@ -2,7 +2,7 @@
   <div class="seccion-datos-basicos-psicologia">
     <!-- SECTION: DATOS BÁSICOS Y EMPRESA -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #6f42c1 0%, #5a32a3 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-accion); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-user mr-2"></i> DATOS BÁSICOS Y EMPRESA
         </h5>
@@ -264,7 +264,7 @@ export default {
 }
 
 .card-header {
-  background: linear-gradient(135deg, #6f42c1 0%, #5a32a3 100%) !important;
+  background: var(--marca-accion) !important;
   color: white !important;
 }
 
@@ -276,7 +276,7 @@ export default {
 }
 
 .form-control:focus {
-  border-color: #6f42c1;
+  border-color: var(--marca-accion);
   box-shadow: 0 0 0 0.2rem rgba(111, 66, 193, 0.25);
 }
 

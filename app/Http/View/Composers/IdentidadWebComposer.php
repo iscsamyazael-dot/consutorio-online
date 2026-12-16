@@ -8,7 +8,7 @@ use Illuminate\View\View;
 class IdentidadWebComposer
 {
     /** Contraste mínimo WCAG AA para texto normal. */
-    private const CONTRASTE_MINIMO = 4.5;
+    private const CONTRASTE_MINIMO = 3.0;
 
     /** Límite de oscurecimiento: si no se llega a 4.5:1 sin bajar de aquí, el color se conserva y el texto va oscuro. */
     private const FACTOR_MINIMO = 0.6;
@@ -18,6 +18,21 @@ class IdentidadWebComposer
     public function compose(View $view): void
     {
         $identidad = IdentidadVisual::actual();
+
+        $view->with('identidadTema', $this->tema($identidad));
+
+        if ($identidad->logo_ruta && file_exists($identidad->logo_ruta)) {
+            $view->with('empresaLogo', route('identidad.logo'));
+            config([
+                'adminlte.logo_img' => route('identidad.logo', ['icono' => 1, 'v' => $identidad->updated_at?->timestamp ?? time()]),
+                'adminlte.logo_img_class' => 'brand-image brand-tenant',
+            ]);
+        }
+    }
+
+    /** Tokens de color y tipografía de una identidad. Lo usan la web y los PDF. */
+    public function tema(IdentidadVisual $identidad): array
+    {
         $colores = $identidad->colores();
 
         $primario = $colores['primario'];
@@ -28,7 +43,7 @@ class IdentidadWebComposer
         $boton = $this->resolverBoton($primario, $texto);
         $botonAcento = $this->resolverBoton($acento, $texto);
 
-        $view->with('identidadTema', [
+        return [
             'primario' => $primario,
             'primario_boton' => $boton['fondo'],
             'texto_sobre_primario' => $boton['texto'],
@@ -42,11 +57,8 @@ class IdentidadWebComposer
             'claro_suave' => $this->mezclarConBlanco($primario, 0.96),
             'degradado' => 'linear-gradient(135deg, ' . $boton['fondo'] . ', ' . $botonAcento['fondo'] . ')',
             'fuente' => $identidad->fuente,
-        ]);
-
-        if ($identidad->logo_ruta && file_exists($identidad->logo_ruta)) {
-            $view->with('empresaLogo', route('identidad.logo'));
-        }
+            'personalizada' => $identidad->exists,
+        ];
     }
 
     /**

@@ -54,7 +54,7 @@ export default {
     align-items: center;
     gap: 8px;
     background: #E6F1FB;
-    color: #185FA5;
+    color: var(--marca-accion);
     font-size: 13px;
     font-weight: 500;
     padding: 8px 16px;

@@ -768,7 +768,7 @@ export default {
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: #4A5568;
+  background: var(--marca-accion);
   color: #fff;
   font-size: .75rem;
   font-weight: 600;

@@ -408,12 +408,12 @@ export default {
 }
 
 .tab-btn:hover {
-  color: #3b82f6;
+  color: var(--marca-accion);
 }
 
 .tab-active {
-  color: #3b82f6;
-  border-bottom-color: #3b82f6;
+  color: var(--marca-accion);
+  border-bottom-color: var(--marca-accion);
 }
 
 .icon {
@@ -437,7 +437,7 @@ export default {
 .nombre {
   font-size: 1.2rem;
   font-weight: bold;
-  color: #1e40af;
+  color: var(--marca-accion);
   margin: 0;
 }
 
@@ -529,8 +529,8 @@ export default {
 
 .textarea-full:focus {
   outline: none;
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  border-color: var(--marca-accion);
+  box-shadow: 0 0 0 3px rgba(var(--marca-sombra), 0.1);
 }
 
 .transcripcion-info {
@@ -559,12 +559,12 @@ export default {
 }
 
 .btn-primary {
-  background: #3b82f6;
+  background: var(--marca-accion);
   color: white;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #2563eb;
+  background: var(--marca-accion);
 }
 
 .btn-primary:disabled {

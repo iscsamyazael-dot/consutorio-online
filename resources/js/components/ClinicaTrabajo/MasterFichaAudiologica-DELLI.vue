@@ -216,7 +216,7 @@ const notificar = (icon, title, texto = '') => Swal.fire({
   title,
   html: escapar(texto).replace(/\n/g, '<br>'),
   confirmButtonText: 'Entendido',
-  confirmButtonColor: '#1E88E5'
+  confirmButtonColor: 'var(--marca-accion)'
 })
 
 const confirmarAccion = async ({ title, texto, confirmText, cancelText }) => {
@@ -1011,7 +1011,7 @@ export default {
           showCancelButton: true,
           confirmButtonText: 'Imprimir reporte',
           cancelButtonText: 'Continuar',
-          confirmButtonColor: '#1E88E5',
+          confirmButtonColor: 'var(--marca-accion)',
           cancelButtonColor: '#6c757d'
         })
 
@@ -1276,7 +1276,7 @@ export default {
 }
 
 .direct-chat-text.bg-primary {
-  background-color: #007bff !important;
+  background-color: var(--marca-accion) !important;
   color: white !important;
 }
 
@@ -1297,7 +1297,7 @@ export default {
 }
 
 .progress-bar {
-  background-color: #007bff;
+  background-color: var(--marca-accion);
   transition: width 0.3s ease;
 }
 
@@ -1315,14 +1315,14 @@ export default {
 }
 
 .nav-tabs .nav-link:hover {
-  color: #0c5460;
-  border-bottom-color: #0c5460;
+  color: var(--marca-accion);
+  border-bottom-color: var(--marca-accion);
 }
 
 .nav-tabs .nav-link.active {
   color: #fff;
-  background: linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%);
-  border-bottom: 3px solid #007bff;
+  background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%));
+  border-bottom: 3px solid var(--marca-accion);
   border-radius: 4px 4px 0 0;
 }
 

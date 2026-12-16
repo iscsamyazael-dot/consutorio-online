@@ -35,16 +35,7 @@
     /* html body sube la especificidad para ganar sobre hojas que Vue o Bootstrap 5 cargan después */
     html body .btn-primary, html body .badge-primary,
     html body .page-item.active .page-link,
-    html body .nav-pills .nav-link.active, html body .nav-pills .show > .nav-link,
-    html body .card-primary:not(.card-outline) > .card-header,
-    html body .main-sidebar .nav-link.active {
-        background-color: var(--marca-accion) !important;
-        border-color: var(--marca-accion) !important;
-        color: var(--marca-accion-texto) !important;
-    }
-
-    /* Sólido: solo los bg-primary SIN tinte (bg-opacity) se pintan de marca */
-    html body .bg-primary:not([class*="bg-opacity"]) {
+    html body .card-primary:not(.card-outline) > .card-header {
         background-color: var(--marca-accion) !important;
         border-color: var(--marca-accion) !important;
         color: var(--marca-accion-texto) !important;
@@ -53,11 +44,10 @@
     html body .text-primary { color: var(--marca-accion) !important; }
 
     /* Menú lateral */
-    html body .sidebar-dark-primary, html body .main-sidebar {
+    /* html body .sidebar-dark-primary, html body .main-sidebar {
         background-color: var(--marca-texto) !important;
-    }
-    html body .main-sidebar .nav-link.active > p { color: var(--marca-accion-texto) !important; }
-
+    } */
+   
     /* Utilidades de marca para componentes migrados */
     html body .bg-marca { background-color: var(--marca-accion) !important; color: var(--marca-accion-texto) !important; }
     html body .bg-marca-degradado { background: var(--marca-degradado) !important; color: var(--marca-accion-texto) !important; }
@@ -65,6 +55,21 @@
     html body .bg-marca-claro { background-color: var(--marca-claro-suave) !important; }
     html body .text-marca { color: var(--marca-accion) !important; }
     html body .text-marca-texto { color: var(--marca-texto) !important; }
+    
+    @if($identidadTema['personalizada'])
+    :root { --marca-encabezado: var(--marca-accion); }
+    html body .main-sidebar .nav-link.active { background-color: var(--marca-accion) !important; }
+    html body .main-sidebar .nav-link.active > p { color: var(--marca-accion-texto) !important; }
+    html body .main-sidebar .brand-tenant { width: 40px; height: 40px; object-fit: contain; }
+
+    /* Sólido: solo los bg-primary SIN tinte (bg-opacity) se pintan de marca */
+    html body .bg-primary:not([class*="bg-opacity"]) {
+        background-color: var(--marca-accion) !important;
+        border-color: var(--marca-accion) !important;
+        color: var(--marca-accion-texto) !important;
+    }
+
+    html body .nav-pills .nav-link.active, html body .nav-pills .show > .nav-link { background-color: var(--marca-accion) !important; border-color: var(--marca-accion) !important; color: var(--marca-accion-texto) !important; }
 
     /* ===== Estudios de Clínica de Trabajo: solo dentro de .marca-estudio ===== */
 
@@ -165,5 +170,6 @@
         color: var(--marca-accion-texto) !important;
         border-color: var(--marca-accion) !important;
     }
+    @endif
 </style>
 @endif

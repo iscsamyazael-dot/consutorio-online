@@ -283,8 +283,8 @@ td {
   font-weight: 600;
 }
 .badge-ingreso {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--marca-claro);
+  color: var(--marca-accion);
 }
 .badge-periodica {
   background: #dcfce7;
@@ -318,7 +318,7 @@ td {
   cursor: pointer;
 }
 .btn-primary {
-  background: #3b82f6;
+  background: var(--marca-accion);
   color: white;
   padding: 0.5rem 1rem;
   border: none;

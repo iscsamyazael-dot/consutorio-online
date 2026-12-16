@@ -905,7 +905,7 @@ export default {
         width: 34px;
         height: 34px;
         border-radius: 50%;
-        background: linear-gradient(135deg, #0d6efd, #0dcaf0);
+        background: var(--marca-accion);
         color: #fff;
         font-size: .85rem;
         font-weight: bold;

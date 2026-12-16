@@ -1,7 +1,7 @@
 <template>
   <div class="seccion-examen-medico-ergonomia">
     <div class="card mb-4">
-      <div class="card-header" style="background: linear-gradient(135deg, #2E8B57 0%, #228B22 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-accion); color: white;">
         <h3 class="mb-0">
           <i class="fas fa-stethoscope mr-2"></i>
           Examen Médico Ergonómico
@@ -254,7 +254,7 @@ export default {
   background: #f8f9fa;
 }
 
-.badge-info { background: #dbeafe; color: #1e40af; }
+.badge-info { background: var(--marca-claro); color: var(--marca-accion); }
 
 .card {
   border: 1px solid #dee2e6;

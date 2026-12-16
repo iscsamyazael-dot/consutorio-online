@@ -22,7 +22,7 @@
 
             background:
                 linear-gradient(
-                    rgba(13,110,253,.85),
+                    rgba(var(--marca-sombra),.85),
                     rgba(0,123,255,.75)
                 ),
                 url('https://images.unsplash.com/photo-1586773860418-d37222d8fce3');
@@ -53,7 +53,7 @@
         .medical-logo {
 
             font-size: 70px;
-            color: #0d6efd;
+            color: var(--marca-accion);
         }
 
     </style>

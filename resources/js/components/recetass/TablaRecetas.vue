@@ -529,7 +529,7 @@ export default {
 .form-control:focus,
 .form-select:focus{
     border-color: #0c1fce;
-    box-shadow: 0 0 0 3px rgba(37,99,235,.10);
+    box-shadow: 0 0 0 3px rgba(var(--marca-sombra),.10);
 }
 
 .form-label{
@@ -571,7 +571,7 @@ export default {
 
 .recetas-table tbody tr:hover{
     transform: translateY(-2px);
-    box-shadow: 0 10px 24px rgba(37,99,235,.10);
+    box-shadow: 0 10px 24px rgba(var(--marca-sombra),.10);
 }
 
 .recetas-table tbody td{
@@ -635,8 +635,8 @@ export default {
 }
 
 .btn-close-modern:hover{
-    background: #dbeafe;
-    color: #2563eb;
+    background: var(--marca-claro);
+    color: var(--marca-accion);
     transform: rotate(90deg) scale(1.05);
 }
 

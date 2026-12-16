@@ -11,7 +11,7 @@
     <style>
         body.login-page {
             background:
-                linear-gradient(rgba(13,110,253,.85), rgba(0,123,255,.75)),
+                linear-gradient(rgba(0,123,255,.85), rgba(0,123,255,.75)),
                 url('https://images.unsplash.com/photo-1586773860418-d37222d8fce3');
             background-size: cover;
             background-position: center;
@@ -35,7 +35,7 @@
 
         .medical-logo {
             font-size: 70px;
-            color: #0d6efd;
+            color: #007bff;
         }
     </style>
 </head>

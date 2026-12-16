@@ -378,8 +378,8 @@ export default {
 
        obtenerColor(nombre) {
     const colores = [
-        "#1976d2",
-        "#43a047",
+        "var(--marca-accion)",
+        "var(--marca-acento)",
         "#7b1fa2",
         "#ef6c00",
         "#00897b",
@@ -666,8 +666,8 @@ export default {
 }
 
 .search-box input:focus {
-    border-color: #0d6efd !important;
-    box-shadow: 0 0 0 .2rem rgba(13,110,253,.15) !important;
+    border-color: var(--marca-accion) !important;
+    box-shadow: 0 0 0 .2rem rgba(var(--marca-sombra),.15) !important;
 }
 
 /* BADGE */
@@ -691,7 +691,7 @@ export default {
     width: 64px;
     height: 64px;
     border-radius: 50%;
-    background: #1976d2;
+    background: var(--marca-accion);
     display: flex;
     align-items: center;
     justify-content: center;

@@ -2,7 +2,7 @@
   <div class="hoja1-identificacionempleo-tr">
     <!-- SECTION: IDENTIFICACIÓN PERSONAL -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #0c5460 0%, #063c48 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-user-circle mr-2"></i> IDENTIFICACIÓN PERSONAL
         </h5>
@@ -80,7 +80,7 @@
 
     <!-- SECTION: DATOS DE EMPLEO ACTUAL -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #0c5460 0%, #063c48 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-building mr-2"></i> INFORMACIÓN DEL EMPLEO ACTUAL
         </h5>
@@ -193,7 +193,7 @@
 
     <!-- SECTION: ANTECEDENTES LABORALES -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #0c5460 0%, #063c48 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-history mr-2"></i> ANTECEDENTES LABORALES
         </h5>
@@ -287,7 +287,7 @@
 
     <!-- SECTION: TIPO DE TRABAJO DE ALTO RIESGO -->
     <div class="card">
-      <div class="card-header" style="background: linear-gradient(135deg, #0c5460 0%, #063c48 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-warning mr-2"></i> CLASIFICACIÓN: TIPO DE TRABAJO DE ALTO RIESGO <span class="text-danger">*</span>
         </h5>
@@ -532,8 +532,8 @@ export default {
 }
 
 .form-control:focus {
-  border-color: #0c5460;
-  box-shadow: 0 0 0 0.2rem rgba(12, 84, 96, 0.25);
+  border-color: var(--marca-accion);
+  box-shadow: 0 0 0 0.2rem rgba(var(--marca-sombra), 0.25);
 }
 
 .custom-control {
@@ -562,7 +562,7 @@ label {
 }
 
 .badge-info {
-  background: #17a2b8;
+  background: var(--marca-acento);
   padding: 4px 8px;
   border-radius: 3px;
   font-size: 11px;
@@ -601,13 +601,13 @@ select.form-control-sm option {
 /* Hover y focus para mejor UX */
 select.form-control:hover,
 select.form-control-sm:hover {
-  border-color: #0c5460;
+  border-color: var(--marca-accion);
 }
 
 select.form-control:focus,
 select.form-control-sm:focus {
-  border-color: #0c5460;
-  box-shadow: 0 0 0 0.2rem rgba(12, 84, 96, 0.25);
+  border-color: var(--marca-accion);
+  box-shadow: 0 0 0 0.2rem rgba(var(--marca-sombra), 0.25);
   outline: none;
 }
 

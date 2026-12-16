@@ -2,7 +2,7 @@
   <div class="hoja3-exploracionfisica-tr">
     <!-- SECTION: SIGNOS VITALES -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #0c5460 0%, #063c48 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-heartbeat mr-2"></i> SIGNOS VITALES
         </h5>
@@ -126,7 +126,7 @@
 
     <!-- SECTION: EXAMEN POR SISTEMAS -->
     <div class="card">
-      <div class="card-header" style="background: linear-gradient(135deg, #0c5460 0%, #063c48 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-procedures mr-2"></i> EXAMEN POR SISTEMAS (13 áreas)
         </h5>
@@ -335,8 +335,8 @@ export default {
 }
 
 .form-control:focus {
-  border-color: #0c5460;
-  box-shadow: 0 0 0 0.2rem rgba(12, 84, 96, 0.25);
+  border-color: var(--marca-accion);
+  box-shadow: 0 0 0 0.2rem rgba(var(--marca-sombra), 0.25);
 }
 
 .form-control-sm {
@@ -406,6 +406,6 @@ textarea.form-control-sm {
 }
 
 i {
-  color: #0c5460;
+  color: var(--marca-accion);
 }
 </style>

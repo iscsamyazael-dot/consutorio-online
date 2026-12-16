@@ -509,7 +509,7 @@ export default {
             title: 'Posible empresa existente',
             html: `${esc(error.response.data.message)}<br><br>${lista}`,
             confirmButtonText: 'Aceptar',
-            confirmButtonColor: '#0061f2'
+            confirmButtonColor: 'var(--marca-accion)'
           });
           return;
         }
@@ -553,14 +553,14 @@ export default {
 .form-header-icon {
   width: 48px;
   height: 48px;
-  background: linear-gradient(135deg, #0061f2 0%, #00ba94 100%);
+  background: var(--marca-encabezado, linear-gradient(135deg, #0061f2 0%, #00ba94 100%));
   border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
   color: white;
   font-size: 1.4rem;
-  box-shadow: 0 4px 12px rgba(0, 97, 242, 0.25);
+  box-shadow: 0 4px 12px rgba(var(--marca-sombra), 0.25);
 }
 
 h2 {
@@ -585,7 +585,7 @@ h2 {
 }
 
 .bg-primary-gradient {
-  background: linear-gradient(135deg, #0061f2 0%, #00ba94 100%);
+  background: var(--marca-encabezado, linear-gradient(135deg, #0061f2 0%, #00ba94 100%));
 }
 
 .bg-success-gradient {
@@ -639,8 +639,8 @@ h2 {
 
 .form-input:focus {
   background-color: #ffffff;
-  border-color: #0061f2;
-  box-shadow: 0 0 0 3px rgba(0, 97, 242, 0.1);
+  border-color: var(--marca-accion);
+  box-shadow: 0 0 0 3px rgba(var(--marca-sombra), 0.1);
   outline: none;
 }
 
@@ -655,7 +655,7 @@ h2 {
 }
 
 .input-modern:focus-within .input-icon {
-  color: #0061f2;
+  color: var(--marca-accion);
 }
 
 /* Switch personalizado */
@@ -748,7 +748,7 @@ h2 {
 /* Botón guardar */
 .btn-guardar {
   width: 100%;
-  background: linear-gradient(135deg, #0061f2 0%, #00ba94 100%);
+  background: var(--marca-encabezado, linear-gradient(135deg, #0061f2 0%, #00ba94 100%));
   color: white;
   border: none;
   border-radius: 10px;
@@ -757,12 +757,12 @@ h2 {
   font-weight: 700;
   cursor: pointer;
   transition: all 0.3s ease;
-  box-shadow: 0 4px 12px rgba(0, 97, 242, 0.3);
+  box-shadow: 0 4px 12px rgba(var(--marca-sombra), 0.3);
 }
 
 .btn-guardar:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(0, 97, 242, 0.4);
+  box-shadow: 0 6px 20px rgba(var(--marca-sombra), 0.4);
 }
 
 .btn-guardar:disabled {

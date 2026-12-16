@@ -125,12 +125,12 @@
                 <input type="radio" class="d-none" value="admin" v-model="form.rol">
                 <div
                   class="role-icon"
-                  :style="form.rol === 'admin' ? 'background:#ede9fe; color:#4f46e5;' : 'background:#f1f5f9; color:#94a3b8;'"
+                  :style="form.rol === 'admin' ? 'background:#ede9fe; color:var(--marca-acento);' : 'background:#f1f5f9; color:#94a3b8;'"
                 >
                   <i class="fas fa-crown" :style="form.rol !== 'admin' ? 'color:#eab308' : ''"></i>
                 </div>
                 <div>
-                  <h6 class="m-0 fw-bold small" :style="form.rol === 'admin' ? 'color:#4f46e5' : 'color:#1e293b'">
+                  <h6 class="m-0 fw-bold small" :style="form.rol === 'admin' ? 'color:var(--marca-acento)' : 'color:#1e293b'">
                     Administrador
                   </h6>
                   <span class="text-muted" style="font-size:0.7rem;">Gestión completa</span>
@@ -203,7 +203,7 @@
           <button
             type="submit"
             class="btn rounded-pill px-4 py-2 fw-bold text-white d-inline-flex align-items-center gap-2"
-            style="background:#4f46e5; border:none; font-size:0.85rem; min-width: 160px;"
+            style="background:var(--marca-acento); border:none; font-size:0.85rem; min-width: 160px;"
             :disabled="guardando"
           >
             <span v-if="guardando">
@@ -371,12 +371,12 @@ export default {
   border-color: #cbd5e1;
 }
 .fi-group:focus-within {
-  border-color: #4f46e5;
+  border-color: var(--marca-acento);
   box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
   background: #ffffff;
 }
 .fi-group:focus-within .fi-icon {
-  color: #4f46e5;
+  color: var(--marca-acento);
   border-right-color: rgba(79, 70, 229, 0.15);
 }
 .fi-group--error {
@@ -416,7 +416,7 @@ export default {
   flex-shrink: 0;
 }
 .fi-eye:hover {
-  color: #4f46e5;
+  color: var(--marca-acento);
 }
 .fi-error {
   font-size: 0.75rem;
@@ -444,7 +444,7 @@ export default {
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
-.role-card.is-admin    { border-color: #4f46e5; background: #f5f3ff; box-shadow: 0 0 0 3px rgba(79,70,229,0.08); }
+.role-card.is-admin    { border-color: var(--marca-acento); background: #f5f3ff; box-shadow: 0 0 0 3px rgba(79,70,229,0.08); }
 .role-card.is-medico   { border-color: #06b6d4; background: #ecfeff; box-shadow: 0 0 0 3px rgba(6,182,212,0.08); }
 .role-card.is-recepcion{ border-color: #10b981; background: #ecfdf5; box-shadow: 0 0 0 3px rgba(16,185,129,0.08); }
 .role-icon {
@@ -474,7 +474,7 @@ export default {
 .role-card.is-admin .role-radio .dot,
 .role-card.is-medico .role-radio .dot,
 .role-card.is-recepcion .role-radio .dot { transform: scale(1); }
-.is-admin    .role-radio { color: #4f46e5; } .is-admin    .role-radio .dot { background: #4f46e5; }
+.is-admin    .role-radio { color: var(--marca-acento); } .is-admin    .role-radio .dot { background: var(--marca-acento); }
 .is-medico   .role-radio { color: #06b6d4; } .is-medico   .role-radio .dot { background: #06b6d4; }
 .is-recepcion .role-radio{ color: #10b981; } .is-recepcion .role-radio .dot{ background: #10b981; }
 </style>

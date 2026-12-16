@@ -227,7 +227,7 @@ export default {
     position: relative;
     height: 2px;
     margin: 45px 0;
-    background: linear-gradient(to right, transparent, rgba(37,99,235,.25), transparent);
+    background: linear-gradient(to right, transparent, rgba(var(--marca-sombra),.25), transparent);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -241,7 +241,7 @@ export default {
     font-weight: 800;
     letter-spacing: 1.5px;
     text-transform: uppercase;
-    color: #2563eb;
+    color: var(--marca-accion);
     display: flex;
     align-items: center;
     gap: 6px;
@@ -372,7 +372,7 @@ export default {
 
 .vital-card:focus-within {
     background: #fff;
-    box-shadow: 0 0 0 4px rgba(37,99,235,.12), inset 0 0 0 1.5px transparent;
+    box-shadow: 0 0 0 4px rgba(var(--marca-sombra),.12), inset 0 0 0 1.5px transparent;
     transform: translateY(-2px);
 }
 
@@ -409,7 +409,7 @@ export default {
     right: 10px;
     width: 70px;
     height: 22px;
-    color: #2563eb;
+    color: var(--marca-accion);
     opacity: .18;
     z-index: 1;
     animation: waveScroll 3s linear infinite;
@@ -452,7 +452,7 @@ export default {
 
 .premium-textarea:focus {
     background: #fff;
-    box-shadow: 0 0 0 4px rgba(37,99,235,.12), inset 0 0 0 1.5px transparent;
+    box-shadow: 0 0 0 4px rgba(var(--marca-sombra),.12), inset 0 0 0 1.5px transparent;
     transform: translateY(-1px);
 }
 
@@ -577,9 +577,9 @@ export default {
 .cancel-btn:hover { box-shadow: 0 8px 20px rgba(0,0,0,.1); }
 
 .save-btn {
-    background: linear-gradient(135deg, #2563eb, #38bdf8);
+    background: var(--marca-accion);
     color: #fff;
-    box-shadow: 0 8px 24px rgba(37,99,235,.3);
+    box-shadow: 0 8px 24px rgba(var(--marca-sombra),.3);
     position: relative;
     overflow: hidden;
 }
@@ -588,13 +588,13 @@ export default {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(135deg, #1d4ed8, #0ea5e9);
+    background: var(--marca-accion);
     opacity: 0;
     transition: opacity .25s;
 }
 
 .save-btn:hover::after { opacity: 1; }
-.save-btn:hover { box-shadow: 0 12px 30px rgba(37,99,235,.4); }
+.save-btn:hover { box-shadow: 0 12px 30px rgba(var(--marca-sombra),.4); }
 .save-btn > * { position: relative; z-index: 1; }
 
 .save-btn.saving {

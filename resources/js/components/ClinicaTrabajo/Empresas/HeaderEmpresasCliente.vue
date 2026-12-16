@@ -79,14 +79,14 @@ export default {
 .header-icon {
   width: 48px;
   height: 48px;
-  background: linear-gradient(135deg, #0061f2 0%, #00ba94 100%);
+  background: var(--marca-encabezado, linear-gradient(135deg, #0061f2 0%, #00ba94 100%));
   border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
   color: white;
   font-size: 1.4rem;
-  box-shadow: 0 4px 12px rgba(0, 97, 242, 0.25);
+  box-shadow: 0 4px 12px rgba(var(--marca-sombra), 0.25);
 }
 
 h2 {
@@ -101,18 +101,18 @@ h2 + small {
 
 /* Estilo unificado para ambos botones */
 .btn-accion {
-  background: linear-gradient(135deg, #0061f2 0%, #00ba94 100%);
+  background: var(--marca-encabezado, linear-gradient(135deg, #0061f2 0%, #00ba94 100%));
   border: none;
   border-radius: 10px;
   padding: 10px 18px;
   cursor: pointer;
   transition: all 0.3s ease;
-  box-shadow: 0 4px 12px rgba(0, 97, 242, 0.3);
+  box-shadow: 0 4px 12px rgba(var(--marca-sombra), 0.3);
 }
 
 .btn-accion:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(0, 97, 242, 0.4);
+  box-shadow: 0 6px 20px rgba(var(--marca-sombra), 0.4);
 }
 
 /* Color diferente para el botón Importar */

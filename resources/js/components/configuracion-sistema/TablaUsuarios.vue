@@ -413,7 +413,7 @@ export default {
 
         rolConfig(rol) {
             const config = {
-                admin:     { label: 'Administrador', icono: 'fas fa-crown',        bg: '#eef2ff', color: '#4f46e5' },
+                admin:     { label: 'Administrador', icono: 'fas fa-crown',        bg: '#eef2ff', color: 'var(--marca-acento)' },
                 medico:    { label: 'Médico',         icono: 'fas fa-user-md',      bg: '#ecfeff', color: '#0891b2' },
                 asistente: { label: 'Asistente',      icono: 'fas fa-calendar-alt', bg: '#ecfdf5', color: '#10b981' },
                 farmacia:  { label: 'Farmacia',       icono: 'fas fa-pills',        bg: '#fffbeb', color: '#d97706' }
@@ -491,7 +491,7 @@ export default {
     justify-content: center;
     font-size: 30px;
     font-weight: bold;
-    color: #0d6efd;
+    color: var(--marca-accion);
     margin: auto;
 }
 
@@ -509,13 +509,13 @@ export default {
 }
 
 .btn-edit {
-    border: 2px solid #0d6efd;
-    color: #0d6efd;
+    border: 2px solid var(--marca-accion);
+    color: var(--marca-accion);
     background: white;
 }
 
 .btn-edit:hover {
-    background: #0d6efd;
+    background: var(--marca-accion);
     color: white;
     transform: scale(1.08);
 }

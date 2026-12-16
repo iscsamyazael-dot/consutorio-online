@@ -248,7 +248,7 @@ export default {
         showCancelButton: true,
         confirmButtonText: 'Sí, regenerar',
         cancelButtonText: 'Cancelar',
-        confirmButtonColor: '#0B7285',
+        confirmButtonColor: 'var(--marca-accion)',
       });
       if (!confirmacion.isConfirmed) return;
 
@@ -363,7 +363,7 @@ export default {
               icon: 'success',
               title: 'Dispositivo vinculado',
               text: `"${data.nombre_dispositivo}" se conectó correctamente.`,
-              confirmButtonColor: '#0B7285',
+              confirmButtonColor: 'var(--marca-accion)',
             });
 
             this.reiniciar();
@@ -393,7 +393,7 @@ export default {
 
 <style scoped>
 .dispositivo-page {
-  --accent: #0B7285;
+  --accent: var(--marca-accion);
   --accent-dark: #095F6E;
   --accent-soft: #E4F3F5;
   --danger: #B3261E;

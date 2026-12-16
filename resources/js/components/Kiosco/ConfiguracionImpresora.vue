@@ -152,7 +152,7 @@ export default {
 
 <style scoped>
 .dispositivo-page {
-  --accent: #0B7285;
+  --accent: var(--marca-accion);
   --accent-dark: #095F6E;
   --accent-soft: #E4F3F5;
   --danger: #B3261E;

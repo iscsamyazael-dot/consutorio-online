@@ -273,7 +273,7 @@ export default {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #185fa5;
+  background: var(--marca-accion);
   animation: blink 1.6s ease-in-out infinite;
   flex-shrink: 0;
 }
@@ -284,7 +284,7 @@ export default {
 .brand-label {
   font-size: 11px;
   font-weight: 500;
-  color: #185fa5;
+  color: var(--marca-accion);
   letter-spacing: 0.05em;
 }
 /* ── Titles ── */
@@ -334,7 +334,7 @@ export default {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  background: #185fa5;
+  background: var(--marca-accion);
   border: none;
   border-radius: 8px;
   padding: 9px 18px;
@@ -404,7 +404,7 @@ export default {
 }
 .dropdown-item-icon--blue {
   background: #e6f1fb;
-  color: #185fa5;
+  color: var(--marca-accion);
 }
 .dropdown-item-icon--purple {
   background: #f1e9fb;
@@ -463,7 +463,7 @@ export default {
   box-shadow: 0 10px 20px -8px rgba(0, 0, 0, 0.28);
 }
 
-.scard-blue  { background: #185fa5; }
+.scard-blue  { background: var(--marca-accion); }
 .scard-green { background: #059669; }
 .scard-amber { background: #eab308; }
 .scard-red   { background: #dc2626; }

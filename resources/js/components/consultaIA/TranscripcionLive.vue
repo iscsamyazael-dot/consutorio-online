@@ -974,7 +974,7 @@ export default {
                     if (response.data.debug_ia) {
                         console.log(
                             '%c [IA Monitor - Tiempos y Respuesta] ', 
-                            'background: #007bff; color: #fff; padding: 3px 6px; border-radius: 4px; font-weight: bold;',
+                            'background: var(--marca-accion); color: #fff; padding: 3px 6px; border-radius: 4px; font-weight: bold;',
                             {
                                 'Tiempo en Backend (s)': response.data.debug_ia.tiempo_respuesta_segundos,
                                 'Modelo': response.data.debug_ia.modelo_utilizado,
@@ -1234,7 +1234,7 @@ export default {
 }
 
 .card.border-primary {
-    border: 2px dashed #007bff !important;
+    border: 2px dashed var(--marca-accion) !important;
     background-color: rgba(0, 123, 255, 0.02);
 }
 

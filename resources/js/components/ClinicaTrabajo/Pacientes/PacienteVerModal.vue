@@ -176,7 +176,7 @@ const estaActivoLaboralmente = computed(() => {
 })
 
 const obtenerColor = (nombre) => {
-  const colores = ["#1976d2", "#43a047", "#7b1fa2", "#ef6c00", "#00897b", "#c2185b", "#5d4037", "#546e7a"]
+  const colores = ["var(--marca-accion)", "var(--marca-acento)", "#7b1fa2", "#ef6c00", "#00897b", "#c2185b", "#5d4037", "#546e7a"]
   if (!nombre) return "#6c757d"
   let suma = 0
   for (let i = 0; i < String(nombre).length; i++) suma += String(nombre).charCodeAt(i)
@@ -214,7 +214,7 @@ const calcularEdad = (fechaNacimiento) => {
 
 <style scoped>
 .modal-header-custom {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--marca-accion);
   color: white;
   padding: 20px 24px;
 }
@@ -299,7 +299,7 @@ const calcularEdad = (fechaNacimiento) => {
 
 .badge-primary {
   background: #e3f2fd;
-  color: #1976d2;
+  color: var(--marca-accion);
 }
 
 .badge-info {
@@ -339,7 +339,7 @@ const calcularEdad = (fechaNacimiento) => {
 }
 
 .btn-primary-custom {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--marca-accion);
   color: white;
   border: none;
   transition: all 0.2s ease;

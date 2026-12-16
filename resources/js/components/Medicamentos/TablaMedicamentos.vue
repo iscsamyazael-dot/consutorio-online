@@ -289,7 +289,7 @@
     <div class="modal-dialog modal-xl modal-dialog-scrollable">
         <div class="modal-content border-0 shadow-lg">
             <!-- HEADER -->
-            <div class="modal-header text-white" style="background:linear-gradient(135deg,#17a2b8,#138496);">
+            <div class="modal-header text-white" style="background:linear-gradient(135deg,var(--marca-acento),#138496);">
                 <div class="d-flex align-items-center">
                     <div class="mr-3 d-flex justify-content-center align-items-center"
                         style="
@@ -613,7 +613,7 @@
             <!-- HEADER -->
             <!-- ===================================== -->
             <div class="modal-header text-white"
-                style="background:linear-gradient(135deg,#007bff,#0056b3);">
+                style="background:var(--marca-accion);">
                 <div class="d-flex align-items-center">
                     <div class="mr-3 d-flex justify-content-center align-items-center"
                         style="
@@ -1722,7 +1722,7 @@ export default {
     user-select: none;
 }
 .sortable-th:hover {
-    color: #007bff;
+    color: var(--marca-accion);
 }
 .fila-clicable {
     cursor: pointer;

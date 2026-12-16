@@ -386,7 +386,7 @@ onBeforeUnmount(() => {
 .col--consultorio { font-size: 1.15rem; color: var(--color-muted); }
 
 .chip { display: inline-block; font-size: 1rem; font-weight: 700; padding: 8px 18px; border-radius: 999px; letter-spacing: 0.02em; }
-.chip--blue  { background: #dbeafe; color: #1e40af; }
+.chip--blue  { background: var(--marca-claro); color: var(--marca-accion); }
 .chip--gray  { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
 
 .tv__vacio { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 80px 20px; text-align: center; }

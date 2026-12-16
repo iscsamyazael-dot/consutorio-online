@@ -266,7 +266,7 @@
           <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
 
             <!-- ========== ENCABEZADO CON GRADIENTE ========== -->
-            <div class="modal-header border-0" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 1.25rem 1.5rem;">
+            <div class="modal-header border-0" style="background: var(--marca-accion); padding: 1.25rem 1.5rem;">
               <div class="d-flex align-items-center">
                 <!-- Icono de pulmones -->
                 <div class="rounded-circle d-flex align-items-center justify-content-center me-3"
@@ -400,7 +400,7 @@
               <!-- ========== DATOS GENERALES ========== -->
               <div class="card border-0 shadow-sm mb-4" style="border-radius: 12px;">
                 <div class="card-body p-4">
-                  <h6 class="fw-bold mb-4" style="color: #2563eb; font-size: 0.95rem;">
+                  <h6 class="fw-bold mb-4" style="color: var(--marca-accion); font-size: 0.95rem;">
                     <i class="fas fa-wave-square me-2"></i>Datos generales
                   </h6>
                   <div class="row g-3">
@@ -428,7 +428,7 @@
               <div class="card border-0 shadow-sm mb-4" style="border-radius: 12px;">
                 <div class="card-body p-0">
                   <div class="p-3 pb-2">
-                    <h6 class="fw-bold mb-0" style="color: #2563eb; font-size: 0.95rem;">
+                    <h6 class="fw-bold mb-0" style="color: var(--marca-accion); font-size: 0.95rem;">
                       <i class="fas fa-wave-square me-2"></i>Parámetros principales
                     </h6>
                   </div>
@@ -476,7 +476,7 @@
               <div class="card border-0 shadow-sm mb-4" style="border-radius: 12px;" v-if="maniobrasVisibles(resumenBorrador).length">
                 <div class="card-body p-0">
                   <div class="p-3 pb-2 d-flex justify-content-between align-items-center">
-                    <h6 class="fw-bold mb-0" style="color: #2563eb; font-size: 0.95rem;">
+                    <h6 class="fw-bold mb-0" style="color: var(--marca-accion); font-size: 0.95rem;">
                       <i class="fas fa-wave-square me-2"></i>Maniobras
                     </h6>
                     <small class="text-muted" style="font-size: 0.75rem;">
@@ -517,7 +517,7 @@
                           <td class="text-start pe-4 py-2 small text-muted">{{ m.marcas || '—' }}</td>
                         </tr>
                         <!-- Fila Mejor -->
-                        <tr style="background: #e8f0fe; border-top: 2px solid #2563eb;">
+                        <tr style="background: #e8f0fe; border-top: 2px solid var(--marca-accion);">
                           <td class="ps-4 py-2 fw-bold text-dark">Mejor</td>
                           <td class="py-2 fw-bold">{{ mejorManiobra(resumenBorrador).fvc }}</td>
                           <td class="py-2 fw-bold">{{ mejorManiobra(resumenBorrador).fev1 }}</td>
@@ -538,7 +538,7 @@
               </div>
 
               <!-- ========== DICTAMEN / DIAGNÓSTICO IA ========== -->
-              <div class="card border-0 shadow-sm mb-3" style="border-radius: 12px; border-left: 4px solid #2563eb !important;">
+              <div class="card border-0 shadow-sm mb-3" style="border-radius: 12px; border-left: 4px solid var(--marca-accion) !important;">
                 <div class="card-body p-4">
                   <div class="d-flex align-items-start">
                     <div class="rounded-3 d-flex align-items-center justify-content-center me-3 flex-shrink-0"
@@ -546,7 +546,7 @@
                       <i class="fas fa-clipboard-list text-primary" style="font-size: 1.1rem;"></i>
                     </div>
                     <div class="flex-grow-1">
-                      <h6 class="fw-bold mb-2" style="color: #2563eb; font-size: 0.95rem;">Diagnóstico</h6>
+                      <h6 class="fw-bold mb-2" style="color: var(--marca-accion); font-size: 0.95rem;">Diagnóstico</h6>
                       <div v-for="d in dictamenVisible(resumenBorrador).filter(x => x.etiqueta !== 'Recomendaciones' && x.etiqueta !== 'Restricciones')" :key="d.etiqueta" class="mb-2">
                         <strong class="text-dark">{{ d.etiqueta }}: </strong>
                         <span class="text-muted">{{ d.valor }}</span>
@@ -733,7 +733,7 @@ export default {
           icon: 'error',
           title: 'No se pudo cargar el lote',
           text: error.response?.data?.message || error.message,
-          confirmButtonColor: '#1E88E5'
+          confirmButtonColor: 'var(--marca-accion)'
         })
       } finally {
         this.cargando = false
@@ -895,7 +895,7 @@ export default {
             icon: 'error',
             title: 'No se pudo guardar',
             text: `${this.nombrePaciente(borrador)}: ${error.response?.data?.message || error.message}`,
-            confirmButtonColor: '#1E88E5'
+            confirmButtonColor: 'var(--marca-accion)'
           })
         }
         return false
@@ -959,7 +959,7 @@ export default {
         icon: guardados === total ? 'success' : 'warning',
         title: 'Listo',
         text: `Guardados: ${guardados} de ${total}.`,
-        confirmButtonColor: '#1E88E5'
+        confirmButtonColor: 'var(--marca-accion)'
       })
     },
 
@@ -990,7 +990,7 @@ export default {
           icon: 'error',
           title: 'No se pudo descartar',
           text: error.response?.data?.message || error.message,
-          confirmButtonColor: '#1E88E5'
+          confirmButtonColor: 'var(--marca-accion)'
         })
       }
     },
@@ -1048,7 +1048,7 @@ export default {
           icon: 'error',
           title: 'No se pudo guardar',
           text: this.nombrePaciente(b),
-          confirmButtonColor: '#1E88E5'
+          confirmButtonColor: 'var(--marca-accion)'
         })
       }
     },
@@ -1261,9 +1261,9 @@ export default {
     // ✅ REEMPLAZA este método (usa normalizarTexto)
     iconoColor(etiqueta, valor) {
       const colores = {
-        'Edad': '#dbeafe',
+        'Edad': 'var(--marca-claro)',
         'IMC': '#e0f2fe',
-        'Fecha de nacimiento': '#dbeafe',
+        'Fecha de nacimiento': 'var(--marca-claro)',
         'Fecha de la prueba': '#d1fae5',
         'Sexo': this.colorSexo(valor),
         'Altura (cm)': '#e0f2fe',
@@ -1295,7 +1295,7 @@ export default {
         texto.includes('male') ||
         texto === 'm'
       ) {
-        return '#dbeafe'; // Azul claro
+        return 'var(--marca-claro)'; // Azul claro
       }
       return '#f3f4f6'; // Gris claro por defecto
     },
@@ -1322,8 +1322,8 @@ export default {
 
 /* Badges de colores por parámetro */
 .badge-fvc {
-  background-color: #dbeafe !important;
-  color: #1d4ed8 !important;
+  background-color: var(--marca-claro) !important;
+  color: var(--marca-accion) !important;
 }
 
 .badge-fev1 {
@@ -1370,12 +1370,12 @@ export default {
 }
 
 .text-blue {
-  color: #3b82f6 !important;
+  color: var(--marca-accion) !important;
 }
 
 .rl-card { border-radius: 14px; overflow: hidden; border: 1px solid #e2e8f0; }
 
-.rl-hdr { background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%); color: #fff; padding: 14px 18px; gap: 12px; }
+.rl-hdr { background: var(--marca-accion); color: #fff; padding: 14px 18px; gap: 12px; }
 .rl-hdr-ic { width: 40px; height: 40px; border-radius: 10px; background: rgba(255,255,255,.18); display: flex; align-items: center; justify-content: center; margin-right: 12px; }
 .rl-hdr-title { font-weight: 700; font-size: 1.05rem; }
 .rl-hdr-sub { font-size: .75rem; opacity: .85; }
@@ -1392,22 +1392,22 @@ export default {
 .rl-flt-lbl { font-size: .7rem; color: #475569; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; }
 .rl-seg { display: inline-flex; background: #f1f5f9; border-radius: 9px; padding: 3px; }
 .rl-seg button { border: 0; background: transparent; color: #475569; font-size: .76rem; padding: 5px 9px; border-radius: 7px; cursor: pointer; font-weight: 500; }
-.rl-seg button.on { background: #2563eb; color: #fff; }
+.rl-seg button.on { background: var(--marca-accion); color: #fff; }
 .rl-btn-ok { margin-left: auto; background: #16a34a; color: #fff; border: 0; border-radius: 9px; padding: 7px 14px; font-size: .8rem; font-weight: 600; }
 
 .rl-table th { background: #f8fafc; color: #475569; font-size: .66rem; text-transform: uppercase; letter-spacing: .5px; font-weight: 700; white-space: nowrap; border-bottom: 1px solid #e2e8f0; }
-.rl-row.rl-sel { background: #eff6ff; box-shadow: inset 3px 0 0 #2563eb; }
+.rl-row.rl-sel { background: var(--marca-claro-suave); box-shadow: inset 3px 0 0 var(--marca-accion); }
 .rl-idx { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 7px; background: #f1f5f9; color: #64748b; font-weight: 700; font-size: .72rem; }
-.rl-row.rl-sel .rl-idx { background: #2563eb; color: #fff; }
+.rl-row.rl-sel .rl-idx { background: var(--marca-accion); color: #fff; }
 .rl-file .rl-pdf { color: #dc2626; margin-right: 4px; }
 .rl-pac { display: flex; align-items: center; gap: 8px; }
-.rl-av { width: 30px; height: 30px; border-radius: 50%; background: #2563eb; color: #fff; font-size: .66rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.rl-av { width: 30px; height: 30px; border-radius: 50%; background: var(--marca-accion); color: #fff; font-size: .66rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .rl-pac-nombre { font-weight: 600; }
 .rl-emp { display: flex; align-items: center; gap: 8px; }
 .rl-emp-ic { width: 30px; height: 30px; border-radius: 8px; background: #e6f9f0; color: #16a34a; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: .8rem; }
 .rl-emp-nombre { font-weight: 500; color: #334155; }
 
-.rl-flt-lbl i { color: #2563eb; margin-right: 3px; }
+.rl-flt-lbl i { color: var(--marca-accion); margin-right: 3px; }
 .rl-seg button { display: inline-flex; align-items: center; gap: 5px; }
 .rl-fdot { font-size: .45rem; }
 .rl-fdot-rojo { color: #dc2626; }
@@ -1437,13 +1437,13 @@ export default {
 .rl-apt-rest { background: #d97706; }
 .rl-apt-no { background: #dc2626; }
 .rl-apt-otro { background: #64748b; }
-.rl-ia { color: #2563eb; font-size: .64rem; display: block; margin-top: 3px; }
+.rl-ia { color: var(--marca-accion); font-size: .64rem; display: block; margin-top: 3px; }
 
 .rl-acts { display: inline-flex; gap: 5px; align-items: center; }
 .rl-act { border: 0; border-radius: 7px; font-size: .74rem; padding: 5px 9px; cursor: pointer; font-weight: 500; display: inline-flex; align-items: center; gap: 5px; }
 .rl-act:disabled { opacity: .4; cursor: not-allowed; }
 .rl-act-ok { background: #16a34a; color: #fff; }
-.rl-act-rev { background: #fff; color: #2563eb; border: 1px solid #bfdbfe; }
+.rl-act-rev { background: #fff; color: var(--marca-accion); border: 1px solid #bfdbfe; }
 .rl-act-dl { background: #fff; color: #0284c7; border: 1px solid #bae6fd; width: 30px; justify-content: center; }
 .rl-act-des { background: #fff; color: #dc2626; border: 1px solid #fecaca; width: 30px; justify-content: center; }
 
@@ -1454,14 +1454,14 @@ export default {
 
 .rl-det-card { border-radius: 14px; overflow: hidden; }
 .rl-det-hdr { display: flex; align-items: center; gap: 12px; padding: 14px 18px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
-.rl-det-ic { width: 40px; height: 40px; border-radius: 10px; background: #e8f0fe; color: #2563eb; display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+.rl-det-ic { width: 40px; height: 40px; border-radius: 10px; background: #e8f0fe; color: var(--marca-accion); display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
 .rl-det-titulo { font-weight: 700; color: #0f172a; font-size: .95rem; }
 .rl-det-sub { font-size: .75rem; color: #64748b; }
 
 .rl-dup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 14px 18px; }
 .rl-dup-box { border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; background: #fff; }
 .rl-dup-lbl { font-size: .66rem; text-transform: uppercase; letter-spacing: .5px; font-weight: 700; color: #475569; margin-bottom: 8px; }
-.rl-dup-lbl i { color: #2563eb; margin-right: 4px; }
+.rl-dup-lbl i { color: var(--marca-accion); margin-right: 4px; }
 .rl-dup-ok { color: #16a34a; font-weight: 600; font-size: .88rem; }
 .rl-dup-aviso { color: #d97706; font-weight: 600; font-size: .82rem; margin-bottom: 6px; }
 .rl-dup-aviso i { margin-right: 3px; }
@@ -1492,8 +1492,8 @@ export default {
   align-items: center;
   gap: 6px;
   background: #fff;
-  border: 1.5px solid #1E88E5;
-  color: #1E88E5;
+  border: 1.5px solid var(--marca-accion);
+  color: var(--marca-accion);
   border-radius: 999px;
   padding: 8px 20px;
   font-size: 14px;

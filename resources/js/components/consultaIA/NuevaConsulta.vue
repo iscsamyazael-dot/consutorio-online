@@ -374,7 +374,7 @@ const cancelar = () => {
 
 .profile-bg {
   height: 160px;
-  background: linear-gradient(135deg, #2563eb, #38bdf8);
+  background: var(--marca-accion);
 }
 
 /* Avatar Paciente */
@@ -388,8 +388,8 @@ const cancelar = () => {
   align-items: center;
   justify-content: center;
   font-size: 55px;
-  color: #2563eb;
-  box-shadow: 0 20px 40px rgba(37,99,235,.25);
+  color: var(--marca-accion);
+  box-shadow: 0 20px 40px rgba(var(--marca-sombra),.25);
   position: relative;
   z-index: 1;
 }
@@ -466,7 +466,7 @@ const cancelar = () => {
   flex-shrink: 0;
 }
 
-.blue { background: #2563eb; }
+.blue { background: var(--marca-accion); }
 .red { background: #ef4444; }
 
 /* =================================================== */
@@ -525,7 +525,7 @@ const cancelar = () => {
 
 .premium-input:focus {
   background: white;
-  box-shadow: 0 0 0 5px rgba(37,99,235,.12);
+  box-shadow: 0 0 0 5px rgba(var(--marca-sombra),.12);
   outline: none;
 }
 
@@ -545,7 +545,7 @@ const cancelar = () => {
 
 .premium-textarea:focus {
   background: white;
-  box-shadow: 0 0 0 5px rgba(37,99,235,.12);
+  box-shadow: 0 0 0 5px rgba(var(--marca-sombra),.12);
   outline: none;
 }
 
@@ -553,7 +553,7 @@ const cancelar = () => {
 .premium-divider {
   height: 2px;
   margin: 45px 0;
-  background: linear-gradient(to right, transparent, #2563eb, transparent);
+  background: var(--marca-accion);
   opacity: .2;
 }
 
@@ -579,14 +579,14 @@ const cancelar = () => {
 }
 
 .save-btn {
-  background: linear-gradient(135deg, #2563eb, #38bdf8);
+  background: var(--marca-accion);
   color: white;
-  box-shadow: 0 15px 30px rgba(37,99,235,.25);
+  box-shadow: 0 15px 30px rgba(var(--marca-sombra),.25);
 }
 
 /* Animación del Corazón Clínico */
 .heartbeat-icon {
-  color: #2563eb;
+  color: var(--marca-accion);
   animation: heartbeat 1.5s infinite;
 }
 

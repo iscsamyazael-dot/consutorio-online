@@ -180,7 +180,7 @@ body{
     width:50px;
     height:50px;
     border-radius:50%;
-    background:linear-gradient(135deg,#0d6efd,#00c6ff);
+    background:var(--marca-accion);
     display:flex;
     align-items:center;
     justify-content:center;
@@ -194,7 +194,7 @@ body{
     width:80px;
     height:80px;
     border-radius:50%;
-    background:linear-gradient(135deg,#0d6efd,#00c6ff);
+    background:var(--marca-accion);
     display:flex;
     align-items:center;
     justify-content:center;

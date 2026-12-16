@@ -135,10 +135,102 @@ class IdentidadVisualController extends Controller
         }
 
         $archivo = $request->file('logo');
-        $nombre = 'logo_' . now()->format('YmdHis') . '.' . $archivo->extension();
+        $extension = strtolower($archivo->extension());
+        $nombre = 'logo_' . now()->format('YmdHis') . '.' . $extension;
         $archivo->move($carpeta, $nombre);
 
-        return $carpeta . DIRECTORY_SEPARATOR . $nombre;
+        $ruta = $carpeta . DIRECTORY_SEPARATOR . $nombre;
+        $this->recortarBlancos($ruta, $extension);
+        $this->generarIcono($ruta);
+
+        return $ruta;
+    }
+
+    /**
+     * Quita los bordes blancos del logo y deja un margen pequeño.
+     * Si GD no está disponible, el logo se guarda tal cual.
+     */
+    private function recortarBlancos(string $ruta, string $extension): void
+    {   
+        if (!function_exists('imagecropauto')) {
+            return;
+        }
+
+        $imagen = $extension === 'png'
+            ? @imagecreatefrompng($ruta)
+            : @imagecreatefromjpeg($ruta);
+
+        if (!$imagen) {
+            return;
+        }
+        
+        // Aplana la transparencia sobre blanco para que el recorte detecte los bordes
+        $base = imagecreatetruecolor(imagesx($imagen), imagesy($imagen));
+        imagefill($base, 0, 0, imagecolorallocate($base, 255, 255, 255));
+        imagealphablending($base, true);
+        imagecopy($base, $imagen, 0, 0, 0, 0, imagesx($imagen), imagesy($imagen));
+        imagedestroy($imagen);
+        $imagen = $base;
+
+        // Recorta los bordes casi blancos, no solo los exactamente blancos
+        $blanco = imagecolorallocate($imagen, 255, 255, 255);
+        $recortada = imagecropauto($imagen, IMG_CROP_THRESHOLD, 0.1, $blanco);
+        
+        if ($recortada === false) {
+            imagedestroy($imagen);
+            return;
+        }
+
+        // Agrega un margen blanco de 12 px alrededor del logo recortado
+        $margen = 12;
+        $lienzo = imagecreatetruecolor(
+            imagesx($recortada) + $margen * 2,
+            imagesy($recortada) + $margen * 2
+        );
+        imagefill($lienzo, 0, 0, imagecolorallocate($lienzo, 255, 255, 255));
+        imagecopy($lienzo, $recortada, $margen, $margen, 0, 0, imagesx($recortada), imagesy($recortada));
+
+        if ($extension === 'png') {
+            imagepng($lienzo, $ruta);
+        } else {
+            imagejpeg($lienzo, $ruta, 95);
+        }
+
+        imagedestroy($imagen);
+        imagedestroy($recortada);
+        imagedestroy($lienzo);
+    }
+
+    private function generarIcono(string $rutaLogo): void
+    {
+        if (!function_exists('imagecreatetruecolor')) return;
+        $ext = strtolower(pathinfo($rutaLogo, PATHINFO_EXTENSION));
+        $origen = $ext === 'png' ? @imagecreatefrompng($rutaLogo) : @imagecreatefromjpeg($rutaLogo);
+        if (!$origen) return;
+        $w = imagesx($origen);
+        $h = imagesy($origen);
+        $lado = (int) (min($w, $h) * 0.62);
+        $x = (int) (($w - $lado) / 2);
+        $y = (int) (($h - $lado) / 2);
+        $tam = 256;
+        $icono = imagecreatetruecolor($tam, $tam);
+        imagesavealpha($icono, true);
+        $transparente = imagecolorallocatealpha($icono, 0, 0, 0, 127);
+        imagefill($icono, 0, 0, $transparente);
+        imagealphablending($icono, false);
+        imagecopyresampled($icono, $origen, 0, 0, $x, $y, $tam, $tam, $lado, $lado);
+        $radio = $tam / 2;
+        for ($i = 0; $i < $tam; $i++) {
+            for ($j = 0; $j < $tam; $j++) {
+                if (($i - $radio + 0.5) ** 2 + ($j - $radio + 0.5) ** 2 > $radio ** 2) {
+                    imagesetpixel($icono, $i, $j, $transparente);
+                }
+            }
+        }
+        $destino = preg_replace('/\.[a-z]+$/i', '.png', str_replace('logo_', 'icono_', $rutaLogo));
+        imagepng($icono, $destino);
+        imagedestroy($origen);
+        imagedestroy($icono);
     }
 
     private function noEncontrado()

@@ -314,7 +314,7 @@ const notificar = (icon, title, texto = '') => Swal.fire({
   title,
   html: escapar(texto).replace(/\n/g, '<br>'),
   confirmButtonText: 'Entendido',
-  confirmButtonColor: '#1E88E5'
+  confirmButtonColor: 'var(--marca-accion)'
 })
 
 // Pregunta de sí/no. Devuelve true solo si el usuario confirma
@@ -797,7 +797,7 @@ export default {
             showCancelButton: true,
             confirmButtonText: 'Imprimir reporte',
             cancelButtonText: 'Continuar',
-            confirmButtonColor: '#1E88E5',
+            confirmButtonColor: 'var(--marca-accion)',
             cancelButtonColor: '#6c757d'
           })
 

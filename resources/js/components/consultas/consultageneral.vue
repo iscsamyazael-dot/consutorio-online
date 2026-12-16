@@ -254,7 +254,7 @@ export default {
 }
 
 .side-card {
-    background: linear-gradient(135deg, #0d6efd, #3c8dff) !important;
+    background: var(--marca-accion) !important;
     color: #fff !important;
 }
 

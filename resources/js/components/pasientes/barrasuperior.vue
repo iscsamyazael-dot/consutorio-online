@@ -153,7 +153,7 @@
 
     border-radius:50%;
 
-    background:linear-gradient(135deg,#0d6efd,#0dcaf0);
+    background:var(--marca-accion);
 
     color:white;
 

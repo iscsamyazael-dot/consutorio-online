@@ -33,7 +33,7 @@
         .hero-title{
             font-size:60px;
             font-weight:bold;
-            color:#0d6efd;
+            color:var(--marca-accion);
         }
 
         .hero-text{
@@ -42,7 +42,7 @@
         }
 
         .btn-main{
-            background:#0d6efd;
+            background:var(--marca-accion);
             color:white;
             padding:12px 30px;
             border-radius:12px;
@@ -74,7 +74,7 @@
 
         .icon-service{
             font-size:50px;
-            color:#0d6efd;
+            color:var(--marca-accion);
         }
 
         .chat-button{
@@ -84,7 +84,7 @@
             width:65px;
             height:65px;
             border-radius:50%;
-            background:#0d6efd;
+            background:var(--marca-accion);
             color:white;
             border:none;
             font-size:28px;
@@ -92,7 +92,7 @@
         }
 
         footer{
-            background:#0d6efd;
+            background:var(--marca-accion);
             color:white;
             padding:30px 0;
         }

@@ -625,7 +625,7 @@ export default {
     --surface: #FFFFFF;
     --line: #E3E8EF;
     --line-soft: #EDF1F6;
-    --accent: #0B7285;
+    --accent: var(--marca-accion);
     --accent-dark: #075E6D;
     --accent-soft: #E5F3F5;
     --status-normal: #0E9F6E;

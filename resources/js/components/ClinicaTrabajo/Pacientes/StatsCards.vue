@@ -128,7 +128,7 @@ const completarDatos = (paciente) => {
 }
 
 const obtenerColor = (nombre) => {
-  const colores = ["#1976d2", "#43a047", "#7b1fa2", "#ef6c00", "#00897b", "#c2185b", "#5d4037", "#546e7a"]
+  const colores = ["var(--marca-accion)", "var(--marca-acento)", "#7b1fa2", "#ef6c00", "#00897b", "#c2185b", "#5d4037", "#546e7a"]
   if (!nombre) return "#6c757d"
   let suma = 0
   for (let i = 0; i < String(nombre).length; i++) suma += String(nombre).charCodeAt(i)
@@ -161,7 +161,7 @@ onMounted(() => {
 
 /* Gradientes con colores originales (azul y rojo) */
 .stat-card-primary {
-  background: linear-gradient(135deg, #4dabff 0%, #0d6efd 100%);
+  background: var(--marca-accion);
   color: white;
 }
 

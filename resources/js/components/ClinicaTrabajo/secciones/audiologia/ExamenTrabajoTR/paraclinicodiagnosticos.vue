@@ -2,7 +2,7 @@
   <div class="hoja4-paraclinicodiagnosticos-tr">
     <!-- SECTION: EXÁMENES PARACLÍNICOS -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #0c5460 0%, #063c48 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-flask mr-2"></i> EXÁMENES PARACLÍNICOS
         </h5>
@@ -381,7 +381,7 @@
 
     <!-- SECTION: DIAGNÓSTICOS -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #0c5460 0%, #063c48 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-stethoscope mr-2"></i> DIAGNÓSTICOS FINALES (hasta 10)
           <span v-if="diagnosticosIAPropuestos" class="badge badge-info ml-2">
@@ -417,7 +417,7 @@
 
     <!-- SECTION: ENFERMEDAD PROFESIONAL -->
     <div class="card">
-      <div class="card-header" style="background: linear-gradient(135deg, #0c5460 0%, #063c48 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-briefcase-medical mr-2"></i> ENFERMEDAD PROFESIONAL
         </h5>
@@ -451,7 +451,7 @@
     </div>
     <!-- AGREGAR ESTA NUEVA SECCIÓN -->
     <div class="card mt-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #0c5460 0%, #063c48 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-clipboard-check mr-2"></i> DIAGNÓSTICO FINAL Y APTITUD
         </h5>
@@ -686,8 +686,8 @@ export default {
 }
 
 .form-control:focus {
-  border-color: #0c5460;
-  box-shadow: 0 0 0 0.2rem rgba(12, 84, 96, 0.25);
+  border-color: var(--marca-accion);
+  box-shadow: 0 0 0 0.2rem rgba(var(--marca-sombra), 0.25);
 }
 
 .form-control-sm {

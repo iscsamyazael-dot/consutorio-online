@@ -720,8 +720,8 @@ export default {
 
 .derivacion-card.card-activa {
     transform: translateY(-3px);
-    border-color: #0d6efd !important;
-    box-shadow: 0 8px 25px rgba(13, 110, 253, 0.18) !important;
+    border-color: var(--marca-accion) !important;
+    box-shadow: 0 8px 25px rgba(var(--marca-sombra), 0.18) !important;
 }
 
 /* ── Body ── */
@@ -756,7 +756,7 @@ export default {
 .input-icon {
     position: absolute; left: 13px; top: 50%;
     transform: translateY(-50%);
-    color: #17a2b8; font-size: 13px;
+    color: var(--marca-acento); font-size: 13px;
 }
 .form-input {
     width: 100%;
@@ -954,7 +954,7 @@ export default {
 .btn-primary-custom {
     display: flex; align-items: center; gap: 7px;
     padding: 9px 22px;
-    background: linear-gradient(135deg,#007bff,#17a2b8);
+    background: var(--marca-accion);
     border: none; border-radius: 8px;
     font-size: 14px; font-weight: 700;
     color: #fff; cursor: pointer;

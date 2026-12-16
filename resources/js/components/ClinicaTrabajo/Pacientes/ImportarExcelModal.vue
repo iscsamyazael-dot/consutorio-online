@@ -189,17 +189,17 @@ const subirArchivo = async () => {
 
 /* ✅ NUEVO: Estilo personalizado para el botón de descarga dentro del alert */
 .alert a.btn-primary {
-  background-color: #0d6efd !important;
-  border-color: #0d6efd !important;
+  background-color: var(--marca-accion) !important;
+  border-color: var(--marca-accion) !important;
   color: #ffffff !important;
   font-weight: 600;
-  box-shadow: 0 2px 8px rgba(13, 110, 253, 0.3);
+  box-shadow: 0 2px 8px rgba(var(--marca-sombra), 0.3);
 }
 
 .alert a.btn-primary:hover {
   background-color: #0b5ed7 !important;
   border-color: #0a58ca !important;
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(13, 110, 253, 0.4);
+  box-shadow: 0 4px 12px rgba(var(--marca-sombra), 0.4);
 }
 </style>

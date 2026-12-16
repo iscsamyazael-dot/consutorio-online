@@ -97,7 +97,7 @@
         <div class="modal fade" id="modalDetalleConsulta" tabindex="-1" ref="modalDetalleConsulta">
             <div class="modal-dialog modal-lg modal-dialog-scrollable">
                 <div class="modal-content">
-                    <div class="modal-header" style="background:#0d6efd; color:#fff;">
+                    <div class="modal-header" style="background:var(--marca-accion); color:#fff;">
                         <h5 class="modal-title">
                             <i class="fas fa-file-medical-alt mr-2"></i>
                             Detalle de la Consulta
@@ -203,7 +203,7 @@
         <div class="modal fade" id="modalVerReceta" tabindex="-1" ref="modalVerReceta">
             <div class="modal-dialog modal-lg modal-dialog-scrollable">
                 <div class="modal-content">
-                    <div class="modal-header" style="background:#0d6efd; color:#fff;">
+                    <div class="modal-header" style="background:var(--marca-accion); color:#fff;">
                         <h5 class="modal-title">
                             <i class="fas fa-prescription mr-2"></i>
                             Receta médica

@@ -2,7 +2,7 @@
  <div class= "seccion-aptitud-dictamen-nutricion " >
  <!-- SECTION: APTITUD, DICTAMEN Y PLAN ALIMENTARIO -->
  <div class= "card mb-3 " >
- <div class= "card-header " style= "background: linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%); color: white; " >
+ <div class= "card-header " style= "background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white; " >
  <h5 class= "mb-0 " >
  <i class= "fas fa-check-circle mr-2 " > </i > APTITUD, DICTAMEN Y PLAN ALIMENTARIO
  </h5 >
@@ -273,7 +273,7 @@ padding: 10px 12px;
 }
 
 .form-control:focus {
-border-color: #5F6E7E;
+border-color: var(--marca-accion);
 box-shadow: 0 0 0 0.2rem rgba(95, 110, 126, 0.25);
 }
 
@@ -315,7 +315,7 @@ color: #155724;
 
 /* Estilo para tarjetas de resumen */
 .card-header {
-background: linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%) !important;
+background: var(--marca-accion) !important;
 color: white !important;
 }
 </style>

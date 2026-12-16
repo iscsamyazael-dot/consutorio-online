@@ -2,7 +2,7 @@
   <div class="seccion-habitos-consumo-nutricion">
     <!-- SECTION: HÁBITOS Y CONSUMO -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-apple-alt mr-2"></i> HÁBITOS Y CONSUMO
         </h5>
@@ -217,7 +217,7 @@ export default {
 }
 
 .form-control:focus {
-  border-color: #5F6E7E;
+  border-color: var(--marca-accion);
   box-shadow: 0 0 0 0.2rem rgba(95, 110, 126, 0.25);
 }
 
@@ -243,7 +243,7 @@ export default {
 }
 
 .text-info {
-  color: #17a2b8 !important;
+  color: var(--marca-acento) !important;
 }
 
 .text-warning {
@@ -255,11 +255,11 @@ export default {
 }
 
 .border-info {
-  border-color: #17a2b8 !important;
+  border-color: var(--marca-acento) !important;
 }
 
 .border-left.border-info {
-  border-left-color: #17a2b8 !important;
+  border-left-color: var(--marca-acento) !important;
 }
 
 .bg-light {

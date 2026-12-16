@@ -8,7 +8,7 @@
 
     <!-- SECTION: DATOS DE TRAZABILIDAD Y CONDICIONES (NOM-011) -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-clipboard-check mr-2"></i> DATOS DE LA PRUEBA Y CONDICIONES
         </h5>
@@ -53,7 +53,7 @@
 
     <!-- SECTION: AUDIOMETRÍA TONAL PURA - VÍA AÉREA -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-wave-square mr-2"></i> AUDIOMETRÍA TONAL PURA - VÍA AÉREA (dB HL)
         </h5>
@@ -115,7 +115,7 @@
 
     <!-- SECTION: VÍA ÓSEA -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-bone mr-2"></i> VÍA ÓSEA (dB HL) - OPCIONAL
         </h5>
@@ -168,7 +168,7 @@
 
     <!-- SECTION: ENMASCARAMIENTO -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-mask mr-2"></i> ENMASCARAMIENTO (dB HL) - OPCIONAL
         </h5>
@@ -230,7 +230,7 @@
 
     <!-- SECTION: GRÁFICAS AUDIOMÉTRICAS -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-chart-line mr-2"></i> GRÁFICAS AUDIOMÉTRICAS
         </h5>
@@ -304,7 +304,7 @@
 
     <!-- SECTION: CÁLCULOS AUTOMÁTICOS -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-calculator mr-2"></i> CÁLCULOS AUTOMÁTICOS
         </h5>
@@ -383,7 +383,7 @@
     </div>
     <!-- SECTION: VALORACIÓN -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-comments mr-2"></i> VALORACIÓN
         </h5>
@@ -408,7 +408,7 @@
 
     <!-- SECTION: INTERPRETACIÓN Y DIAGNÓSTICO -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-clipboard-list mr-2"></i> INTERPRETACIÓN AUDIOLÓGICA
         </h5>
@@ -459,7 +459,7 @@
 
     <!-- SECTION: APTITUD Y RECOMENDACIONES -->
     <div class="card">
-      <div class="card-header" style="background: linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-check-square mr-2"></i> APTITUD Y RECOMENDACIONES
         </h5>
@@ -1054,7 +1054,7 @@ export default {
 }
 
 .form-control:focus {
-  border-color: #5F6E7E;
+  border-color: var(--marca-accion);
   box-shadow: 0 0 0 0.2rem rgba(95, 110, 126, 0.25);
 }
 

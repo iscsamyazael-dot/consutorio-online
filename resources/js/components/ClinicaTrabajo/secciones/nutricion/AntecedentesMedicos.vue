@@ -2,7 +2,7 @@
   <div class="seccion-antecedentes-medicos">
     <!-- SECTION: ANTECEDENTES MÉDICOS PERSONALES PATOLÓGICOS -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-heartbeat mr-2"></i> ANTECEDENTES MÉDICOS PERSONALES PATOLÓGICOS
         </h5>
@@ -229,8 +229,8 @@ export default {
 }
 
 .btn-outline-secondary.active {
-  background-color: #5F6E7E;
-  border-color: #5F6E7E;
+  background-color: var(--marca-accion);
+  border-color: var(--marca-accion);
   color: white;
 }
 

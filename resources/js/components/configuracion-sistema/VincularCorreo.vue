@@ -4,7 +4,7 @@
     <div class="card-config-wrapper" style="max-width: 600px; margin: 0 auto;">
       
       <!-- Encabezado superior -->
-      <div style="background: #0f4c5c; color: #fff; padding: 20px; border-radius: 12px 12px 0 0; display: flex; align-items: center; gap: 15px;">
+      <div style="background: var(--marca-accion); color: #fff; padding: 20px; border-radius: 12px 12px 0 0; display: flex; align-items: center; gap: 15px;">
         <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="M22 6l-10 7L2 6"/></svg>
         <div>
           <h4 style="margin: 0; font-size: 1.1rem; font-weight: 600;">Correo Institucional</h4>
@@ -92,7 +92,7 @@
                         icon: 'success',
                         title: 'Listo',
                         text: response.data.message || 'Configuración actualizada correctamente.',
-                        confirmButtonColor: '#0f4c5c'
+                        confirmButtonColor: 'var(--marca-accion)'
                     });
                     this.verificarEstatusCorreo(); // Refrescamos el estatus
                 } catch (error) {
@@ -101,7 +101,7 @@
                         icon: 'error',
                         title: 'Error',
                         text: 'Ocurrió un error al actualizar los datos.',
-                        confirmButtonColor: '#0f4c5c'
+                        confirmButtonColor: 'var(--marca-accion)'
                     });
                 } finally {
                     this.cargando = false;
@@ -132,7 +132,7 @@
                         icon: 'success',
                         title: 'Desconectado',
                         text: 'Cuenta desconectada correctamente.',
-                        confirmButtonColor: '#0f4c5c'
+                        confirmButtonColor: 'var(--marca-accion)'
                     });
                 } catch (error) {
                     console.error("Error al desconectar:", error);
@@ -140,7 +140,7 @@
                         icon: 'error',
                         title: 'Error',
                         text: 'Ocurrió un error al desconectar la cuenta.',
-                        confirmButtonColor: '#0f4c5c'
+                        confirmButtonColor: 'var(--marca-accion)'
                     });
                 } finally {
                     this.cargando = false;

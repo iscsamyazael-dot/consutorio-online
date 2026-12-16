@@ -627,8 +627,8 @@ export default {
 
 .clinical-dashboard {
 
-  --primary: #2563eb;
-  --primary-light: #eff6ff;
+  --primary: var(--marca-accion);
+  --primary-light: var(--marca-claro-suave);
 
   --text: #0f172a;
   --muted: #64748b;
@@ -773,7 +773,7 @@ export default {
   color: #93c5fd;
 
   background:
-    rgba(59,130,246,.12);
+    rgba(var(--marca-sombra),.12);
 
   border:
     1px solid rgba(96,165,250,.2);
@@ -1073,16 +1073,16 @@ export default {
 .ia-azul {
 
   border-left:
-    4px solid #3b82f6;
+    4px solid var(--marca-accion);
 
 }
 
 .ia-azul .priority-indicator span {
 
-  background: #3b82f6;
+  background: var(--marca-accion);
 
   box-shadow:
-    0 0 0 6px #dbeafe;
+    0 0 0 6px var(--marca-claro);
 
 }
 
@@ -1342,8 +1342,8 @@ export default {
 
 .oxygen .vital-icon {
 
-  background: #eff6ff;
-  color: #2563eb;
+  background: var(--marca-claro-suave);
+  color: var(--marca-accion);
 
 }
 
@@ -1451,7 +1451,7 @@ export default {
 
 .progress-fill.normal {
 
-  background: #3b82f6;
+  background: var(--marca-accion);
 
 }
 
@@ -1533,10 +1533,10 @@ export default {
   border-radius: 9px;
 
   background:
-    #eff6ff;
+    var(--marca-claro-suave);
 
   color:
-    #2563eb;
+    var(--marca-accion);
 
   font-size: 12px;
 
@@ -1620,10 +1620,10 @@ export default {
   border-radius: 16px;
 
   background:
-    #eff6ff;
+    var(--marca-claro-suave);
 
   color:
-    #2563eb;
+    var(--marca-accion);
 
   font-size: 23px;
 
@@ -1668,7 +1668,7 @@ export default {
   width: 45%;
   height: 100%;
 
-  background: #2563eb;
+  background: var(--marca-accion);
 
   border-radius: inherit;
 

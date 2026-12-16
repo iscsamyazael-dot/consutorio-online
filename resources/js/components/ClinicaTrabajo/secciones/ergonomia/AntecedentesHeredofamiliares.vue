@@ -2,7 +2,7 @@
   <div class="seccion-antecedentes-heredofamiliares-ergonomia">
     <!-- SECTION: ANTECEDENTES HEREDOFAMILIARES -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #2E8B57 0%, #228B22 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-accion); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-user-md mr-2"></i> ANTECEDENTES HEREDOFAMILIARES
         </h5>
@@ -173,13 +173,13 @@ export default {
 }
 
 .btn-outline-secondary.active {
-  background-color: #2E8B57;
-  border-color: #2E8B57;
+  background-color: var(--marca-accion);
+  border-color: var(--marca-accion);
   color: white;
 }
 
 .badge-success {
-  background-color: #2E8B57;
+  background-color: var(--marca-accion);
   color: white;
   font-size: 0.875rem;
   padding: 0.5rem 1rem;

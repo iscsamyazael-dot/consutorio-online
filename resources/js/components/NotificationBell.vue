@@ -9,7 +9,7 @@
         xmlns="http://www.w3.org/2000/svg"
         class="h-6 w-6 transition-colors duration-200"
         :class="[store.noLeidas > 0 ? 'campana-animada' : 'text-gray-400']"
-        :style="store.noLeidas > 0 ? { color: '#0B7285' } : {}"
+        :style="store.noLeidas > 0 ? { color: 'var(--marca-accion)' } : {}"
         fill="none"
         viewBox="0 0 24 24"
         stroke="currentColor"
@@ -35,7 +35,7 @@
         <!-- Header -->
         <div
           class="px-4 py-3 rounded-t-xl flex items-center justify-between sticky top-0 z-10"
-          style="background: linear-gradient(90deg, #0B7285, #0d8a9e);"
+          style="background: var(--marca-accion);"
         >
           <div class="flex items-center gap-2">
             <svg class="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -54,7 +54,7 @@
 
         <!-- Cargando -->
         <div v-if="store.cargando" class="px-4 py-6 text-sm text-gray-500 flex items-center justify-center gap-2">
-          <svg class="animate-spin h-4 w-4" style="color:#0B7285" viewBox="0 0 24 24" fill="none">
+          <svg class="animate-spin h-4 w-4" style="color:var(--marca-accion)" viewBox="0 0 24 24" fill="none">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
           </svg>
@@ -107,7 +107,7 @@
           <a
             href="/Medicamentos"
             class="text-xs font-semibold hover:underline"
-            style="color:#0B7285"
+            style="color:var(--marca-accion)"
           >
             Ver inventario completo
           </a>

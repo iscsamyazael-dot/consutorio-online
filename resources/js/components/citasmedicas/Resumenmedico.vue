@@ -181,14 +181,14 @@ export default {
 
 /* Azul */
 .stat-blue {
-  background: #eff6ff;
+  background: var(--marca-claro-suave);
 }
 .stat-blue .stat-icon {
-  background: #dbeafe;
-  color: #1d4ed8;
+  background: var(--marca-claro);
+  color: var(--marca-accion);
 }
-.stat-blue .stat-info h5  { color: #1e40af; }
-.stat-blue .stat-info span { color: #3b82f6; }
+.stat-blue .stat-info h5  { color: var(--marca-accion); }
+.stat-blue .stat-info span { color: var(--marca-accion); }
 
 /* Morado (Confirmadas) */
 .stat-purple {

@@ -1,7 +1,7 @@
 <template>
   <div class="seccion-selector-instrumento-ergonomia">
     <div class="card mb-4">
-      <div class="card-header" style="background: linear-gradient(135deg, #2E8B57 0%, #228B22 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-accion); color: white;">
         <h3 class="mb-0">
           <i class="fas fa-tools mr-2"></i>
           Seleccionar Instrumento de Evaluación Ergonómica
@@ -26,7 +26,7 @@
               <div class="font-weight-bold text-center">{{ instrumento.nombre }}</div>
               <div class="text-muted small text-center">{{ instrumento.descripcion }}</div>
               <div class="mt-2 pt-2 border-top text-center">
-                <small style="color: #2E8B57;">{{ instrumento.puntuacionMaxima }} pts max</small>
+                <small style="color: var(--marca-accion);">{{ instrumento.puntuacionMaxima }} pts max</small>
               </div>
               <input
                 type="radio"
@@ -164,7 +164,7 @@ export default {
 }
 
 .instrumento-selected {
-  border-color: #2E8B57 !important;
+  border-color: var(--marca-accion) !important;
   background-color: #f0fdf4 !important;
 }
 

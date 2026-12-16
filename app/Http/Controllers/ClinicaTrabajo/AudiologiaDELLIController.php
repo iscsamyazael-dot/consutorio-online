@@ -209,6 +209,7 @@ class AudiologiaDELLIController extends Controller
             'cedula' => $medico?->cedula_profesional,
             'ubicacion' => $consultorio['ubicacion'],
             'logoPath' => $consultorio['logoPath'],
+            'empresa' => $consultorio['empresa'],
         ])->setPaper('letter');
 
         return $pdf->stream('audiometria-' . $ficha->folio . '.pdf');
@@ -604,28 +605,29 @@ class AudiologiaDELLIController extends Controller
      */
     private function datosConsultorio(?Medico $medico): array
     {
+        $empresa = Empresa::first();
+
         $ubicacion = null;
         if ($medico) {
             $medico->load('configuraciones.ubicacion');
             $ubicacion = $medico->configuraciones->first()?->ubicacion;
         }
 
-        if (!$ubicacion) {
-            $empresa = Empresa::first();
-            if ($empresa) {
-                $ubicacion = (object) [
-                    'nombre' => $empresa->nombre_empresa,
-                    'direccion' => $empresa->direccion,
-                    'telefono' => $empresa->telefono,
-                    'imagen' => $empresa->logo_url,
-                ];
-            }
+        if (!$ubicacion && $empresa) {
+            $ubicacion = (object) [
+                'nombre' => $empresa->nombre_empresa,
+                'direccion' => $empresa->direccion,
+                'telefono' => $empresa->telefono,
+                'imagen' => $empresa->logo_url,
+            ];
         }
 
-        $logoRelativo = Empresa::first()?->logo_url ?: $ubicacion?->imagen;
+        // Logo: primero el manual de identidad; si no hay, la empresa, luego la sucursal y el genérico
+        $rutaIdentidad = \App\Models\ClinicaTrabajo\IdentidadVisual::actual()?->logo_ruta;
+        $logoPath = ($rutaIdentidad && file_exists($rutaIdentidad)) ? $rutaIdentidad : null;
 
-        $logoPath = null;
-        if (!empty($logoRelativo)) {
+        $logoRelativo = $empresa?->logo_url ?: $ubicacion?->imagen;
+        if (!$logoPath && !empty($logoRelativo)) {
             $valor = ltrim($logoRelativo, '/');
             $candidata = str_starts_with($valor, 'personalisarperfil/')
                 ? public_path($valor)
@@ -637,7 +639,10 @@ class AudiologiaDELLIController extends Controller
             $generico = public_path('images/logo.png');
             $logoPath = file_exists($generico) ? $generico : null;
         }
-
-        return ['ubicacion' => $ubicacion, 'logoPath' => $logoPath];
+        return [
+            'ubicacion' => $ubicacion,
+            'logoPath' => $logoPath,
+            'empresa' => $empresa,
+        ];
     }
 }

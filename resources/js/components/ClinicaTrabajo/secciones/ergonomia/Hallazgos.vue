@@ -1,7 +1,7 @@
 <template>
   <div class="seccion-hallazgos-ergonomia">
     <div class="card mb-4">
-      <div class="card-header" style="background: linear-gradient(135deg, #2E8B57 0%, #228B22 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-accion); color: white;">
         <h3 class="mb-0">
           <i class="fas fa-clipboard-list mr-2"></i>
           Hallazgos Ergonómicos

@@ -353,7 +353,7 @@ export default {
   justify-content: space-between;
   gap: .75rem;
   flex-wrap: wrap;
-  background: linear-gradient(90deg, #5F6E7E, #4A5568);
+  background: var(--marca-encabezado, linear-gradient(90deg, #5F6E7E, #4A5568));
   color: #fff;
   font-size: .95rem;
   font-weight: 600;
@@ -413,7 +413,7 @@ textarea.form-control {
   min-height: 70px;
 }
 .form-control:focus {
-  border-color: #007bff;
+  border-color: var(--marca-accion);
   box-shadow: 0 0 0 .15rem rgba(0, 123, 255, .2);
 }
 
@@ -445,7 +445,7 @@ textarea.form-control {
 .grupo-titulo {
   font-size: .85rem;
   font-weight: 600;
-  color: #4A5568;
+  color: var(--marca-texto);
   margin-bottom: .6rem;
 }
 
@@ -476,8 +476,8 @@ textarea.form-control {
   background: #F9FAFB;
 }
 .opcion.activa {
-  border-color: #007bff;
-  background: #EFF6FF;
+  border-color: var(--marca-accion);
+  background: var(--marca-claro-suave);
   color: #0056b3;
 }
 .opcion input {
@@ -485,7 +485,7 @@ textarea.form-control {
   height: 16px;
   margin: 0;
   flex-shrink: 0;
-  accent-color: #007bff;
+  accent-color: var(--marca-accion);
   cursor: pointer;
 }
 .opcion:focus-within {

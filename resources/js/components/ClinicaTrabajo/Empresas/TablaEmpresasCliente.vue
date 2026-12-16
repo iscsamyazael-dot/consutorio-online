@@ -331,7 +331,7 @@ export default {
 }
 
 .bg-info {
-  background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+  background: linear-gradient(135deg, var(--marca-acento) 0%, #138496 100%);
 }
 
 .bg-success {
@@ -347,17 +347,17 @@ export default {
 }
 
 .card-title i {
-  color: #0061f2;
+  color: var(--marca-accion);
 }
 
 .btn-outline-primary {
-  border-color: #0061f2;
-  color: #0061f2;
+  border-color: var(--marca-accion);
+  color: var(--marca-accion);
 }
 
 .btn-outline-primary:hover {
-  background-color: #0061f2;
-  border-color: #0061f2;
+  background-color: var(--marca-accion);
+  border-color: var(--marca-accion);
   color: white;
 }
 

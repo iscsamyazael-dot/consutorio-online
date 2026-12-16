@@ -973,7 +973,7 @@ export default {
           showCancelButton: true,
           confirmButtonText: 'Imprimir reporte',
           cancelButtonText: 'Continuar',
-          confirmButtonColor: '#1E88E5',
+          confirmButtonColor: 'var(--marca-accion)',
           cancelButtonColor: '#6c757d'
         })
 
@@ -1155,7 +1155,7 @@ export default {
 }
 
 .progress-bar {
-  background-color: #007bff;
+  background-color: var(--marca-accion);
   transition: width 0.3s ease;
 }
 

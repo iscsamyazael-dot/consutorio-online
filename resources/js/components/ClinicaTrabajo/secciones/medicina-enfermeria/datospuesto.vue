@@ -406,7 +406,7 @@ export default {
 
 .section-header i {
   font-size: 24px;
-  color: #5F6E7E;
+  color: var(--marca-accion);
 }
 
 .section-header h2 {
@@ -425,7 +425,7 @@ export default {
 }
 
 .card-header {
-  background: linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%);
+  background: var(--marca-encabezado, linear-gradient(90deg, #5F6E7E, #4A5568));
   padding: 12px 20px;
 }
 
@@ -473,8 +473,8 @@ export default {
 }
 
 .form-control:focus {
-  border-color: #3B82F6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  border-color: var(--marca-accion);
+  box-shadow: 0 0 0 3px rgba(var(--marca-sombra), 0.1);
 }
 
 .form-control[readonly] {

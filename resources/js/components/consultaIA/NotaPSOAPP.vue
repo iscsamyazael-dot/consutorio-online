@@ -501,7 +501,7 @@ export default {
   --bg: #f4f7f8;
   --card: #ffffff;
   --border: #e3e9ea;
-  --teal: #0B7285;
+  --teal: var(--marca-accion);
   --teal-dark: #075463;
   --teal-tint: #eaf7f8;
   --amber: #d97706;

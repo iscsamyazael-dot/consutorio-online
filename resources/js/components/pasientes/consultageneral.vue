@@ -184,7 +184,7 @@ export default {
     left: -40px;
     width: 160px;
     height: 160px;
-    background: radial-gradient(circle, rgba(37,99,235,.08) 0%, transparent 70%);
+    background: radial-gradient(circle, rgba(var(--marca-sombra),.08) 0%, transparent 70%);
     pointer-events: none;
 }
 
@@ -212,7 +212,7 @@ export default {
 .patient-avatar-horizontal svg {
     width: 30px;
     height: 30px;
-    color: #2563eb;
+    color: var(--marca-accion);
     position: relative;
     z-index: 2;
 }
@@ -221,7 +221,7 @@ export default {
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    background: linear-gradient(135deg, #dbeafe 0%, #eff6ff 100%);
+    background: linear-gradient(135deg, var(--marca-claro) 0%, var(--marca-claro-suave) 100%);
     border: 2px solid #bfdbfe;
     z-index: 1;
 }
@@ -230,7 +230,7 @@ export default {
     position: absolute;
     inset: -5px;
     border-radius: 50%;
-    border: 2px solid rgba(37,99,235,.2);
+    border: 2px solid rgba(var(--marca-sombra),.2);
     animation: avatarPulse 2.2s ease-out infinite;
 }
 
@@ -246,9 +246,9 @@ export default {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: #eff6ff;
+    background: var(--marca-claro-suave);
     border: 1px solid #bfdbfe;
-    color: #2563eb;
+    color: var(--marca-accion);
     font-size: .7rem;
     font-weight: 700;
     letter-spacing: .6px;
@@ -262,7 +262,7 @@ export default {
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: #2563eb;
+    background: var(--marca-accion);
     animation: chipBlink 1.8s ease-in-out infinite;
 }
 
@@ -417,8 +417,8 @@ export default {
     color: #ea580c;
 }
 .info-icon.blue {
-    background: #dbeafe;
-    color: #2563eb;
+    background: var(--marca-claro);
+    color: var(--marca-accion);
 }
 .info-icon.red {
     background: #fee2e2;

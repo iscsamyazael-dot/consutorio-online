@@ -2515,7 +2515,7 @@
 /* Recomendaciones */
 .espiro-recomendaciones {
   background: #f0f9ff;
-  border-left: 4px solid #0d6efd;
+  border-left: 4px solid var(--marca-accion);
   padding: 16px;
   border-radius: 6px;
   margin-bottom: 12px;
@@ -2527,7 +2527,7 @@
 }
 
 .espiro-recomendaciones i {
-  color: #0d6efd;
+  color: var(--marca-accion);
   font-size: 18px;
   margin-top: 2px;
   flex-shrink: 0;
@@ -2551,9 +2551,9 @@
 }
 
 /* Variante azul (Instrumento) */
-.espiro-metrica.primaria { border-color: #0d6efd; }
-.espiro-metrica.primaria .espiro-metrica-icono i { color: #0d6efd; }
-.espiro-metrica-porcentaje.info { color: #0d6efd; }
+.espiro-metrica.primaria { border-color: var(--marca-accion); }
+.espiro-metrica.primaria .espiro-metrica-icono i { color: var(--marca-accion); }
+.espiro-metrica-porcentaje.info { color: var(--marca-accion); }
 
 /* Variante gris neutra (sin datos) */
 .espiro-metrica.info { border-color: #6c757d; }
@@ -2574,7 +2574,7 @@
 /* Interpretación */
 .espiro-interpretacion {
   background: #e7f3ff;
-  border-left: 4px solid #0d6efd;
+  border-left: 4px solid var(--marca-accion);
   padding: 12px 16px;
   border-radius: 6px;
   margin-bottom: 12px;
@@ -2587,7 +2587,7 @@
 }
 
 .espiro-interpretacion i {
-  color: #0d6efd;
+  color: var(--marca-accion);
   font-size: 16px;
 }
 
@@ -2598,13 +2598,13 @@
 .espiro-separador-vertical {
   width: 1px;
   height: 16px;
-  background: #0d6efd;
+  background: var(--marca-accion);
   opacity: 0.3;
   margin: 0 4px;
 }
 
 .espiro-calidad-badge {
-  background: #0d6efd;
+  background: var(--marca-accion);
   color: white;
   padding: 2px 10px;
   border-radius: 12px;
@@ -2737,14 +2737,14 @@
 
 .custom-tabs .nav-link:hover {
   background: #f8f9fa;
-  color: #0d6efd;
+  color: var(--marca-accion);
 }
 
 .custom-tabs .nav-link.active {
   background: #f4f8ff;
-  color: #0d6efd;
+  color: var(--marca-accion);
   font-weight: 700;
-  border-bottom: 3px solid #0d6efd;
+  border-bottom: 3px solid var(--marca-accion);
 }
 
 .section-title {
@@ -2813,7 +2813,7 @@
 
   /* Gradiente del header */
   .bg-gradient-medical {
-    background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 50%, #084298 100%);
+    background: var(--marca-accion);
   }
 
   /* Círculo con icono */
@@ -2858,7 +2858,7 @@
   }
 
   /* Colores suaves para iconos */
-  .bg-primary-soft { background-color: rgba(13, 110, 253, 0.12) !important; }
+  .bg-primary-soft { background-color: rgba(var(--marca-sombra), 0.12) !important; }
   .bg-success-soft { background-color: rgba(25, 135, 84, 0.12) !important; }
   .bg-info-soft { background-color: rgba(13, 202, 240, 0.15) !important; }
   .bg-warning-soft { background-color: rgba(255, 193, 7, 0.18) !important; }
@@ -3004,7 +3004,7 @@
   }
 
   .audio-metrica-card.info {
-    border-color: #0d6efd;
+    border-color: var(--marca-accion);
     background: #e7f3ff;
   }
 
@@ -3036,7 +3036,7 @@
   }
 
   .audio-metrica-card.info .audio-metrica-icono i {
-    color: #0d6efd;
+    color: var(--marca-accion);
   }
 
   .audio-metrica-card.riesgo .audio-metrica-icono i {
@@ -3087,7 +3087,7 @@
   }
 
   .audio-metrica-subtexto.info-text {
-    color: #0d6efd;
+    color: var(--marca-accion);
     font-size: 11px;
     font-weight: 600;
     margin-top: 4px;
@@ -3121,7 +3121,7 @@
   /* Valoración */
   .audio-valoracion-box {
     background: #e7f3ff;
-    border-left: 4px solid #0d6efd;
+    border-left: 4px solid var(--marca-accion);
     border-radius: 8px;
     padding: 16px;
     margin-bottom: 12px;
@@ -3131,7 +3131,7 @@
   }
 
   .audio-valoracion-icono {
-    color: #0d6efd;
+    color: var(--marca-accion);
     font-size: 18px;
     flex-shrink: 0;
   }
@@ -3194,8 +3194,8 @@
   }
 
   .btn-audio-primary {
-    border-color: #0d6efd;
-    color: #0d6efd;
+    border-color: var(--marca-accion);
+    color: var(--marca-accion);
   }
 
   .btn-audio-primary:hover {
@@ -3203,7 +3203,7 @@
   }
 
   /* Soft backgrounds para iconos */
-.bg-primary-soft { background-color: rgba(13, 110, 253, 0.1); }
+.bg-primary-soft { background-color: rgba(var(--marca-sombra), 0.1); }
 .bg-info-soft { background-color: rgba(13, 202, 240, 0.1); }
 .bg-success-soft { background-color: rgba(25, 135, 84, 0.1); }
 .bg-warning-soft { background-color: rgba(255, 193, 7, 0.1); }
@@ -3238,7 +3238,7 @@
 
 /* Bordes semánticos */
 .border-start-warning { border-left-color: #ffc107 !important; }
-.border-start-primary { border-left-color: #0d6efd !important; }
+.border-start-primary { border-left-color: var(--marca-accion) !important; }
 .border-start-success { border-left-color: #198754 !important; }
 
   /* Responsive */
@@ -3313,7 +3313,7 @@
   }
 
   .vital-sign-box:hover {
-    border-color: #0d6efd;
+    border-color: var(--marca-accion);
     transform: scale(1.05);
   }
 
@@ -3327,18 +3327,18 @@
   }
 
   .bg-gradient-medical {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: var(--marca-accion);
   }
 
-  .bg-primary-soft { background-color: rgba(13, 110, 253, 0.1); }
+  .bg-primary-soft { background-color: rgba(var(--marca-sombra), 0.1); }
   .bg-success-soft { background-color: rgba(25, 135, 84, 0.1); }
   .bg-info-soft { background-color: rgba(13, 202, 240, 0.1); }
   .bg-danger-soft { background-color: rgba(220, 53, 69, 0.1); }
   .bg-warning-soft { background-color: rgba(255, 193, 7, 0.1); }
 
-  .text-primary { color: #0d6efd !important; }
+  .text-primary { color: var(--marca-accion) !important; }
   .text-success { color: #198754 !important; }
-  .text-info { color: #0dcaf0 !important; }
+  .text-info { color: var(--marca-acento) !important; }
   .text-danger { color: #dc3545 !important; }
   .text-warning { color: #ffc107 !important; }
 
@@ -3826,16 +3826,16 @@
 
 /* Dictamen - Azul suave */
 .val-metrica-blue {
-  border-color: #3b82f6;
-  background-color: #eff6ff;
+  border-color: var(--marca-accion);
+  background-color: var(--marca-claro-suave);
 }
 
 .val-metrica-blue .val-metrica-label {
-  color: #1e40af;
+  color: var(--marca-accion);
 }
 
 .val-metrica-blue .val-metrica-label i {
-  color: #3b82f6;
+  color: var(--marca-accion);
 }
 
 /* Próximo examen - Teal suave */
@@ -3972,13 +3972,13 @@
 
 /* Banner Recomendaciones/Plan - Azul */
 .val-banner-primary {
-  background-color: #eff6ff;
-  border-left-color: #3b82f6;
+  background-color: var(--marca-claro-suave);
+  border-left-color: var(--marca-accion);
 }
 
 .val-banner-primary .val-banner-icon {
-  background-color: #dbeafe;
-  color: #2563eb;
+  background-color: var(--marca-claro);
+  color: var(--marca-accion);
 }
 
 /* ============================================
@@ -4022,7 +4022,7 @@ const notificar = (icon, title, texto = '') => Swal.fire({
   title,
   html: escapar(texto).replace(/\n/g, '<br>'),
   confirmButtonText: 'Entendido',
-  confirmButtonColor: '#1E88E5'
+  confirmButtonColor: 'var(--marca-accion)'
 })
 
 export default {

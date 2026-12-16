@@ -284,7 +284,7 @@ defineExpose({ getFormData: () => form.value })
   flex-shrink: 0;
 }
 
-.bg-primary { background: linear-gradient(135deg, #0061f2 0%, #00ba94 100%); }
+.bg-primary { background: var(--marca-encabezado, linear-gradient(135deg, #0061f2 0%, #00ba94 100%)); }
 .bg-success { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
 .bg-warning { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
 .bg-info { background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%); }
@@ -331,7 +331,7 @@ defineExpose({ getFormData: () => form.value })
 }
 
 .form-label i {
-  color: #0061f2;
+  color: var(--marca-accion);
   font-size: 16px;
 }
 
@@ -356,9 +356,9 @@ defineExpose({ getFormData: () => form.value })
 
 .form-input:focus {
   outline: none;
-  border-color: #0061f2;
+  border-color: var(--marca-accion);
   background: white;
-  box-shadow: 0 0 0 4px rgba(0, 97, 242, 0.1);
+  box-shadow: 0 0 0 4px rgba(var(--marca-sombra), 0.1);
 }
 
 .form-input.readonly {
@@ -383,12 +383,12 @@ defineExpose({ getFormData: () => form.value })
 }
 
 .radio-option:hover {
-  border-color: #0061f2;
+  border-color: var(--marca-accion);
   background: #f0f9ff;
 }
 
 .radio-option input[type="radio"] {
-  accent-color: #0061f2;
+  accent-color: var(--marca-accion);
 }
 
 .radio-label {
@@ -404,7 +404,7 @@ defineExpose({ getFormData: () => form.value })
 }
 
 .btn-upload {
-  background: linear-gradient(135deg, #0061f2 0%, #00ba94 100%);
+  background: var(--marca-encabezado, linear-gradient(135deg, #0061f2 0%, #00ba94 100%));
   color: white;
   border: none;
   padding: 12px 24px;
@@ -420,7 +420,7 @@ defineExpose({ getFormData: () => form.value })
 
 .btn-upload:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 97, 242, 0.3);
+  box-shadow: 0 4px 12px rgba(var(--marca-sombra), 0.3);
 }
 
 .foto-preview {
@@ -450,7 +450,7 @@ defineExpose({ getFormData: () => form.value })
 .checkbox-input {
   width: 20px;
   height: 20px;
-  accent-color: #0061f2;
+  accent-color: var(--marca-accion);
 }
 
 .checkbox-label {

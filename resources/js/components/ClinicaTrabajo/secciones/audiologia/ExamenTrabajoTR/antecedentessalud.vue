@@ -7,7 +7,7 @@
 
     <!-- SECTION: PATOLOGÍA CORONARIA -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #0c5460 0%, #063c48 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-heart mr-2"></i> PATOLOGÍA CORONARIA (14 elementos)
         </h5>
@@ -42,7 +42,7 @@
 
     <!-- SECTION: PATOLOGÍA VASCULAR -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #0c5460 0%, #063c48 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-wave-square mr-2"></i> PATOLOGÍA VASCULAR
         </h5>
@@ -62,7 +62,7 @@
 
     <!-- SECTION: PATOLOGÍA METABÓLICA -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #0c5460 0%, #063c48 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-weight mr-2"></i> PATOLOGÍA METABÓLICA
         </h5>
@@ -90,7 +90,7 @@
 
     <!-- SECTION: PATOLOGÍA NEUROLÓGICA -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #0c5460 0%, #063c48 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-brain mr-2"></i> PATOLOGÍA NEUROLÓGICA (14 elementos)
         </h5>
@@ -110,7 +110,7 @@
 
     <!-- SECTION: PATOLOGÍA RESPIRATORIA -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #0c5460 0%, #063c48 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-lungs mr-2"></i> PATOLOGÍA RESPIRATORIA (7 elementos)
         </h5>
@@ -130,7 +130,7 @@
 
     <!-- SECTION: PATOLOGÍA OSTEOMUSCULAR -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #0c5460 0%, #063c48 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-bone mr-2"></i> PATOLOGÍA OSTEOMUSCULAR (8 elementos)
         </h5>
@@ -150,7 +150,7 @@
 
     <!-- SECTION: PATOLOGÍA VISUAL -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #0c5460 0%, #063c48 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-eye mr-2"></i> PATOLOGÍA VISUAL (12 elementos)
         </h5>
@@ -170,7 +170,7 @@
 
     <!-- SECTION: PATOLOGÍA AUDITIVA -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #0c5460 0%, #063c48 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-deaf mr-2"></i> PATOLOGÍA AUDITIVA (5 elementos)
         </h5>
@@ -190,7 +190,7 @@
 
     <!-- SECTION: PATOLOGÍA HEMATOPOYÉTICA -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #0c5460 0%, #063c48 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-tint mr-2"></i> PATOLOGÍA HEMATOPOYÉTICA (6 elementos)
         </h5>
@@ -210,7 +210,7 @@
 
     <!-- SECTION: PATOLOGÍA GENITOURINARIA -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #0c5460 0%, #063c48 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-kidney mr-2"></i> PATOLOGÍA GENITOURINARIA (4 elementos)
         </h5>
@@ -230,7 +230,7 @@
 
     <!-- SECTION: PATOLOGÍA DERMATOLÓGICA -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #0c5460 0%, #063c48 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-hand-paper mr-2"></i> PATOLOGÍA DERMATOLÓGICA (2 elementos)
         </h5>
@@ -250,7 +250,7 @@
 
     <!-- SECTION: PATOLOGÍA ENDOCRINOLÓGICA -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #0c5460 0%, #063c48 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-syringe mr-2"></i> PATOLOGÍA ENDOCRINOLÓGICA (5 elementos)
         </h5>
@@ -270,7 +270,7 @@
 
     <!-- SECTION: PATOLOGÍA DIGESTIVA -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #0c5460 0%, #063c48 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-stomach mr-2"></i> PATOLOGÍA DIGESTIVA (6 elementos)
         </h5>
@@ -290,7 +290,7 @@
 
     <!-- SECTION: PATOLOGÍA PSIQUIÁTRICA / PSICOLÓGICA -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #0c5460 0%, #063c48 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-user-md mr-2"></i> PATOLOGÍA PSIQUIÁTRICA / PSICOLÓGICA (9 elementos)
         </h5>
@@ -647,11 +647,11 @@ export default {
 }
 
 .custom-control-label:hover {
-  color: #0c5460;
+  color: var(--marca-accion);
 }
 
 .custom-control-input:checked ~ .custom-control-label {
-  color: #0c5460;
+  color: var(--marca-accion);
   font-weight: 600;
 }
 

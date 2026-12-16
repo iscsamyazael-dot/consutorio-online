@@ -274,7 +274,7 @@
                 <div class="col-md-4">
                     <label class="form-label text-uppercase fw-bold mb-1" style="font-size:11px;letter-spacing:0.8px;color:#000;">Duración (Minutos)</label>
                     <div class="input-group rounded-3 overflow-hidden border" style="border-color:#e2e8f0!important">
-                        <span class="input-group-text bg-white border-0" style="color:#3b82f6"><i class="fas fa-clock" style="font-size:14px"></i></span>
+                        <span class="input-group-text bg-white border-0" style="color:var(--marca-accion)"><i class="fas fa-clock" style="font-size:14px"></i></span>
                         <input v-model="formMedico.duracion_consulta" type="number" min="5" step="5" class="form-control bg-white border-0 py-2" style="font-size:14px" placeholder="Ej. 30" required />
                     </div>
                 </div>

@@ -693,7 +693,7 @@ export default {
 }
 
 .direct-chat-text.bg-primary {
-  background-color: #007bff !important;
+  background-color: var(--marca-accion) !important;
   color: white !important;
   border-bottom-left-radius: 2px;
 }

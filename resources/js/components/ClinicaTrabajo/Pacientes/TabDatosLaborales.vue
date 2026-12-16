@@ -365,7 +365,7 @@ defineExpose({ getFormData: () => form.value, asignarEmpresa })
   flex-shrink: 0;
 }
 
-.bg-primary { background: linear-gradient(135deg, #0061f2 0%, #00ba94 100%); }
+.bg-primary { background: var(--marca-encabezado, linear-gradient(135deg, #0061f2 0%, #00ba94 100%)); }
 .bg-success { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
 
 .section-title h3 {
@@ -403,14 +403,14 @@ defineExpose({ getFormData: () => form.value, asignarEmpresa })
 }
 
 .alert-info {
-  background: #dbeafe;
-  border-left: 4px solid #3b82f6;
-  color: #1e40af;
+  background: var(--marca-claro);
+  border-left: 4px solid var(--marca-accion);
+  color: var(--marca-accion);
 }
 
 .alert-info i {
   font-size: 24px;
-  color: #3b82f6;
+  color: var(--marca-accion);
 }
 
 .form-grid {
@@ -442,7 +442,7 @@ defineExpose({ getFormData: () => form.value, asignarEmpresa })
 }
 
 .form-label i {
-  color: #0061f2;
+  color: var(--marca-accion);
   font-size: 16px;
 }
 
@@ -467,9 +467,9 @@ defineExpose({ getFormData: () => form.value, asignarEmpresa })
 
 .form-input:focus {
   outline: none;
-  border-color: #0061f2;
+  border-color: var(--marca-accion);
   background: white;
-  box-shadow: 0 0 0 4px rgba(0, 97, 242, 0.1);
+  box-shadow: 0 0 0 4px rgba(var(--marca-sombra), 0.1);
 }
 
 .form-input:disabled {
@@ -491,7 +491,7 @@ defineExpose({ getFormData: () => form.value, asignarEmpresa })
 }
 
 .custom-table thead {
-  background: linear-gradient(135deg, #0061f2 0%, #00ba94 100%);
+  background: var(--marca-encabezado, linear-gradient(135deg, #0061f2 0%, #00ba94 100%));
   color: white;
 }
 
@@ -531,12 +531,12 @@ defineExpose({ getFormData: () => form.value, asignarEmpresa })
 }
 
 .btn-edit {
-  background: #3b82f6;
+  background: var(--marca-accion);
   color: white;
 }
 
 .btn-edit:hover {
-  background: #2563eb;
+  background: var(--marca-accion);
   transform: translateY(-1px);
 }
 

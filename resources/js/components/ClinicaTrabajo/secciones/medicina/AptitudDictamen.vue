@@ -256,6 +256,6 @@ export default {
 .badge-green { background: #dcfce7; color: #166534; }
 .badge-yellow { background: #fef3c7; color: #92400e; }
 .badge-red { background: #fee2e2; color: #991b1b; }
-.badge-blue { background: #dbeafe; color: #1e40af; }
+.badge-blue { background: var(--marca-claro); color: var(--marca-accion); }
 .badge-gray { background: #f3f4f6; color: #374151; }
 </style>

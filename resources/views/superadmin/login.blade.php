@@ -10,7 +10,7 @@
     <div style="background: #1e293b; padding: 40px; border-radius: 12px; width: 100%; max-width: 400px; box-shadow: 0 8px 30px rgba(0,0,0,0.5);">
 
         <div style="text-align: center; margin-bottom: 24px;">
-            <div style="width: 56px; height: 56px; background: #2563eb; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
+            <div style="width: 56px; height: 56px; background: var(--marca-accion); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
                     <path d="M12 2 2 7l10 5 10-5-10-5z"/>
                     <path d="M2 17l10 5 10-5"/>
@@ -61,7 +61,7 @@
             </label>
 
             <button type="submit"
-                style="width: 100%; padding: 12px; background: #2563eb; color: white; border: none; border-radius: 6px; font-size: 15px; font-weight: 600; cursor: pointer;">
+                style="width: 100%; padding: 12px; background: var(--marca-accion); color: white; border: none; border-radius: 6px; font-size: 15px; font-weight: 600; cursor: pointer;">
                 Iniciar Sesión
             </button>
         </form>

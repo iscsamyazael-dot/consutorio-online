@@ -271,14 +271,14 @@
     width: 100px; 
     height: 100px; 
     border-radius: 50%; 
-    background: linear-gradient(135deg, #0d6efd, #0dcaf0); 
+    background: var(--marca-accion); 
     color: white; 
     display: flex; 
     align-items: center; 
     justify-content: center; 
     font-size: 2.2rem; 
     font-weight: bold;
-    box-shadow: 0 4px 15px rgba(13, 110, 253, 0.3);
+    box-shadow: 0 4px 15px rgba(var(--marca-sombra), 0.3);
 }
 
 /* Separador vertical */
@@ -293,7 +293,7 @@
     padding: 15px;
     background: #f8f9fa;
     border-radius: 12px;
-    border-left: 4px solid #0d6efd;
+    border-left: 4px solid var(--marca-accion);
 }
 
 /* Tarjetas de valoración en el modal */
@@ -308,7 +308,7 @@
 
 .hover-shadow:hover {
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12) !important;
-    border-color: #0d6efd !important;
+    border-color: var(--marca-accion) !important;
 }
 
 .valoracion-icon {
@@ -329,7 +329,7 @@
     .info-laboral-container {
         margin-top: 20px;
         border-left: none;
-        border-top: 4px solid #0d6efd;
+        border-top: 4px solid var(--marca-accion);
     }
 }
 

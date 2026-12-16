@@ -592,7 +592,7 @@ export default {
 }
 
 .direct-chat-text.bg-info {
-  background-color: #17a2b8 !important;
+  background-color: var(--marca-acento) !important;
   color: white !important;
   border-bottom-left-radius: 2px;
 }
@@ -637,14 +637,14 @@ export default {
 
 .nav-tabs .nav-link:hover {
   color: #004085;
-  border-bottom-color: #007bff;
+  border-bottom-color: var(--marca-accion);
   background-color: #f8f9fa;
 }
 
 .nav-tabs .nav-link.active {
   color: #004085;
   background: #fff;
-  border-bottom: 3px solid #007bff;
+  border-bottom: 3px solid var(--marca-accion);
   font-weight: 600;
 }
 

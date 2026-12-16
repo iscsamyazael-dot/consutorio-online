@@ -101,7 +101,7 @@ onMounted(() => {
 
 .search-input:focus {
   background: white;
-  border-color: #667eea;
+  border-color: var(--marca-accion);
   box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
   outline: none;
 }
@@ -121,7 +121,7 @@ onMounted(() => {
   left: 16px;
   top: 50%;
   transform: translateY(-50%);
-  color: #667eea;
+  color: var(--marca-accion);
   font-size: 14px;
   z-index: 2;
   pointer-events: none;
@@ -139,7 +139,7 @@ onMounted(() => {
 
 .filter-select:focus {
   background: white;
-  border-color: #667eea;
+  border-color: var(--marca-accion);
   box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
   outline: none;
 }

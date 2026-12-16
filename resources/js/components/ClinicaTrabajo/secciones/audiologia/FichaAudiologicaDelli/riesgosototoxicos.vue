@@ -2,7 +2,7 @@
   <div class="hoja2-riesgosototoxicos-delli">
     <!-- SECTION: EVALUACIÓN RIESGO AUDITIVO -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-exclamation-triangle mr-2"></i> EVALUACIÓN RIESGO AUDITIVO
         </h5>
@@ -56,7 +56,7 @@
 
     <!-- SECTION: PROTECCIÓN AUDITIVA -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-shield-alt mr-2"></i> PROTECCIÓN AUDITIVA PERSONAL (EPP)
         </h5>
@@ -93,7 +93,7 @@
 
     <!-- SECTION: AGENTES OTOTÓXICOS QUÍMICOS -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-flask-vial mr-2"></i> AGENTES OTOTÓXICOS QUÍMICOS
         </h5>
@@ -155,7 +155,7 @@
 
     <!-- SECTION: FÁRMACOS OTOTÓXICOS -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-pills mr-2"></i> FÁRMACOS OTOTÓXICOS
         </h5>
@@ -192,7 +192,7 @@
 
     <!-- SECTION: HÁBITOS -->
     <div class="card">
-      <div class="card-header" style="background: linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-smoking-ban mr-2"></i> HÁBITOS NOCIVOS
         </h5>
@@ -230,7 +230,7 @@
 
     <!-- SECTION: OTROS FACTORES DE RIESGO -->
     <div class="card">
-      <div class="card-header" style="background: linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-biohazard mr-2"></i> OTROS FACTORES DE RIESGO
         </h5>
@@ -446,7 +446,7 @@ export default {
 }
 
 .form-control:focus {
-  border-color: #5F6E7E;
+  border-color: var(--marca-accion);
   box-shadow: 0 0 0 0.2rem rgba(95, 110, 126, 0.25);
 }
 

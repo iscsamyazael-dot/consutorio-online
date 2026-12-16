@@ -350,7 +350,7 @@ export default {
 .editorial-select:focus {
     outline: none;
     border-color: #86b7fe;
-    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.08);
+    box-shadow: 0 0 0 0.2rem rgba(var(--marca-sombra), 0.08);
 }
 
 .custom-chevron {
@@ -388,7 +388,7 @@ export default {
 .editorial-input:focus {
     outline: none;
     border-color: #86b7fe;
-    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.08);
+    box-shadow: 0 0 0 0.2rem rgba(var(--marca-sombra), 0.08);
 }
 
 .date-icon {
@@ -440,7 +440,7 @@ export default {
     height: 42px;
     border: 0;
     border-radius: 12px;
-    background: #0d6efd;
+    background: var(--marca-accion);
     color: white;
     padding: 0 16px;
     display: inline-flex;
@@ -455,7 +455,7 @@ export default {
 .btn-editorial-primary:hover {
     background: #0b5ed7;
     transform: translateY(-1px);
-    box-shadow: 0 4px 10px rgba(13, 110, 253, 0.18);
+    box-shadow: 0 4px 10px rgba(var(--marca-sombra), 0.18);
 }
 
 .btn-editorial-ghost {
@@ -488,7 +488,7 @@ export default {
     height: 34px;
     border-radius: 10px;
     background: #e7f1ff;
-    color: #0d6efd;
+    color: var(--marca-accion);
     display: inline-flex;
     align-items: center;
     justify-content: center;

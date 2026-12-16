@@ -234,7 +234,7 @@ export default {
 
 .text-muted { color: #6c757d !important; }
 .text-success { color: #28a745 !important; }
-.text-info { color: #17a2b8 !important; }
+.text-info { color: var(--marca-acento) !important; }
 .text-warning { color: #ffc107 !important; }
 .text-danger { color: #dc3545 !important; }
 .font-weight-bold { font-weight: 600 !important; }

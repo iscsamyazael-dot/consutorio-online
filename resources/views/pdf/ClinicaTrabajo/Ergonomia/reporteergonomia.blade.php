@@ -4,13 +4,24 @@
 <meta charset="UTF-8">
 <title>Ergonomía {{ $v->folio }}</title>
 <style>
-    @page { margin: 26px 36px 50px 36px; }
-    body { font-family: 'DejaVu Sans', Helvetica, Arial, sans-serif; font-size: 10px; color: #263238; }
+    @page { margin: 118px 36px 74px 36px; }
+    body { font-family: {{ $identidadFuente ?? 'DejaVu Sans' }}, 'DejaVu Sans', sans-serif; font-size: 10px; color: #263238; }
     table { border-collapse: collapse; width: 100%; }
-    .clinic { font-size: 14px; font-weight: bold; color: #087c8c; text-transform: uppercase; }
-    .sub { font-size: 9px; color: #718096; margin-top: 2px; }
-    .meta { text-align: right; font-size: 10px; }
-    .title { font-size: 12.5px; font-weight: bold; color: #1a2737; border-bottom: 2px solid #087c8c; padding-bottom: 3px; margin: 12px 0 6px 0; }
+    .no-cortar { page-break-inside: avoid; }
+    .enc-fijo { position: fixed; top: -118px; left: 0; right: 0; height: 104px; }
+    .enc-tabla { width: 100%; }
+    .enc-logo { width: 26%; text-align: center; vertical-align: middle; border-right: 2px solid #e2e8f0; padding: 0 8px; }
+    .enc-centro { width: 44%; text-align: center; vertical-align: middle; }
+    .enc-derecha { width: 30%; text-align: left; vertical-align: middle; padding-left: 10px; border-left: 2px solid #e2e8f0; }
+    .enc-examen { font-size: 10px; font-weight: bold; text-transform: uppercase; color: #334155; }
+    .enc-titulo { font-size: 15px; font-weight: bold; text-transform: uppercase; margin-top: 2px; }
+    .enc-folio { font-size: 8.5px; color: #475569; margin-top: 4px; }
+    .enc-categoria { font-size: 11px; font-weight: bold; text-transform: uppercase; }
+    .enc-valor { font-size: 9px; color: #334155; }
+    .enc-linea { border-bottom: 2px solid; margin-top: 4px; }
+    .pie-fijo { position: fixed; bottom: -70px; left: 0; right: 0; height: 52px; padding: 6px 10px; text-align: center; font-size: 9px; line-height: 1.4; }
+    .pie-legal { font-size: 7.5px; opacity: 0.9; }
+    .title { font-size: 13px; font-weight: bold; color: {{ $identidadTema['texto'] }}; border-bottom: 2px solid {{ $identidadTema['primario_boton'] }}; padding-bottom: 3px; margin: 12px 0 6px 0; }
     .box { border: 1px solid #d9e2ec; border-radius: 3px; padding: 6px 8px; margin-bottom: 8px; }
     .lbl { font-weight: bold; color: #667085; width: 130px; padding: 2px 0; }
     .tabla th, .tabla td { border-bottom: 1px solid #e2e8f0; padding: 3px 4px; text-align: right; }
@@ -19,7 +30,6 @@
     .badge { display: inline-block; padding: 2px 8px; border-radius: 3px; font-weight: bold; font-size: 9.5px; }
     .badge-ok { background: #dcfce7; color: #166534; }
     .badge-alerta { background: #fef3c7; color: #92400e; }
-    .footer { position: fixed; bottom: -30px; left: 0; right: 0; border-top: 1px solid #d9e2ec; padding-top: 4px; text-align: center; font-size: 8px; color: #94a3b8; }
     .firma { margin-top: 30px; width: 230px; text-align: center; font-size: 9.5px; }
     .firma-linea { border-top: 0.5px solid #94a3b8; margin-bottom: 4px; }
 </style>
@@ -33,26 +43,14 @@
 @endphp
 
 {{-- ENCABEZADO --}}
-<table>
-    <tr>
-        <td style="width: 80px;">
-            @if(!empty($logoPath))
-                <img src="{{ $logoPath }}" width="70" alt="Logo">
-            @endif
-        </td>
-        <td>
-            <div class="clinic">{{ $ubicacion->nombre ?? 'Consultorio' }}</div>
-            <div class="sub">{{ $ubicacion->direccion ?? '' }}</div>
-            <div class="sub">Tel: {{ $ubicacion->telefono ?? '' }}</div>
-        </td>
-        <td class="meta">
-            <div><strong>Folio:</strong> {{ $v->folio }}</div>
-            <div><strong>Fecha:</strong> {{ $fecha }}</div>
-            <div><strong>Hora:</strong> {{ $v->hora_valoracion ? substr($v->hora_valoracion, 0, 5) : '—' }}</div>
-            <div><strong>Tipo:</strong> {{ ucfirst($v->tipo_evaluacion ?? '—') }}</div>
-        </td>
-    </tr>
-</table>
+@php
+    $tituloSuperior = 'Examen médico';
+    $tituloExamen = 'Valoración ergonómica';
+    $folioEstudio = $v->folio;
+    $fechaEstudio = $fecha . ' · ' . ($v->hora_valoracion ? substr($v->hora_valoracion, 0, 5) : '—');
+    $fechaPrueba = null;
+@endphp
+@include('pdf.partials.encabezado')
 
 <div class="title">Valoración ergonómica ocupacional</div>
 
@@ -230,6 +228,7 @@
 </table>
 
 {{-- SEGUIMIENTO Y OBSERVACIONES --}}
+<div class="no-cortar">
 <div class="title">Seguimiento y observaciones</div>
 <table class="box">
     <tr>
@@ -251,6 +250,7 @@
         <td>{{ $v->notas_ergonomo ?: '—' }}</td>
     </tr>
 </table>
+</div>
 
 {{-- FIRMA --}}
 <div class="firma">
@@ -265,10 +265,7 @@
     <div style="font-size: 8.5px; color: #6b7280;">Médico responsable</div>
 </div>
 
-<div class="footer">
-    {{ $ubicacion->nombre ?? '' }} · {{ $ubicacion->direccion ?? '' }} · Tel: {{ $ubicacion->telefono ?? '' }}<br>
-    Documento generado como apoyo clínico. No sustituye el criterio ni la firma del médico tratante.
-</div>
+@include('pdf.partials.pie')
 
 </body>
 </html>

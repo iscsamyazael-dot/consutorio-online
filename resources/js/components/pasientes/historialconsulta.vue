@@ -966,7 +966,7 @@ body {
 
 .custom-tabs .nav-link.active {
   background: #f4f8ff;
-  color: #0d6efd;
+  color: var(--marca-accion);
 }
 
 .section-title {
@@ -1168,7 +1168,7 @@ body {
 .evolucion-card {
   background: #f9fafb;
   border: 1px solid #edf0f4;
-  border-left: 3px solid #0d6efd;
+  border-left: 3px solid var(--marca-accion);
   border-radius: 12px;
   padding: 14px 16px;
   margin-bottom: 12px;

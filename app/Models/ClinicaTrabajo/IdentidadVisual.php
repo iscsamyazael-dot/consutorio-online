@@ -13,10 +13,27 @@ class IdentidadVisual extends Model
         'fuente', 'logo_ruta', 'manual_ruta', 'origen', 'activo',
     ];
 
-    /** Registro activo; lo crea con los valores por defecto si no existe. */
+       /** Colores base de la aplicación, usados cuando el tenant no tiene identidad activa. */
+        /** Colores originales de la aplicación (tomados del código del servidor), usados sin manual. */
+    public const BASE = [
+        'color_primario' => '#0D6EFD',
+        'color_secundario' => '#6C757D',
+        'color_texto' => '#343A40',
+        'color_acento' => '#087C8C',
+        'fuente' => 'Source Sans Pro',
+        'origen' => 'paleta',
+    ];
+
+    /** Identidad activa sin escribir en la base. Si no existe, devuelve la base en memoria. */
     public static function actual(): self
     {
-        return static::firstOrCreate(['activo' => 1]);
+        return static::where('activo', 1)->first() ?? new static(self::BASE + ['activo' => 0]);
+    }
+
+    /** Identidad activa para la pantalla de configuración: solo aquí se crea la fila base. */
+    public static function actualOCrear(): self
+    {
+        return static::where('activo', 1)->first() ?? static::create(self::BASE + ['activo' => 1]);
     }
 
     /** Colores en la forma que usan los PDF. */

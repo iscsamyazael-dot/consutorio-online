@@ -3,7 +3,7 @@
     <div class="card-config-wrapper" style="max-width: 600px; margin: 0 auto;">
 
       <!-- Encabezado -->
-      <div style="background: #0f4c5c; color: #fff; padding: 20px; border-radius: 12px 12px 0 0; display: flex; align-items: center; gap: 15px;">
+      <div style="background: var(--marca-accion); color: #fff; padding: 20px; border-radius: 12px 12px 0 0; display: flex; align-items: center; gap: 15px;">
             <i class="fab fa-whatsapp" style="font-size: 28px; color: #fff;"></i>
         <div>
           <h4 style="margin: 0; font-size: 1.1rem; font-weight: 600;">WhatsApp del Consultorio</h4>
@@ -106,7 +106,7 @@ export default {
           icon: 'error',
           title: 'Error',
           text: 'No se pudo iniciar la vinculación de WhatsApp.',
-          confirmButtonColor: '#0f4c5c'
+          confirmButtonColor: 'var(--marca-accion)'
         });
       } finally {
         this.cargando = false;
@@ -133,7 +133,7 @@ export default {
             icon: 'success',
             title: 'Listo',
             text: 'WhatsApp vinculado correctamente.',
-            confirmButtonColor: '#0f4c5c'
+            confirmButtonColor: 'var(--marca-accion)'
           });
         }
       }, 4000); // cada 4 segundos

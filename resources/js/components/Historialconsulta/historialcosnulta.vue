@@ -345,7 +345,7 @@ export default {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #185fa5;
+  background: var(--marca-accion);
   animation: blink 1.6s ease-in-out infinite;
   flex-shrink: 0;
 }
@@ -356,7 +356,7 @@ export default {
 .brand-label {
   font-size: 11px;
   font-weight: 500;
-  color: #185fa5;
+  color: var(--marca-accion);
   letter-spacing: 0.05em;
 }
 .main-title {
@@ -422,7 +422,7 @@ export default {
   border-radius: 8px;
   border: 1px solid #e5e7eb;
   background: #fff;
-  color: #185fa5;
+  color: var(--marca-accion);
   font-size: 12.5px;
   font-weight: 600;
   font-family: inherit;
@@ -431,7 +431,7 @@ export default {
 }
 .hist-select:hover,
 .hist-select:focus {
-  border-color: #185fa5;
+  border-color: var(--marca-accion);
 }
 .hist-fecha {
   display: inline-flex;
@@ -442,7 +442,7 @@ export default {
   border-radius: 8px;
   border: 1px solid #e5e7eb;
   background: #fff;
-  color: #185fa5;
+  color: var(--marca-accion);
   cursor: pointer;
 }
 .hist-fecha-input {
@@ -452,7 +452,7 @@ export default {
   font-size: 12.5px;
   font-weight: 600;
   font-family: inherit;
-  color: #185fa5;
+  color: var(--marca-accion);
   cursor: pointer;
 }
 .hist-toggle {
@@ -471,8 +471,8 @@ export default {
   cursor: pointer;
 }
 .hist-toggle:hover {
-  border-color: #185fa5;
-  color: #185fa5;
+  border-color: var(--marca-accion);
+  color: var(--marca-accion);
 }
 .hist-refresh {
   margin-left: auto;
@@ -488,8 +488,8 @@ export default {
   justify-content: center;
 }
 .hist-refresh:hover {
-  border-color: #185fa5;
-  color: #185fa5;
+  border-color: var(--marca-accion);
+  color: var(--marca-accion);
 }
 
 .hist-hint {
@@ -498,9 +498,9 @@ export default {
   gap: 8px;
   padding: 10px 22px;
   font-size: 12px;
-  color: #185fa5;
-  background: #eff6ff;
-  border-bottom: 1px solid #dbeafe;
+  color: var(--marca-accion);
+  background: var(--marca-claro-suave);
+  border-bottom: 1px solid var(--marca-claro);
 }
 
 .hist-table-wrap {
@@ -536,7 +536,7 @@ export default {
 }
 .hist-patient-sub {
   font-size: 11.5px;
-  color: #185fa5;
+  color: var(--marca-accion);
   font-weight: 600;
   margin-top: 2px;
 }
@@ -564,7 +564,7 @@ export default {
   letter-spacing: 0.02em;
 }
 .hist-chip--green { background: #d1fae5; color: #065f46; }
-.hist-chip--blue  { background: #dbeafe; color: #1e40af; }
+.hist-chip--blue  { background: var(--marca-claro); color: var(--marca-accion); }
 .hist-chip--red   { background: #fee2e2; color: #991b1b; }
 .hist-chip--amber { background: #fef3c7; color: #92400e; }
 .hist-chip--gray  { background: #f3f4f6; color: #374151; }
@@ -608,7 +608,7 @@ export default {
   font-weight: 600;
   font-family: inherit;
   color: #111827;
-  border: 1px solid #185fa5;
+  border: 1px solid var(--marca-accion);
   border-radius: 7px;
   padding: 5px 8px;
   outline: none;

@@ -1,7 +1,7 @@
 <template>
   <div class="seccion-guia-iii-factores-psicologia">
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #6f42c1 0%, #5a32a3 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-accion); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-brain mr-2"></i> GUÍA III: FACTORES PSICOSOCIALES (NOM-035-STPS-2018)
         </h5>
@@ -170,7 +170,7 @@
             </div>
           </div>
 
-          <div v-if="factoresSeleccionados.length > 0" class="mt-4 p-3 bg-light border-left border-primary rounded" style="border-left: 4px solid #007bff !important;">
+          <div v-if="factoresSeleccionados.length > 0" class="mt-4 p-3 bg-light border-left border-primary rounded" style="border-left: 4px solid var(--marca-accion) !important;">
             <h5 class="font-weight-bold text-primary mb-3">
               <i class="fas fa-file-alt mr-2"></i> RESUMEN GUÍA III
             </h5>
@@ -296,16 +296,16 @@ export default {
 <style scoped>
 .seccion-guia-iii-factores-psicologia { background: #f8f9fa; }
 .card { border: 1px solid #dee2e6; box-shadow: 0 2px 4px rgba(0,0,0,0.08); }
-.card-header { background: linear-gradient(135deg, #6f42c1 0%, #5a32a3 100%) !important; color: white !important; }
+.card-header { background: var(--marca-accion) !important; color: white !important; }
 .form-control { border-radius: 4px; border: 1px solid #ced4da; font-size: 14px; padding: 10px 12px; }
-.form-control:focus { border-color: #6f42c1; box-shadow: 0 0 0 0.2rem rgba(111, 66, 193, 0.25); }
+.form-control:focus { border-color: var(--marca-accion); box-shadow: 0 0 0 0.2rem rgba(111, 66, 193, 0.25); }
 .form-control-sm { font-size: 0.8125rem; padding: 4px 8px; }
 .form-check-input { width: 1.1rem; height: 1.1rem; margin-top: 0.15rem; }
 .form-check-label { font-size: 0.9rem; cursor: pointer; }
 .badge { font-size: 0.75rem; padding: 0.375rem 0.75rem; border-radius: 2rem; }
-.badge-primary { background-color: #007bff; color: white; }
+.badge-primary { background-color: var(--marca-accion); color: white; }
 .text-muted { color: #6c757d !important; }
-.text-primary { color: #007bff !important; }
+.text-primary { color: var(--marca-accion) !important; }
 .text-danger { color: #dc3545 !important; }
 .text-warning { color: #ffc107 !important; }
 .text-success { color: #28a745 !important; }
@@ -315,7 +315,7 @@ export default {
 .border { border: 1px solid #dee2e6 !important; }
 .border-top { border-top: 1px solid #dee2e6 !important; }
 .border-left { border-left: 4px solid !important; }
-.border-primary { border-color: #007bff !important; }
+.border-primary { border-color: var(--marca-accion) !important; }
 .rounded { border-radius: 0.25rem !important; }
 .p-2 { padding: 0.5rem !important; }
 .p-3 { padding: 1rem !important; }

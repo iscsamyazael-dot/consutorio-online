@@ -768,7 +768,7 @@ export default {
           showCancelButton: true,
           confirmButtonText: 'Imprimir reporte',
           cancelButtonText: 'Continuar',
-          confirmButtonColor: '#1E88E5',
+          confirmButtonColor: 'var(--marca-accion)',
         })
 
         if (decision.isConfirmed) {
@@ -1095,7 +1095,7 @@ export default {
 }
 
 .direct-chat-text.bg-primary {
-  background-color: #007bff !important;
+  background-color: var(--marca-accion) !important;
   color: white !important;
 }
 
@@ -1116,7 +1116,7 @@ export default {
 }
 
 .progress-bar {
-  background-color: #007bff;
+  background-color: var(--marca-accion);
   transition: width 0.3s ease;
 }
 
@@ -1140,8 +1140,8 @@ export default {
 
 .nav-tabs .nav-link.active {
   color: #fff;
-  background: linear-gradient(135deg, #0c5460 0%, #063c48 100%);
-  border-bottom: 3px solid #17a2b8;
+  background: var(--marca-encabezado, linear-gradient(135deg, #0c5460 0%, #063c48 100%));
+  border-bottom: 3px solid var(--marca-acento);
   border-radius: 4px 4px 0 0;
 }
 

@@ -285,7 +285,7 @@ defineExpose({ handleSubmit })
 }
 
 .registro-header {
-  background: var(--marca-accion);
+  background: var(--marca-encabezado, linear-gradient(135deg, #0061f2 0%, #00ba94 100%));
   border-radius: 16px;
   padding: 30px;
   margin-bottom: 30px;
@@ -377,7 +377,7 @@ defineExpose({ handleSubmit })
 }
 
 .custom-tabs .nav-link.active {
-  background: var(--marca-accion);
+  background: var(--marca-encabezado, linear-gradient(135deg, #0061f2 0%, #00ba94 100%));
   color: var(--marca-accion-texto);
   box-shadow: 0 4px 15px rgba(var(--marca-sombra), 0.3);
 }
@@ -411,7 +411,7 @@ defineExpose({ handleSubmit })
 }
 
 .btn-save {
-  background: var(--marca-accion);
+  background: var(--marca-encabezado, linear-gradient(135deg, #0061f2 0%, #00ba94 100%));
   color: var(--marca-accion-texto);
   border: none;
   padding: 15px 30px;

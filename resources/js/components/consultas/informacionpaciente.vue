@@ -884,14 +884,14 @@ export default {
   top: 50%;
   left: 18px;
   transform: translateY(-50%);
-  color: #0d6efd;
+  color: var(--marca-accion);
 }
 
 .textarea-icon-box i {
   position: absolute;
   top: 20px;
   left: 18px;
-  color: #0d6efd;
+  color: var(--marca-accion);
 }
 
 .custom-input {
@@ -939,7 +939,7 @@ export default {
 }
 
 .save-btn {
-  background: linear-gradient(135deg, #0d6efd, #00c6ff);
+  background: var(--marca-accion);
   border: none;
 }
 

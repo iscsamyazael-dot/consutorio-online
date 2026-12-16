@@ -439,10 +439,10 @@ export default {
   gap: 14px;
   padding: 22px 24px;
   border-radius: 18px;
-  background: linear-gradient(135deg, #1a3c5e 0%, #2563eb 100%);
+  background: var(--marca-accion);
   color: white;
   margin-bottom: 18px;
-  box-shadow: 0 10px 30px rgba(37, 99, 235, .25);
+  box-shadow: 0 10px 30px rgba(var(--marca-sombra), .25);
   flex-wrap: wrap;
 }
 
@@ -508,8 +508,8 @@ export default {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: #eff6ff;
-  color: #2563eb;
+  background: var(--marca-claro-suave);
+  color: var(--marca-accion);
   font-size: .76rem;
   font-weight: 800;
   display: flex;
@@ -566,8 +566,8 @@ export default {
 
 .input-wrap input:focus,
 .input-wrap select:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, .12);
+  border-color: var(--marca-accion);
+  box-shadow: 0 0 0 3px rgba(var(--marca-sombra), .12);
 }
 
 .input-wrap input::placeholder { color: #94a3b8; }
@@ -599,13 +599,13 @@ export default {
   gap: 10px;
   transition: background .15s;
 }
-.autocomplete-list li:hover { background: #eff6ff; color: #2563eb; }
+.autocomplete-list li:hover { background: var(--marca-claro-suave); color: var(--marca-accion); }
 
 .auto-avatar {
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #3b82f6, #6366f1);
+  background: var(--marca-accion);
   color: white;
   font-size: .65rem;
   font-weight: 800;
@@ -646,12 +646,12 @@ export default {
   cursor: pointer;
   transition: all .15s;
 }
-.chip-option:hover { border-color: #93c5fd; background: #eff6ff; }
+.chip-option:hover { border-color: #93c5fd; background: var(--marca-claro-suave); }
 .chip-option.activo {
-  background: #2563eb;
-  border-color: #2563eb;
+  background: var(--marca-accion);
+  border-color: var(--marca-accion);
   color: white;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, .3);
+  box-shadow: 0 4px 12px rgba(var(--marca-sombra), .3);
 }
 
 /* ── DOCTOR CARDS ── */
@@ -676,20 +676,20 @@ export default {
 }
 .doctor-card:hover {
   border-color: #93c5fd;
-  background: #eff6ff;
+  background: var(--marca-claro-suave);
   transform: translateY(-2px);
 }
 .doctor-card.activo {
-  border-color: #2563eb;
-  background: #eff6ff;
-  box-shadow: 0 6px 16px rgba(37, 99, 235, .15);
+  border-color: var(--marca-accion);
+  background: var(--marca-claro-suave);
+  box-shadow: 0 6px 16px rgba(var(--marca-sombra), .15);
 }
 
 .doctor-avatar {
   width: 40px;
   height: 40px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #1a3c5e, #2563eb);
+  background: var(--marca-accion);
   color: white;
   font-size: .78rem;
   font-weight: 800;
@@ -724,7 +724,7 @@ export default {
   position: absolute;
   top: 10px;
   right: 10px;
-  color: #2563eb;
+  color: var(--marca-accion);
   font-size: .85rem;
   opacity: 0;
   transition: opacity .15s;
@@ -755,8 +755,8 @@ export default {
 }
 .toggle-option:hover { border-color: #93c5fd; }
 .toggle-option.activo {
-  background: #2563eb;
-  border-color: #2563eb;
+  background: var(--marca-accion);
+  border-color: var(--marca-accion);
   color: white;
 }
 
@@ -781,8 +781,8 @@ textarea {
   transition: border-color .2s, box-shadow .2s;
 }
 textarea:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, .12);
+  border-color: var(--marca-accion);
+  box-shadow: 0 0 0 3px rgba(var(--marca-sombra), .12);
 }
 textarea::placeholder { color: #94a3b8; }
 
@@ -818,8 +818,8 @@ textarea::placeholder { color: #94a3b8; }
   width: 32px;
   height: 32px;
   border-radius: 9px;
-  background: #eff6ff;
-  color: #2563eb;
+  background: var(--marca-claro-suave);
+  color: var(--marca-accion);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -855,7 +855,7 @@ textarea::placeholder { color: #94a3b8; }
   height: 44px;
   border: none;
   border-radius: 12px;
-  background: #2563eb;
+  background: var(--marca-accion);
   color: white;
   font-size: .86rem;
   font-weight: 700;
@@ -867,7 +867,7 @@ textarea::placeholder { color: #94a3b8; }
   transition: background .2s, transform .15s;
   margin-bottom: 10px;
 }
-.btn-save:hover { background: #1d4ed8; transform: translateY(-1px); }
+.btn-save:hover { background: var(--marca-accion); transform: translateY(-1px); }
 
 .btn-cancel {
   width: 100%;

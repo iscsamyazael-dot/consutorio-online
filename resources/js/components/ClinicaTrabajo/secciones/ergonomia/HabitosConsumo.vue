@@ -2,7 +2,7 @@
   <div class="seccion-habitos-consumo-ergonomia">
     <!-- SECTION: HÁBITOS DE CONSUMO -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #2E8B57 0%, #228B22 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-accion); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-smoking-ban mr-2"></i> HÁBITOS DE CONSUMO
         </h5>
@@ -281,8 +281,8 @@ export default {
 }
 
 .btn-outline-secondary.active {
-  background-color: #2E8B57;
-  border-color: #2E8B57;
+  background-color: var(--marca-accion);
+  border-color: var(--marca-accion);
   color: white;
 }
 

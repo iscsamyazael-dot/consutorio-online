@@ -38,14 +38,14 @@
         width:90px;
         height:90px;
         border-radius:50%;
-        background:linear-gradient(135deg,#0d6efd,#00c6ff);
+        background:var(--marca-accion);
         color:white;
         display:flex;
         align-items:center;
         justify-content:center;
         font-size:30px;
         font-weight:800;
-        box-shadow:0 10px 25px rgba(13,110,253,.25);
+        box-shadow:0 10px 25px rgba(var(--marca-sombra),.25);
     }
 
     .rounded-4{
@@ -102,7 +102,7 @@
 
     .custom-tabs .nav-link.active{
         background:#f4f8ff;
-        color:#0d6efd;
+        color:var(--marca-accion);
     }
 
     .section-title{

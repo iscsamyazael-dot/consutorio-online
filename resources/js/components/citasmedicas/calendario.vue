@@ -220,7 +220,7 @@ export default {
 
       // Estados disponibles para cambiar
       estadosDisponibles: [
-        { valor: 'Agendado',     color: '#3b82f6', icono: 'fas fa-calendar-alt' },
+        { valor: 'Agendado',     color: 'var(--marca-accion)', icono: 'fas fa-calendar-alt' },
         { valor: 'Confirmada',   color: '#8b5cf6', icono: 'fas fa-check-double' },
         { valor: 'Finalizada',   color: '#10b981', icono: 'fas fa-check' },
         { valor: 'Cancelada',    color: '#ef4444', icono: 'fas fa-times' },
@@ -350,9 +350,9 @@ export default {
     colorPorEstado(estado) {
       const clave = this.normalizarEstado(estado)
       const colores = {
-        agendado:     '#3b82f6',
-        programada:   '#3b82f6',
-        programado:   '#3b82f6',
+        agendado:     'var(--marca-accion)',
+        programada:   'var(--marca-accion)',
+        programado:   'var(--marca-accion)',
         confirmada:   '#8b5cf6',
         confirmado:   '#8b5cf6',
         finalizada:   '#10b981',
@@ -547,7 +547,7 @@ export default {
   display: flex;
   align-items: center;
   gap: 6px;
-  background: linear-gradient(135deg, #3b82f6, #6366f1);
+  background: var(--marca-accion);
   border: none;
   border-radius: 10px;
   padding: 8px 14px;
@@ -555,13 +555,13 @@ export default {
   font-weight: 700;
   color: #ffffff;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(59, 130, 246, .25);
+  box-shadow: 0 4px 12px rgba(var(--marca-sombra), .25);
   transition: opacity .2s, transform .15s, box-shadow .2s;
 }
 .btn-volver:hover {
   opacity: .9;
   transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(59, 130, 246, .35);
+  box-shadow: 0 6px 16px rgba(var(--marca-sombra), .35);
 }
 .btn-volver:active {
   transform: translateY(0);
@@ -624,7 +624,7 @@ export default {
   align-items: center;
   gap: 6px;
   background: #eef2ff;
-  color: #4f46e5;
+  color: var(--marca-acento);
   border-radius: 8px;
   padding: 4px 10px;
   font-weight: 700;
@@ -640,7 +640,7 @@ export default {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #3b82f6, #6366f1);
+  background: var(--marca-accion);
   color: white;
   font-size: .72rem;
   font-weight: 800;
@@ -731,7 +731,7 @@ export default {
   width: 42px;
   height: 42px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #3b82f6, #6366f1);
+  background: var(--marca-accion);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -957,7 +957,7 @@ export default {
   box-shadow: none;
 }
 :deep(.fc .fc-button-primary:not(:disabled).fc-button-active) {
-  background: linear-gradient(135deg, #3b82f6, #6366f1);
+  background: var(--marca-accion);
   border: none;
   color: white;
 }

@@ -115,10 +115,10 @@
                             <svg class="empty-illustration" width="92" height="92" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
                                 <rect x="20" y="28" width="80" height="72" rx="10" fill="#eaf3ff"/>
                                 <rect x="20" y="28" width="80" height="20" rx="10" fill="#74c0fc"/>
-                                <rect x="34" y="16" width="8" height="20" rx="4" fill="#1976d2"/>
-                                <rect x="78" y="16" width="8" height="20" rx="4" fill="#1976d2"/>
+                                <rect x="34" y="16" width="8" height="20" rx="4" fill="var(--marca-accion)"/>
+                                <rect x="78" y="16" width="8" height="20" rx="4" fill="var(--marca-accion)"/>
                                 <circle cx="60" cy="72" r="22" fill="#ffffff" stroke="#74c0fc" stroke-width="3"/>
-                                <path d="M50 72 L57 79 L71 63" stroke="#1976d2" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M50 72 L57 79 L71 63" stroke="var(--marca-accion)" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
                             </svg>
                             <p class="mb-0 mt-2">No hay consultas programadas para hoy.</p>
                         </div>
@@ -1113,7 +1113,7 @@ export default {
 
 .hora {
     font-weight: 700;
-    color: #1976d2;
+    color: var(--marca-accion);
     width: 55px;
 }
 
@@ -1147,7 +1147,7 @@ export default {
 
 .estado-agendada {
     background: #e7f0ff;
-    color: #1d4ed8;
+    color: var(--marca-accion);
 }
 
 .estado-cancelada {
@@ -1240,8 +1240,8 @@ export default {
 }
 
 .alerta-info {
-    background: #eff6ff;
-    color: #1d4ed8;
+    background: var(--marca-claro-suave);
+    color: var(--marca-accion);
 }
 
 /* ─── FLUJO DE ATENCION ──────────────────────────────────────────── */
@@ -1302,7 +1302,7 @@ export default {
     top: -1px;
     left: 0;
     height: 2px;
-    background: #0d6efd;
+    background: var(--marca-accion);
     display: block;
     transition: width .6s ease;
 }
@@ -1315,7 +1315,7 @@ export default {
 }
 
 .progress-fill {
-    background: linear-gradient(90deg, #0d6efd, #4dabf7);
+    background: var(--marca-accion);
     height: 100%;
     border-radius: 20px;
     transition: width .6s cubic-bezier(.22,1,.36,1);
@@ -1381,7 +1381,7 @@ export default {
 
 .dot-paciente { background: #f59e0b; }
 .dot-triage { background: #10b981; }
-.dot-consulta { background: #3b82f6; }
+.dot-consulta { background: var(--marca-accion); }
 .dot-inicio { background: #10b981; }
 
 /* ─── ACCESOS RAPIDOS ────────────────────────────────────────────── */
@@ -1428,8 +1428,8 @@ export default {
     transform: scale(1.15) rotate(8deg);
 }
 
-.acceso-primary { border-left-color: #1d4ed8; }
-.acceso-primary i { background: #dbeafe; color: #1d4ed8; }
+.acceso-primary { border-left-color: var(--marca-accion); }
+.acceso-primary i { background: var(--marca-claro); color: var(--marca-accion); }
 
 .acceso-success { border-left-color: #059669; }
 .acceso-success i { background: #d1fae5; color: #059669; }

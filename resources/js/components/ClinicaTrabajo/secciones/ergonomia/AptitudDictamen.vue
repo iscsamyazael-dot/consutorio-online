@@ -1,7 +1,7 @@
 <template>
   <div class="seccion-aptitud-dictamen-ergonomia">
     <div class="card mb-4">
-      <div class="card-header" style="background: linear-gradient(135deg, #2E8B57 0%, #228B22 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-accion); color: white;">
         <h3 class="mb-0">
           <i class="fas fa-check-circle mr-2"></i>
           Aptitud y Dictamen Ergonómico
@@ -181,7 +181,7 @@ export default {
 }
 
 .aptitud-selected {
-  border-color: #2E8B57 !important;
+  border-color: var(--marca-accion) !important;
   background-color: #f0fdf4 !important;
 }
 
@@ -201,7 +201,7 @@ export default {
 .badge-warning { background: #fef3c7; color: #92400e; }
 .badge-danger { background: #fee2e2; color: #991b1b; }
 .badge-secondary { background: #f3f4f6; color: #374151; }
-.badge-info { background: #dbeafe; color: #1e40af; }
+.badge-info { background: var(--marca-claro); color: var(--marca-accion); }
 
 .form-control {
   border-radius: 4px;

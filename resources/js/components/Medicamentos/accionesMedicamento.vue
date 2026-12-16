@@ -46,7 +46,7 @@
             <!-- ===================================== -->
             <!-- HEADER -->
             <!-- ===================================== -->
-            <div class="modal-header text-white" style="background:linear-gradient(135deg,#007bff,#0056b3);">
+            <div class="modal-header text-white" style="background:var(--marca-accion);">
                 <div class="d-flex align-items-center">
                     <div class="mr-3 d-flex justify-content-center align-items-center"
                         style="

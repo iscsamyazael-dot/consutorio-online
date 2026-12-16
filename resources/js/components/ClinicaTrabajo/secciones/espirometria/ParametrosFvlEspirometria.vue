@@ -1549,11 +1549,11 @@ export default {
 .text-warning { color: #ffc107 !important; }
 .text-danger { color: #dc3545 !important; }
 .text-muted { color: #6c757d !important; }
-.text-blue-700 { color: #1e40af !important; }
+.text-blue-700 { color: var(--marca-accion) !important; }
 .font-weight-bold { font-weight: 600 !important; }
 .bg-light { background-color: #f8f9fa !important; }
 .bg-white { background-color: #fff !important; }
-.bg-blue-50 { background-color: #eff6ff !important; }
+.bg-blue-50 { background-color: var(--marca-claro-suave) !important; }
 .border { border: 1px solid #dee2e6 !important; }
 .border-top { border-top: 1px solid #dee2e6 !important; }
 .border-success { border-color: #28a745 !important; }

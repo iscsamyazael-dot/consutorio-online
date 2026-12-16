@@ -275,7 +275,7 @@ defineExpose({ getFormData: () => form.value })
   margin-right: 15px;
 }
 
-.bg-primary { background: linear-gradient(135deg, #0061f2 0%, #00ba94 100%); }
+.bg-primary { background: var(--marca-encabezado, linear-gradient(135deg, #0061f2 0%, #00ba94 100%)); }
 .bg-success { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
 .bg-warning { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
 .bg-danger { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); }
@@ -323,7 +323,7 @@ defineExpose({ getFormData: () => form.value })
 }
 
 .form-label i {
-  color: #0061f2;
+  color: var(--marca-accion);
   font-size: 16px;
 }
 
@@ -349,9 +349,9 @@ defineExpose({ getFormData: () => form.value })
 
 .form-input:focus {
   outline: none;
-  border-color: #0061f2;
+  border-color: var(--marca-accion);
   background: white;
-  box-shadow: 0 0 0 4px rgba(0, 97, 242, 0.1);
+  box-shadow: 0 0 0 4px rgba(var(--marca-sombra), 0.1);
 }
 
 .radio-group {
@@ -371,12 +371,12 @@ defineExpose({ getFormData: () => form.value })
 }
 
 .radio-option:hover {
-  border-color: #0061f2;
+  border-color: var(--marca-accion);
   background: #f0f9ff;
 }
 
 .radio-option input[type="radio"] {
-  accent-color: #0061f2;
+  accent-color: var(--marca-accion);
 }
 
 .radio-label {

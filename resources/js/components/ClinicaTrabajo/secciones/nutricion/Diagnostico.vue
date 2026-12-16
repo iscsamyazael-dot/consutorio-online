@@ -2,7 +2,7 @@
   <div class="seccion-diagnostico-nutricion">
     <!-- SECTION: DIAGNÓSTICO NUTRICIONAL -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-encabezado, linear-gradient(135deg, #5F6E7E 0%, #4A5568 100%)); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-stethoscope mr-2"></i> DIAGNÓSTICO NUTRICIONAL
         </h5>
@@ -209,7 +209,7 @@ export default {
 }
 
 .form-control:focus {
-  border-color: #5F6E7E;
+  border-color: var(--marca-accion);
   box-shadow: 0 0 0 0.2rem rgba(95, 110, 126, 0.25);
 }
 
@@ -244,7 +244,7 @@ export default {
 }
 
 .badge-primary {
-  background-color: #5F6E7E;
+  background-color: var(--marca-accion);
   color: white;
 }
 
@@ -254,30 +254,30 @@ export default {
 }
 
 .badge-info {
-  background-color: #17a2b8;
+  background-color: var(--marca-acento);
   color: white;
 }
 
 .badge-purple {
-  background-color: #6f42c1;
+  background-color: var(--marca-accion);
   color: white;
 }
 
 .text-success { color: #28a745 !important; }
-.text-info { color: #17a2b8 !important; }
-.text-purple { color: #6f42c1 !important; }
+.text-info { color: var(--marca-acento) !important; }
+.text-purple { color: var(--marca-accion) !important; }
 
 .border-left {
   border-left: 4px solid !important;
 }
 
 .border-success { border-color: #28a745 !important; }
-.border-info { border-color: #17a2b8 !important; }
-.border-purple { border-color: #6f42c1 !important; }
+.border-info { border-color: var(--marca-acento) !important; }
+.border-purple { border-color: var(--marca-accion) !important; }
 
 .border-left.border-success { border-left-color: #28a745 !important; }
-.border-left.border-info { border-left-color: #17a2b8 !important; }
-.border-left.border-purple { border-left-color: #6f42c1 !important; }
+.border-left.border-info { border-left-color: var(--marca-acento) !important; }
+.border-left.border-purple { border-left-color: var(--marca-accion) !important; }
 
 .bg-light { background-color: #f8f9fa !important; }
 </style>

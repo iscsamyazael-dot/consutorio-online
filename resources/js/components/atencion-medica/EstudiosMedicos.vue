@@ -223,11 +223,7 @@ MODAL ARCHIVO CLINICO
                 class="modal-header border-0 text-white p-4"
                 style="
     background:
-    linear-gradient(
-        135deg,
-        #2563eb,
-        #0ea5e9
-    );
+    var(--marca-accion);
 "
             >
 
@@ -292,11 +288,7 @@ MODAL ARCHIVO CLINICO
                                 class="card-body text-white p-4"
                                 style="
                                     background:
-                                    linear-gradient(
-                                        180deg,
-                                        #1e293b,
-                                        #2563eb
-                                    );
+                                    var(--marca-accion);
                                     border-radius:1rem;
                                 "
                             >

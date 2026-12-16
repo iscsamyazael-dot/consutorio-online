@@ -2,7 +2,7 @@
   <div class="seccion-interpretacion-espirometria">
     <!-- SECTION: INTERPRETACIÓN CLÍNICA Y DICTAMEN -->
     <div class="card mb-3">
-      <div class="card-header" style="background: linear-gradient(135deg, #1E88E5 0%, #1565C0 100%); color: white;">
+      <div class="card-header" style="background: var(--marca-accion); color: white;">
         <h5 class="mb-0">
           <i class="fas fa-stethoscope mr-2"></i> INTERPRETACIÓN CLÍNICA Y DICTAMEN
         </h5>
@@ -328,7 +328,7 @@ export default {
 }
 
 .card-header {
-  background: linear-gradient(135deg, #1E88E5 0%, #1565C0 100%) !important;
+  background: var(--marca-accion) !important;
   color: white !important;
   border-bottom: none;
   padding: 0.75rem 1.25rem;
@@ -346,7 +346,7 @@ export default {
 }
 
 .form-control:focus {
-  border-color: #1E88E5;
+  border-color: var(--marca-accion);
   box-shadow: 0 0 0 0.2rem rgba(30, 136, 229, 0.25);
 }
 
@@ -372,7 +372,7 @@ export default {
 }
 
 .badge-info {
-  background-color: #17a2b8;
+  background-color: var(--marca-acento);
   color: white;
 }
 
@@ -383,9 +383,9 @@ export default {
 
 .text-success { color: #28a745 !important; }
 .text-warning { color: #ffc107 !important; }
-.text-info { color: #17a2b8 !important; }
+.text-info { color: var(--marca-acento) !important; }
 .text-danger { color: #dc3545 !important; }
-.text-primary { color: #1E88E5 !important; }
+.text-primary { color: var(--marca-accion) !important; }
 .text-muted { color: #6c757d !important; }
 .text-orange { color: #fd7e14 !important; }
 
@@ -426,7 +426,7 @@ export default {
 .position-static { position: static !important; }
 .cursor-pointer { cursor: pointer !important; }
 
-.bg-blue-50 { background-color: #dbeafe !important; }
+.bg-blue-50 { background-color: var(--marca-claro) !important; }
 .border-blue-200 { border-color: #bfdbfe !important; }
 
 .transition-all { transition: all 0.2s !important; }

@@ -596,7 +596,7 @@ export default {
 }
 
 .badge-purple {
-  background-color: #6f42c1;
+  background-color: var(--marca-accion);
   color: #fff;
 }
 
@@ -605,13 +605,13 @@ export default {
 }
 
 .pagination .page-link {
-  color: #007bff;
+  color: var(--marca-accion);
   border: 1px solid #dee2e6;
 }
 
 .pagination .page-item.active .page-link {
-  background-color: #007bff;
-  border-color: #007bff;
+  background-color: var(--marca-accion);
+  border-color: var(--marca-accion);
   color: white;
 }
 
