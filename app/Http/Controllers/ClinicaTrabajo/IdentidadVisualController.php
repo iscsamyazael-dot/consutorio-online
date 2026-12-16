@@ -124,7 +124,7 @@ class IdentidadVisualController extends Controller
 
     private function guardarLogo(Request $request): ?string
     {
-        $request->validate(['logo' => 'nullable|image|mimes:png,jpg,jpeg|max:2048']);
+        $request->validate(['logo' => 'nullable|image|mimes:png,jpg,jpeg|max:5120']);
         if (!$request->hasFile('logo')) {
             return null;
         }
