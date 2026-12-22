@@ -45,7 +45,7 @@ class IdentidadManualController extends Controller
 
         $resultado = $ia->analizarManual($ruta);
 
-        $logos = [];
+        $logos = (new \App\Services\ClinicaTrabajo\LogosConIA())->detectar($ruta, $this->carpetaLogos($ruta));
 
         $manualId = DB::table('identidad_manuales')->insertGetId([
             'nombre_original' => mb_substr($archivo->getClientOriginalName(), 0, 190),
@@ -91,26 +91,86 @@ class IdentidadManualController extends Controller
             return $this->noEncontrado();
         }
 
-        // Opción alternativa: usar una imagen del manual como logo
-        if ($request->filled('logo_candidato')) {
-            $datos = $request->validate(['logo_candidato' => 'required|string']);
-            $candidatos = json_decode($manual->logos_candidatos ?? '[]', true);
-            if (!in_array($datos['logo_candidato'], $candidatos, true)) {
-                return response()->json(['success' => false, 'message' => 'La imagen ya no está disponible.'], 422);
+        // Recorte que el usuario marcó sobre una página del manual
+        if ($request->filled('pagina')) {
+            $datos = $request->validate([
+                'pagina' => 'required|integer|min:1',
+                'x' => 'required|numeric|min:0|max:1',
+                'y' => 'required|numeric|min:0|max:1',
+                'ancho' => 'required|numeric|gt:0|max:1',
+                'alto' => 'required|numeric|gt:0|max:1',
+            ]);
+
+            $servicio = new \App\Services\ClinicaTrabajo\PaginasDesdeManual();
+            $carpeta = $this->carpetaLogos($manual->ruta);
+            $alta = $servicio->renderizar($manual->ruta, $datos['pagina'], 300, $carpeta . DIRECTORY_SEPARATOR . 'alta-' . $datos['pagina']);
+            if (!$alta) {
+                return response()->json(['success' => false, 'message' => 'No se pudo leer esa página del manual.'], 422);
             }
 
-            $origen = $this->carpetaLogos($manual->ruta) . DIRECTORY_SEPARATOR . $datos['logo_candidato'];
+            $imagen = @imagecreatefrompng($alta);
+            if (!$imagen) {
+                return response()->json(['success' => false, 'message' => 'No se pudo abrir la página del manual.'], 422);
+            }
+            $ancho = imagesx($imagen);
+            $alto = imagesy($imagen);
+            $recorte = imagecrop($imagen, [
+                'x' => (int) round($datos['x'] * $ancho),
+                'y' => (int) round($datos['y'] * $alto),
+                'width' => max(1, (int) round($datos['ancho'] * $ancho)),
+                'height' => max(1, (int) round($datos['alto'] * $alto)),
+            ]);
+            if (!$recorte) {
+                return response()->json(['success' => false, 'message' => 'El área seleccionada no es válida.'], 422);
+            }
+
             $carpetaIdentidad = storage_path('app' . DIRECTORY_SEPARATOR . 'identidad');
             if (!is_dir($carpetaIdentidad)) {
                 mkdir($carpetaIdentidad, 0755, true);
             }
             $destino = $carpetaIdentidad . DIRECTORY_SEPARATOR . 'logo_' . now()->format('YmdHis') . '.png';
-            copy($origen, $destino);
+            imagepng($recorte, $destino);
+            imagedestroy($recorte);
+            imagedestroy($imagen);
+            @unlink($alta);
 
+            (new IdentidadVisualController)->generarIcono($destino);
             IdentidadVisual::actual()->update(['logo_ruta' => $destino]);
 
             return response()->json(['success' => true, 'message' => 'Logo aplicado.', 'colores' => IdentidadVisual::actual()->colores()]);
         }
+
+        // Logo elegido desde las imágenes del manual: para la aplicación, para reportes o para ambos
+        if ($request->filled('logo_candidato') || $request->filled('logo_reporte_candidato')) {
+            $datos = $request->validate([
+                'logo_candidato' => 'nullable|string',
+                'logo_reporte_candidato' => 'nullable|string',
+            ]);
+            $candidatos = json_decode($manual->logos_candidatos ?? '[]', true);
+            $actualizar = [];
+
+            if (!empty($datos['logo_candidato'])) {
+                $ruta = $this->copiarCandidato($manual, $datos['logo_candidato'], $candidatos, 'logo_');
+                if (!$ruta) {
+                    return response()->json(['success' => false, 'message' => 'La imagen ya no está disponible.'], 422);
+                }
+                (new IdentidadVisualController)->generarIcono($ruta);
+                $actualizar['logo_ruta'] = $ruta;
+            }
+
+            if (!empty($datos['logo_reporte_candidato'])) {
+                $ruta = $this->copiarCandidato($manual, $datos['logo_reporte_candidato'], $candidatos, 'logo_reporte_');
+                if (!$ruta) {
+                    return response()->json(['success' => false, 'message' => 'La imagen ya no está disponible.'], 422);
+                }
+                $actualizar['logo_reporte_ruta'] = $ruta;
+            }
+
+            IdentidadVisual::actualOCrear()->update($actualizar);
+
+            return response()->json(['success' => true, 'message' => 'Logo aplicado.', 'colores' => IdentidadVisual::actual()->colores()]);
+        }
+
 
         $datos = $request->validate(['propuesta_id' => 'required|integer']);
 
@@ -136,6 +196,7 @@ class IdentidadManualController extends Controller
                 'color_acento' => $p['colores']['acento'] ?? null,
                 'fuente' => $p['fuente'],
                 'logo_ruta' => $anterior->logo_ruta,
+                'logo_reporte_ruta' => $anterior->logo_reporte_ruta,
                 'manual_ruta' => $manual->ruta,
                 'origen' => 'ia_manual',
                 'activo' => 1,
@@ -170,6 +231,14 @@ class IdentidadManualController extends Controller
         $enUso = IdentidadVisual::where('manual_ruta', $manual->ruta)->exists();
         if (!$enUso && is_file($manual->ruta)) {
             @unlink($manual->ruta);
+        }
+
+        $carpetaLogos = $this->carpetaLogos($manual->ruta);
+        if (!$enUso && is_dir($carpetaLogos)) {
+            foreach (glob($carpetaLogos . DIRECTORY_SEPARATOR . '*') ?: [] as $archivo) {
+                @unlink($archivo);
+            }
+            @rmdir($carpetaLogos);
         }
 
         return response()->json(['success' => true, 'message' => 'Manual eliminado.']);
@@ -218,5 +287,29 @@ class IdentidadManualController extends Controller
     private function carpetaLogos(string $rutaPdf): string
     {
         return pathinfo($rutaPdf, PATHINFO_DIRNAME) . DIRECTORY_SEPARATOR . pathinfo($rutaPdf, PATHINFO_FILENAME);
+    }
+
+    
+    /** Copia una imagen del manual a identidad/ con el prefijo indicado. Devuelve la ruta nueva o null. */
+    private function copiarCandidato(object $manual, string $nombre, array $candidatos, string $prefijo): ?string
+    {
+        if (!in_array($nombre, $candidatos, true)) {
+            return null;
+        }
+
+        $origen = $this->carpetaLogos($manual->ruta) . DIRECTORY_SEPARATOR . $nombre;
+        if (!is_file($origen)) {
+            return null;
+        }
+
+        $carpetaIdentidad = storage_path('app' . DIRECTORY_SEPARATOR . 'identidad');
+        if (!is_dir($carpetaIdentidad)) {
+            mkdir($carpetaIdentidad, 0755, true);
+        }
+
+        $destino = $carpetaIdentidad . DIRECTORY_SEPARATOR . $prefijo . now()->format('YmdHis') . '.png';
+        copy($origen, $destino);
+
+        return $destino;
     }
 }

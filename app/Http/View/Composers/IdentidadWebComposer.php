@@ -35,13 +35,15 @@ class IdentidadWebComposer
     {
         $colores = $identidad->colores();
 
-        $primario = $colores['primario'];
+        $primario = $identidad->color_interfaz;
         $secundario = $colores['secundario'];
         $texto = $colores['texto'];
         $acento = $colores['acento'] ?? $secundario;
 
         $boton = $this->resolverBoton($primario, $texto);
         $botonAcento = $this->resolverBoton($acento, $texto);
+        $encabezado = $this->resolverBoton($identidad->color_encabezado_reporte, $texto);
+        $pie = $this->resolverBoton($identidad->color_pie_reporte, $texto);
 
         return [
             'primario' => $primario,
@@ -58,6 +60,9 @@ class IdentidadWebComposer
             'degradado' => 'linear-gradient(135deg, ' . $boton['fondo'] . ', ' . $botonAcento['fondo'] . ')',
             'fuente' => $identidad->fuente,
             'personalizada' => $identidad->exists,
+            'encabezado_reporte' => $encabezado['fondo'],
+            'pie_reporte' => $pie['fondo'],
+            'pie_reporte_texto' => $pie['texto'],
         ];
     }
 

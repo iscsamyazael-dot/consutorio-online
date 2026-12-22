@@ -39,8 +39,8 @@ class DatosConsultorioPdf
     private function logo(?Empresa $empresa, ?object $ubicacion): ?string
     {
         $identidad = IdentidadVisual::actual();
-        if ($identidad->logo_ruta && file_exists($identidad->logo_ruta)) {
-            return $identidad->logo_ruta;
+        if ($identidad->logo_reporte && file_exists($identidad->logo_reporte)) {
+            return $identidad->logo_reporte;
         }
 
         foreach ([$empresa?->logo_url, $ubicacion?->imagen ?? null] as $relativo) {

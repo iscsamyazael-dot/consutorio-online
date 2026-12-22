@@ -1,6 +1,6 @@
 @php
     $emp = $empresa ?? null;
-    $colorP = $identidadTema['primario_boton'];
+    $colorP = $identidadTema['encabezado_reporte'];
     $colorT = $identidadTema['texto'];
     $categoria = $categoria ?? 'Salud ocupacional';
     $tituloSuperior = $tituloSuperior ?? 'Examen médico';

@@ -1259,3 +1259,24 @@ ESTADÍSTICAS
         display: none;
     }
 }
+
+
+/* Logo del sistema en la barra lateral */
+.main-sidebar .brand-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.main-sidebar .brand-link .brand-tenant {
+    float: none;
+    width: 44px;
+    height: 44px;
+    max-height: none;
+    padding: 4px;
+    object-fit: contain;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.15);
+    margin: 0;
+}

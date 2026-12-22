@@ -35,6 +35,7 @@ class IdentidadVisualController extends Controller
     {
         $datos = $request->validate($this->reglas());
         $datos['logo_ruta'] = $this->guardarLogo($request) ?? IdentidadVisual::actual()->logo_ruta;
+        $datos['logo_reporte_ruta'] = $this->guardarLogo($request, 'logo_reporte') ?? IdentidadVisual::actual()->logo_reporte_ruta;
         $datos['origen'] = 'paleta';
 
         $identidad = IdentidadVisual::create($datos + ['activo' => 0]);
@@ -68,9 +69,32 @@ class IdentidadVisualController extends Controller
         }
 
         $datos = $request->validate($this->reglas(true));
+        if (array_key_exists('paleta_colores', $datos)) {
+            $nueva = array_map('strtoupper', $datos['paleta_colores'] ?? []);
+
+            if (!in_array(strtoupper($identidad->color_primario), $nueva, true)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'El color primario no se puede quitar de la lista.',
+                ], 422);
+            }
+
+            $anterior = array_map('strtoupper', $identidad->paleta);
+            $quitados = array_diff($anterior, $nueva);
+
+            foreach (['color_interfaz_clave', 'color_encabezado_clave', 'color_pie_clave'] as $campo) {
+                $valor = $identidad->{$campo};
+                if (is_string($valor) && in_array(strtoupper($valor), $quitados, true)) {
+                    $datos[$campo] = null;
+                }
+            }
+        }
         $datos['logo_ruta'] = $request->boolean('quitar_logo')
             ? null
             : ($this->guardarLogo($request) ?? $identidad->logo_ruta);
+        $datos['logo_reporte_ruta'] = $request->boolean('quitar_logo_reporte')
+            ? null
+            : ($this->guardarLogo($request, 'logo_reporte') ?? $identidad->logo_reporte_ruta);
         $identidad->update($datos);
 
         if ($request->boolean('activar')) {
@@ -103,14 +127,37 @@ class IdentidadVisualController extends Controller
     {
         $base = $parcial ? ['sometimes'] : ['required'];
         $hex = 'regex:/^#[0-9A-Fa-f]{6}$/';
+        $clave = 'in:' . implode(',', IdentidadVisual::CLAVES_COLOR);
 
         return [
             'color_primario' => [...$base, $hex],
             'color_secundario' => [...$base, $hex],
             'color_texto' => [...$base, $hex],
             'color_acento' => ['nullable', $hex],
+            'paleta_colores' => ['sometimes', 'nullable', 'array', 'max:' . IdentidadVisual::MAX_COLORES_PALETA],
+            'paleta_colores.*' => ['string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'color_interfaz_clave' => ['sometimes', 'nullable', 'string', 'max:20', $this->reglaColorUso()],
+            'color_encabezado_clave' => ['sometimes', 'nullable', 'string', 'max:20', $this->reglaColorUso()],
+            'color_pie_clave' => ['sometimes', 'nullable', 'string', 'max:20', $this->reglaColorUso()],
             'fuente' => [...$base, 'in:' . implode(',', IAServiceIdentidadVisual::FUENTES_PERMITIDAS)],
         ];
+    }
+
+    /** Acepta una clave base o un hex que esté en la paleta de la identidad activa. */
+    private function reglaColorUso(): \Closure
+    {
+        return function (string $attribute, $value, \Closure $fail) {
+            if ($value === null || $value === '') {
+                return;
+            }
+            if (in_array($value, IdentidadVisual::CLAVES_COLOR, true)) {
+                return;
+            }
+            $permitidos = array_map('strtoupper', IdentidadVisual::actual()->paleta);
+            if (!preg_match('/^#[0-9A-Fa-f]{6}$/', $value) || !in_array(strtoupper($value), $permitidos, true)) {
+                $fail('El color elegido no está en la paleta de la identidad.');
+            }
+        };
     }
 
     /** Desactiva las demás versiones y activa esta. */
@@ -122,10 +169,11 @@ class IdentidadVisualController extends Controller
         });
     }
 
-    private function guardarLogo(Request $request): ?string
+    /** Guarda el logo subido en $campo: 'logo' para el sistema y 'logo_reporte' para reportes. */
+    private function guardarLogo(Request $request, string $campo = 'logo'): ?string
     {
-        $request->validate(['logo' => 'nullable|image|mimes:png,jpg,jpeg|max:5120']);
-        if (!$request->hasFile('logo')) {
+        $request->validate([$campo => 'nullable|image|mimes:png,jpg,jpeg|max:5120']);
+        if (!$request->hasFile($campo)) {
             return null;
         }
 
@@ -134,24 +182,30 @@ class IdentidadVisualController extends Controller
             mkdir($carpeta, 0755, true);
         }
 
-        $archivo = $request->file('logo');
+        $prefijo = $campo === 'logo' ? 'logo_' : 'logo_reporte_';
+        $archivo = $request->file($campo);
         $extension = strtolower($archivo->extension());
-        $nombre = 'logo_' . now()->format('YmdHis') . '.' . $extension;
+        $nombre = $prefijo . now()->format('YmdHis') . '.' . $extension;
         $archivo->move($carpeta, $nombre);
 
         $ruta = $carpeta . DIRECTORY_SEPARATOR . $nombre;
         $this->recortarBlancos($ruta, $extension);
-        $this->generarIcono($ruta);
+
+        // El icono redondo solo se genera para el logo del sistema
+        if ($campo === 'logo') {
+            $this->generarIcono($ruta);
+        }
 
         return $ruta;
     }
 
-    /**
-     * Quita los bordes blancos del logo y deja un margen pequeño.
+      /**
+     * Quita los bordes del logo y deja un margen pequeño.
+     * Si el PNG tiene transparencia, la conserva y recorta por transparencia.
      * Si GD no está disponible, el logo se guarda tal cual.
      */
-    private function recortarBlancos(string $ruta, string $extension): void
-    {   
+    public function recortarBlancos(string $ruta, string $extension): void
+    {
         if (!function_exists('imagecropauto')) {
             return;
         }
@@ -163,7 +217,20 @@ class IdentidadVisualController extends Controller
         if (!$imagen) {
             return;
         }
-        
+
+        // PNG con transparencia: recorta por transparencia y la conserva
+        if ($extension === 'png' && $this->tieneTransparencia($imagen)) {
+            imagesavealpha($imagen, true);
+            $recortada = imagecropauto($imagen, IMG_CROP_TRANSPARENT);
+            imagedestroy($imagen);
+            if ($recortada !== false) {
+                imagesavealpha($recortada, true);
+                imagepng($recortada, $ruta);
+                imagedestroy($recortada);
+            }
+            return;
+        }
+
         // Aplana la transparencia sobre blanco para que el recorte detecte los bordes
         $base = imagecreatetruecolor(imagesx($imagen), imagesy($imagen));
         imagefill($base, 0, 0, imagecolorallocate($base, 255, 255, 255));
@@ -175,7 +242,7 @@ class IdentidadVisualController extends Controller
         // Recorta los bordes casi blancos, no solo los exactamente blancos
         $blanco = imagecolorallocate($imagen, 255, 255, 255);
         $recortada = imagecropauto($imagen, IMG_CROP_THRESHOLD, 0.1, $blanco);
-        
+
         if ($recortada === false) {
             imagedestroy($imagen);
             return;
@@ -201,7 +268,19 @@ class IdentidadVisualController extends Controller
         imagedestroy($lienzo);
     }
 
-    private function generarIcono(string $rutaLogo): void
+    private function tieneTransparencia($imagen): bool
+    {
+        $w = imagesx($imagen);
+        $h = imagesy($imagen);
+        foreach ([[0, 0], [$w - 1, 0], [0, $h - 1], [$w - 1, $h - 1]] as [$x, $y]) {
+            if (((imagecolorat($imagen, $x, $y) >> 24) & 0x7F) > 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public function generarIcono(string $rutaLogo): void
     {
         if (!function_exists('imagecreatetruecolor')) return;
         $ext = strtolower(pathinfo($rutaLogo, PATHINFO_EXTENSION));
@@ -209,16 +288,26 @@ class IdentidadVisualController extends Controller
         if (!$origen) return;
         $w = imagesx($origen);
         $h = imagesy($origen);
-        $lado = (int) (min($w, $h) * 0.62);
-        $x = (int) (($w - $lado) / 2);
-        $y = (int) (($h - $lado) / 2);
         $tam = 256;
         $icono = imagecreatetruecolor($tam, $tam);
         imagesavealpha($icono, true);
         $transparente = imagecolorallocatealpha($icono, 0, 0, 0, 127);
         imagefill($icono, 0, 0, $transparente);
         imagealphablending($icono, false);
-        imagecopyresampled($icono, $origen, 0, 0, $x, $y, $tam, $tam, $lado, $lado);
+
+        if ($w > $h * 1.8) {
+            $escala = ($tam * 0.85) / $w;
+            $nw = (int) round($w * $escala);
+            $nh = (int) round($h * $escala);
+            $dx = (int) (($tam - $nw) / 2);
+            $dy = (int) (($tam - $nh) / 2);
+            imagecopyresampled($icono, $origen, $dx, $dy, 0, 0, $nw, $nh, $w, $h);
+        } else {
+            $lado = (int) (min($w, $h) * 0.62);
+            $x = (int) (($w - $lado) / 2);
+            $y = (int) (($h - $lado) / 2);
+            imagecopyresampled($icono, $origen, 0, 0, $x, $y, $tam, $tam, $lado, $lado);
+        }
         $radio = $tam / 2;
         for ($i = 0; $i < $tam; $i++) {
             for ($j = 0; $j < $tam; $j++) {

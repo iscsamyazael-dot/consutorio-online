@@ -1,13 +1,17 @@
 @php
     $emp = $empresa ?? null;
-    $fondo = $identidadTema['primario_boton'];
-    $texto = $identidadTema['texto_sobre_primario'];
+    $fondo = $identidadTema['pie_reporte'];
+    $texto = $identidadTema['pie_reporte_texto'];
+    $pieNombre = $ubicacion->nombre ?? $emp?->nombre_empresa ?? '';
+    $pieDireccion = $ubicacion->direccion ?? $emp?->direccion ?? '';
+    $pieTelefono = $ubicacion->telefono ?? $emp?->telefono ?? '';
+    $pieEmail = $emp?->email ?? '';
+    $pieContacto = collect([$pieTelefono ? 'Tel: ' . $pieTelefono : null, $pieEmail ?: null])
+        ->filter()
+        ->implode(' · ');
 @endphp
-<div class="pie-fijo" style="background: {{ $fondo }}; color: {{ $texto }};">
-    {{ $ubicacion->nombre ?? $emp?->nombre_empresa ?? '' }}
-    · {{ $ubicacion->direccion ?? $emp?->direccion ?? '' }}
-    · Tel: {{ $ubicacion->telefono ?? $emp?->telefono ?? '' }}
-    @if(!empty($emp?->email)) · {{ $emp->email }} @endif
-    <br>
-    <span class="pie-legal">Documento generado como apoyo clínico. No sustituye el criterio ni la firma del médico tratante.</span>
+<div class="pie-fijo" style="background: {{ $fondo }}; color: {{ $texto }}; text-align: center; font-size: 9pt;">
+    <div class="pie-nombre">{{ $pieNombre }}</div>
+    <div>{{ $pieDireccion }}</div>
+    <div>{{ $pieContacto }}</div>
 </div>

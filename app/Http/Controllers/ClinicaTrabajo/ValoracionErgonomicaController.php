@@ -474,7 +474,7 @@ class ValoracionErgonomicaController extends Controller
         }
 
         // Logo: primero el manual de identidad; si no hay, la empresa, luego la sucursal y el genérico
-        $rutaIdentidad = \App\Models\ClinicaTrabajo\IdentidadVisual::actual()?->logo_ruta;
+        $rutaIdentidad = \App\Models\ClinicaTrabajo\IdentidadVisual::actual()?->logo_reporte;
         $logoPath = ($rutaIdentidad && file_exists($rutaIdentidad)) ? $rutaIdentidad : null;
 
         $logoRelativo = $empresa?->logo_url ?: $ubicacion?->imagen;

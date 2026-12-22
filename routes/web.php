@@ -751,9 +751,10 @@ Route::post('api/kiosco/dispositivos/emparejar', [DispositivoController::class, 
     ->middleware('throttle:5,1');
 
 // Logo de la identidad visual. Público, porque también aparece en el inicio de sesión.
+// ?icono=1 sirve el icono redondo del sistema. ?reporte=1 sirve el logo para reportes.
 Route::get('identidad/logo', function () {
     $identidad = IdentidadVisual::actual();
-    $ruta = $identidad->logo_ruta;
+    $ruta = request()->boolean('reporte') ? $identidad->logo_reporte : $identidad->logo_ruta;
     if (request()->boolean('icono') && $ruta) {
         $icono = preg_replace('/\.[a-z]+$/i', '.png', str_replace('logo_', 'icono_', $ruta));
         if (file_exists($icono)) $ruta = $icono;
