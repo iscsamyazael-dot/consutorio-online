@@ -4,7 +4,6 @@
         <!-- ENCABEZADO -->
         <div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-2 fade-in-up">
             <div>
-                <h2 class="fw-bold mb-1">Panel de administración Médico Online</h2>
                 <p class="text-muted mb-0">Resumen de la actividad del consultorio</p>
             </div>
             <div class="d-flex align-items-center gap-2">

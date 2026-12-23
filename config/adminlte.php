@@ -63,12 +63,12 @@ return [
     |
     */
 
-    'logo' => '<b>Médico-Online</b>',
-    'logo_img' => 'vendor/adminlte/dist/img/logo.png',
-    'logo_img_class' => 'brand-image img-circle elevation-3',
+    'logo' => '<span class="simedis-brand-text"><b>SIMEDIS</b><small>Salud y trabajo en equilibrio</small></span>',
+    'logo_img' => 'img/logo-simedis.png',
+    'logo_img_alt' => 'SIMEDIS',
+    'logo_img_class' => 'brand-image simedis-logo-img',
     'logo_img_xl' => null,
     'logo_img_xl_class' => 'brand-image-xs',
-    'logo_img_alt' => 'Admin Logo',
     'url' => '/dashboard',
 
     /*
@@ -87,7 +87,7 @@ return [
     'auth_logo' => [
         'enabled' => false,
         'img' => [
-            'path' => 'vendor/adminlte/dist/img/logo.png',
+            'path' => 'vendor/adminlte/dist/img/logo-simedis.png',
             'alt' => 'Auth Logo',
             'class' => '',
             'width' => 50,
@@ -110,15 +110,15 @@ return [
     |
     */
 
-    'preloader' => [
+     'preloader' => [
         'enabled' => true,
         'mode' => 'fullscreen',
         'img' => [
-            'path' => 'vendor/adminlte/dist/img/logo.png',
-            'alt' => 'AdminLTE Preloader Image',
+            'path' => 'img/logo-simedis.png',
+            'alt' => 'SIMEDIS',
             'effect' => 'animation__shake',
-            'width' => 60,
-            'height' => 60,
+            'width' => 120,
+            'height' => 120,
         ],
     ],
 

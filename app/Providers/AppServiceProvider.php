@@ -135,7 +135,7 @@ class AppServiceProvider extends ServiceProvider
             return;
         }
 
-        Config::set('adminlte.logo', e($empresa->nombre_empresa));
+           Config::set('adminlte.logo', e($empresa->nombre_empresa));
 
         if ($empresa->logo_url) {
             Config::set('adminlte.logo_img', $empresa->logo_url);

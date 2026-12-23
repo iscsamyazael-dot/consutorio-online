@@ -1280,3 +1280,383 @@ ESTADÍSTICAS
     box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.15);
     margin: 0;
 }
+
+/* =========================================================
+   SIDEBAR SIMEDIS (rediseño)
+   ========================================================= */
+:root {
+    --sb-bg: #0E1A2B;
+    --sb-hover: rgba(255, 255, 255, .06);
+    --sb-border: rgba(255, 255, 255, .08);
+    --sb-text: #C9D3E3;
+    --sb-muted: #7F8FA8;
+    --sb-active: rgba(20, 184, 166, .18);
+}
+
+.main-sidebar {
+    background: var(--sb-bg) !important;
+}
+
+/* Marca */
+.main-sidebar .brand-link {
+    height: 68px;
+    margin: 0;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--sb-border);
+    text-decoration: none;
+}
+
+.main-sidebar .brand-link .simedis-logo-img {
+    width: 40px;
+    height: 40px;
+    max-height: none;
+    float: none;
+    margin: 0;
+    opacity: 1 !important;
+    flex-shrink: 0;
+    padding: 3px;
+    background: #fff;
+    border-radius: 10px;
+    object-fit: contain;
+}
+
+.main-sidebar .simedis-brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+    min-width: 0;
+}
+
+.main-sidebar .simedis-brand-text b {
+    color: #fff;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: .03em;
+}
+
+.main-sidebar .simedis-brand-text small {
+    margin-top: 3px;
+    color: var(--sb-muted);
+    font-size: 11px;
+    font-weight: 400;
+    white-space: nowrap;
+}
+
+/* Buscador */
+.main-sidebar .form-control-sidebar {
+    background: var(--sb-hover);
+    border: 1px solid var(--sb-border);
+    color: #fff;
+    border-radius: 8px 0 0 8px;
+}
+
+.main-sidebar .form-control-sidebar::placeholder {
+    color: var(--sb-muted);
+}
+
+.main-sidebar .btn-sidebar {
+    background: var(--sb-hover);
+    border: 1px solid var(--sb-border);
+    color: var(--sb-text);
+    border-radius: 0 8px 8px 0;
+}
+
+/* Encabezados de sección */
+.main-sidebar .nav-sidebar .nav-header {
+    padding: 18px 22px 6px;
+    color: var(--sb-muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+/* Ítems principales */
+.main-sidebar .nav-sidebar > .nav-item > .nav-link {
+    margin: 2px 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    color: var(--sb-text);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.main-sidebar .nav-sidebar > .nav-item > .nav-link:hover {
+    background: var(--sb-hover);
+    color: #fff;
+}
+
+.main-sidebar .nav-sidebar .nav-icon {
+    width: 22px;
+    font-size: 15px;
+    color: var(--sb-muted);
+}
+
+.main-sidebar .nav-sidebar > .nav-item > .nav-link.active {
+    background: var(--sb-active);
+    color: #fff;
+}
+
+.main-sidebar .nav-sidebar > .nav-item > .nav-link.active .nav-icon {
+    color: var(--marca-accion, #14B8A6);
+}
+
+/* Submenús */
+.main-sidebar .nav-treeview > .nav-item > .nav-link {
+    margin: 1px 10px 1px 22px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    color: var(--sb-muted);
+    font-size: 13px;
+}
+
+.main-sidebar .nav-treeview > .nav-item > .nav-link:hover {
+    background: var(--sb-hover);
+    color: #fff;
+}
+
+.main-sidebar .nav-treeview > .nav-item > .nav-link.active {
+    color: #fff;
+    background: var(--sb-active);
+}
+
+/* Mismo fondo en toda la columna del sidebar */
+.main-sidebar,
+.main-sidebar .brand-link,
+.main-sidebar .sidebar,
+.main-sidebar .sidebar nav,
+.main-sidebar .form-inline,
+.main-sidebar .nav-sidebar {
+    background-color: var(--sb-bg) !important;
+}
+
+/* Línea divisoria de la marca con el mismo tono del resto del menú */
+.main-sidebar .brand-link {
+    border-bottom-color: var(--sb-border) !important;
+}
+
+/* Los ítems activos y el hover conservan su color propio */
+.main-sidebar .nav-sidebar > .nav-item > .nav-link.active {
+    background-color: var(--sb-active) !important;
+}
+
+/* Logo transparente: sin pastilla blanca */
+.main-sidebar .brand-link .simedis-logo-img {
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    background: transparent;
+    border-radius: 0;
+    opacity: 1 !important;
+}
+
+/* ===== Ajuste fino del sidebar (igualar a la referencia) ===== */
+.main-sidebar .brand-link {
+    height: 68px;
+    padding: 0 18px;
+    border-bottom: none !important;
+}
+
+.main-sidebar .simedis-brand-text b {
+    font-size: 18px;
+}
+
+.main-sidebar .simedis-brand-text small {
+    color: #9FB0C8;
+    font-size: 11.5px;
+}
+
+/* Buscador */
+.main-sidebar .form-inline {
+    padding: 8px 12px 14px;
+}
+
+.main-sidebar .form-control-sidebar,
+.main-sidebar .btn-sidebar {
+    height: 38px;
+    background: rgba(255, 255, 255, .07);
+    border-color: rgba(255, 255, 255, .12);
+}
+
+.main-sidebar .form-control-sidebar {
+    font-size: 14px;
+}
+
+.main-sidebar .btn-sidebar {
+    color: #E2E8F0;
+}
+
+/* Encabezados de sección */
+.main-sidebar .nav-sidebar .nav-header {
+    padding: 22px 22px 8px;
+    color: #8FA0BA;
+    font-size: 11.5px;
+    font-weight: 600;
+}
+
+/* Ítems principales */
+.main-sidebar .nav-sidebar > .nav-item > .nav-link {
+    margin: 3px 12px;
+    padding: 11px 14px;
+    color: #E2E8F0;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.main-sidebar .nav-sidebar .nav-icon {
+    width: 24px;
+    font-size: 16px;
+    color: #E2E8F0;
+}
+
+.main-sidebar .nav-sidebar > .nav-item > .nav-link > .right {
+    color: #C9D3E3;
+}
+
+/* Logo más grande (la cruz visible ocupa menos del 100 % del PNG) */
+.main-sidebar .brand-link .simedis-logo-img {
+    width: 56px;
+    height: 56px;
+}
+
+/* Quitar el límite de altura que AdminLTE pone a .brand-image */
+.main-sidebar .brand-link .simedis-logo-img {
+    max-height: none;
+    max-width: none;
+    float: none;
+    margin: 0;
+}
+
+/* Submenús más legibles */
+.main-sidebar .nav-treeview > .nav-item > .nav-link {
+    margin: 2px 12px 2px 24px;
+    padding: 9px 14px;
+    color: #C9D3E3;
+    font-size: 14.5px;
+    font-weight: 500;
+}
+
+.main-sidebar .nav-treeview > .nav-item > .nav-link .nav-icon {
+    width: 22px;
+    font-size: 15px;
+    color: #C9D3E3;
+}
+
+/* Tercer nivel (por ejemplo, Lista de pacientes dentro de Pacientes) */
+.main-sidebar .nav-treeview .nav-treeview > .nav-item > .nav-link {
+    margin-left: 36px;
+    font-size: 14px;
+    padding: 7px 14px;
+}
+
+.main-sidebar .nav-treeview > .nav-item > .nav-link > .right {
+    color: #C9D3E3;
+}
+
+/* Sidebar más ancho (262 px) solo cuando está expandido */
+body:not(.sidebar-collapse) .main-sidebar {
+    width: 262px;
+}
+
+@media (min-width: 992px) {
+    body:not(.sidebar-collapse) .content-wrapper,
+    body:not(.sidebar-collapse) .main-footer {
+        margin-left: 262px;
+    }
+}
+
+/* Dejar espacio para la flecha de los submenús */
+.main-sidebar .nav-sidebar > .nav-item > .nav-link {
+    padding-right: 34px;
+}
+
+.main-sidebar .nav-treeview > .nav-item > .nav-link {
+    padding-right: 34px;
+}
+
+/* Nombre del consultorio: ocupa hasta dos líneas, sin cortarse */
+.main-sidebar .brand-link {
+    height: auto;
+    min-height: 68px;
+    padding: 10px 14px;
+    gap: 10px;
+}
+
+.main-sidebar .brand-link .simedis-logo-img {
+    width: 48px;
+    height: 48px;
+}
+
+.main-sidebar .simedis-brand-text b {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+        line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 15px;
+    line-height: 1.2;
+    max-width: 176px;
+    white-space: normal;
+}
+
+.main-sidebar .simedis-brand-text small {
+    white-space: normal;
+    max-width: 176px;
+    font-size: 11px;
+    line-height: 1.25;
+}
+
+/* Preloader SIMEDIS: logo, texto y puntos de color */
+.preloader {
+    background: #FFFFFF;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.simedis-preloader-logo {
+    width: 120px;
+    height: 120px;
+    animation: simedis-latido 1.8s ease-in-out infinite;
+}
+
+.simedis-preloader-texto {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #16233D;
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: .01em;
+}
+
+.simedis-preloader-texto .punto {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    animation: simedis-punto 1.4s ease-in-out infinite;
+}
+
+.simedis-preloader-texto .punto:nth-child(1) { background: #34D399; }
+.simedis-preloader-texto .punto:nth-child(2) { background: #14B8A6; animation-delay: .2s; }
+.simedis-preloader-texto .punto:nth-child(3) { background: #0EA5C6; animation-delay: .4s; }
+
+@keyframes simedis-latido {
+    0%, 100% { transform: scale(.96); opacity: .85; }
+    50% { transform: scale(1.04); opacity: 1; }
+}
+
+@keyframes simedis-punto {
+    0%, 80%, 100% { opacity: .25; transform: translateY(0); }
+    40% { opacity: 1; transform: translateY(-4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .simedis-preloader-logo,
+    .simedis-preloader-texto .punto {
+        animation: none;
+    }
+}

@@ -21,6 +21,18 @@ class IdentidadWebComposer
 
         $view->with('identidadTema', $this->tema($identidad));
 
+        try {
+            $empresa = \App\Models\Empresa::first();
+        } catch (\Throwable $e) {
+            $empresa = null;
+        }
+
+        if ($empresa) {
+            config([
+                'adminlte.logo' => '<span class="simedis-brand-text"><b>' . e($empresa->nombre_empresa) . '</b><small>SIMEDIS · Salud y trabajo en equilibrio</small></span>',
+            ]);
+        }
+
         if ($identidad->logo_ruta && file_exists($identidad->logo_ruta)) {
             $view->with('empresaLogo', route('identidad.logo'));
             config([
