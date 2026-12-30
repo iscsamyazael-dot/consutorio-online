@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIMEDIS — Expediente clínico y medicina laboral en un solo sistema</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0b1220; --ink-2:#111c2e; --navy:#071426;
+  --teal:#14b8a6; --teal-d:#0d9488; --teal-l:#2dd4bf; --teal-50:#f0fdfa; --teal-100:#ccfbf1;
+  --cyan:#00d4ff; --amber:#f59e0b; --blue:#1e5aa8;
+  --g50:#f8fafc; --g200:#e2e8f0; --g400:#94a3b8; --g500:#64748b; --g600:#475569; --g900:#0f172a;
+  --font:'Inter',-apple-system,"Segoe UI",sans-serif;
+  --r-lg:16px; --r-xl:24px; --pill:999px;
+  --shadow-lg:0 24px 60px -16px rgba(15,23,42,.22);
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);color:var(--g900);background:#fff;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{text-decoration:none;color:inherit}
+button{font-family:inherit;cursor:pointer;border:none}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+section{padding:110px 0;position:relative}
+.tag{display:inline-flex;align-items:center;gap:8px;background:var(--teal-50);border:1px solid var(--teal-100);color:var(--teal-d);font-size:.76rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;border-radius:var(--pill);padding:6px 16px;margin-bottom:18px}
+.tag::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px rgba(20,184,166,.18)}
+.head{text-align:center;max-width:720px;margin:0 auto 64px}
+.head h2{font-size:clamp(1.9rem,3.4vw,2.8rem);font-weight:800;letter-spacing:-1px;line-height:1.12;color:var(--ink);margin-bottom:14px}
+.head p{font-size:1.05rem;color:var(--g500)}
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:15px 30px;border-radius:var(--pill);font-weight:600;font-size:.98rem;transition:transform .25s var(--ease),box-shadow .25s,background .25s;position:relative}
+.btn-primary{background:linear-gradient(135deg,#00d4ff,#14b8a6);color:var(--ink);box-shadow:0 10px 30px -8px rgba(0,212,255,.55)}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 16px 36px -8px rgba(0,212,255,.6)}
+.btn-ghost{background:rgba(255,255,255,.05);color:#fff;border:1.5px solid rgba(255,255,255,.28);backdrop-filter:blur(6px)}
+.btn-ghost:hover{border-color:#fff;background:rgba(255,255,255,.12);transform:translateY(-3px)}
+.btn-dark{background:var(--ink);color:#fff}
+.btn-dark:hover{transform:translateY(-3px)}
+.btn-line{background:#fff;color:var(--ink);border:1.5px solid var(--g200)}
+.btn-line:hover{border-color:var(--teal);transform:translateY(-3px)}
+
+/* reveal */
+.reveal{opacity:0;transform:translateY(34px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}.d4{transition-delay:.4s}.d5{transition-delay:.5s}
+
+/* HEADER */
+header{position:fixed;top:0;left:0;right:0;z-index:100;padding:14px 0;transition:all .35s var(--ease)}
+header.scrolled{background:rgba(7,20,38,.92);backdrop-filter:blur(18px);box-shadow:0 8px 30px rgba(0,0,0,.3);padding:10px 0}
+.nav{display:flex;align-items:center;justify-content:space-between;max-width:1320px;margin:0 auto;padding:0 40px}
+.logo{display:flex;align-items:center;gap:12px}
+.logo img{width:46px;height:46px;object-fit:contain;background:#fff;border-radius:12px;padding:4px}
+.logo strong{display:block;color:#fff;font-size:1.4rem;letter-spacing:1.5px;line-height:1}
+.logo small{display:block;color:#8b9dc3;font-size:.72rem;margin-top:3px}
+.nav-links{display:flex;gap:2.1rem;align-items:center}
+.nav-links a{color:#c0c8d8;font-weight:500;font-size:.9rem;position:relative;transition:color .2s}
+.nav-links a::after{content:'';position:absolute;left:0;bottom:-6px;width:0;height:2px;background:var(--cyan);transition:width .3s var(--ease)}
+.nav-links a:hover{color:#fff}
+.nav-links a:hover::after{width:100%}
+.nav-cta{display:flex;align-items:center;gap:18px}
+.nav-cta .login{color:#c0c8d8;font-weight:500;font-size:.9rem}
+.nav-cta .login:hover{color:#fff}
+.btn-sm{background:linear-gradient(135deg,#00d4ff,#14b8a6);color:var(--ink);padding:.7rem 1.4rem;border-radius:var(--pill);font-weight:700;font-size:.88rem;transition:transform .25s var(--ease)}
+.btn-sm:hover{transform:translateY(-2px)}
+
+/* HERO */
+.hero{min-height:100vh;padding:160px 0 0;background:radial-gradient(ellipse 80% 60% at 75% 30%,rgba(0,212,255,.22),transparent 60%),radial-gradient(ellipse 60% 50% at 10% 90%,rgba(20,184,166,.18),transparent 60%),linear-gradient(160deg,#071426 0%,#0a1f3c 50%,#0d2b52 100%);overflow:hidden;color:#fff}
+.hero::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse at center,#000 30%,transparent 75%);animation:gridMove 24s linear infinite}
+@keyframes gridMove{to{background-position:56px 56px}}
+.hero-grid{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1.05fr;gap:48px;align-items:center;max-width:1320px;margin:0 auto;padding:0 40px 80px}
+.badge{display:inline-flex;align-items:center;gap:.6rem;background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.35);color:var(--cyan);padding:.55rem 1.3rem;border-radius:var(--pill);font-size:.8rem;font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-bottom:1.8rem}
+.badge i{width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 0 0 rgba(0,212,255,.6);animation:ping 2s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(0,212,255,.6)}70%,100%{box-shadow:0 0 0 10px rgba(0,212,255,0)}}
+.hero h1{font-size:clamp(2.5rem,4.3vw,3.8rem);font-weight:800;line-height:1.06;letter-spacing:-1.2px;margin-bottom:1.3rem}
+.grad{background:linear-gradient(90deg,#7dd3fc,#00d4ff 40%,#2dd4bf 80%,#7dd3fc);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+@keyframes shine{to{background-position:200% center}}
+.hero-sub{color:#a8b6cc;font-size:1.1rem;line-height:1.7;margin-bottom:2.2rem;max-width:520px}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap}
+.hero-micro{color:#7f93b0;font-size:.86rem;margin-top:1.3rem}
+.hero-stats{display:flex;gap:14px;margin-top:2.6rem;flex-wrap:wrap}
+.stat{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:var(--r-lg);padding:16px 22px;min-width:180px;backdrop-filter:blur(8px);transition:transform .3s var(--ease),border-color .3s}
+.stat:hover{transform:translateY(-4px);border-color:rgba(0,212,255,.4)}
+.stat b{display:block;color:#fff;font-size:1.6rem;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.stat small{color:#8b9dc3;font-size:.8rem}
+.hero-right{position:relative}
+.tablets{position:relative;width:118%;margin-left:-8%}
+.tablets img{width:100%;height:auto;position:relative;z-index:2;filter:drop-shadow(0 30px 50px rgba(0,0,0,.5));animation:floatY 7s ease-in-out infinite}
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.halo{position:absolute;left:50%;bottom:-6%;transform:translateX(-50%);width:84%;height:130px;background:radial-gradient(ellipse,rgba(0,229,255,.5),rgba(0,229,255,.12) 45%,transparent 70%);filter:blur(8px);z-index:1;animation:pulse 4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.7;transform:translateX(-50%) scale(1)}50%{opacity:1;transform:translateX(-50%) scale(1.08)}}
+.ring{position:absolute;left:50%;bottom:-4%;width:70%;height:90px;transform:translateX(-50%) rotateX(60deg);border:1.5px solid rgba(0,229,255,.35);border-radius:50%;z-index:1;animation:ring 4s ease-out infinite}
+.ring:nth-child(2){animation-delay:1.3s}
+@keyframes ring{0%{transform:translateX(-50%) rotateX(60deg) scale(.6);opacity:.9}100%{transform:translateX(-50%) rotateX(60deg) scale(1.3);opacity:0}}
+.float{position:absolute;z-index:3;background:#fff;color:var(--ink);padding:.75rem 1.3rem;border-radius:var(--pill);box-shadow:0 14px 36px rgba(0,0,0,.4);display:flex;align-items:center;gap:.6rem;font-weight:700;font-size:.92rem;white-space:nowrap}
+.float i{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;color:#fff;font-size:.9rem}
+.float.f1{top:4%;left:-6%;animation:bob 5s ease-in-out infinite}
+.float.f1 i{background:linear-gradient(135deg,#14b8a6,#0d9488)}
+.float.f2{bottom:12%;right:-3%;animation:bob 5s ease-in-out infinite 1.6s}
+.float.f2 i{background:linear-gradient(135deg,#1e5aa8,#2563eb)}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.wave{position:absolute;left:0;right:0;bottom:-1px;height:120px;z-index:3}
+.wave svg{width:100%;height:100%;display:block}
+
+/* FLUJO */
+.flow{background:radial-gradient(ellipse 70% 60% at 92% 55%,rgba(0,212,255,.12),transparent 60%),radial-gradient(ellipse 60% 50% at 0% 100%,rgba(20,184,166,.09),transparent 60%),linear-gradient(180deg,#f4f9fc 0%,#eaf4fa 100%);overflow:hidden}
+.shots{padding:90px 0;background:radial-gradient(ellipse 70% 60% at 92% 55%,rgba(0,212,255,.12),transparent 60%),radial-gradient(ellipse 60% 50% at 0% 100%,rgba(20,184,166,.09),transparent 60%),linear-gradient(180deg,#f4f9fc 0%,#eaf4fa 100%)}
+.flow-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;position:relative}
+.flow-steps::before{content:'';position:absolute;top:58px;left:10%;right:10%;height:2px;background:repeating-linear-gradient(90deg,var(--g200) 0 10px,transparent 10px 18px);z-index:0}
+.flow-steps::after{content:'';position:absolute;top:57px;left:10%;width:14px;height:4px;border-radius:4px;background:linear-gradient(90deg,transparent,var(--teal),var(--cyan));box-shadow:0 0 12px var(--cyan);animation:travel 4.5s linear infinite;z-index:1}
+@keyframes travel{0%{left:10%;opacity:0}10%{opacity:1}90%{opacity:1}100%{left:90%;opacity:0}}
+.step{background:#fff;border:1px solid var(--g200);border-radius:var(--r-xl);padding:28px 20px;text-align:center;transition:transform .4s var(--ease),box-shadow .4s,border-color .4s;position:relative;z-index:2}
+.step:hover{transform:translateY(-8px);box-shadow:var(--shadow-lg);border-color:transparent}
+.step .ic{width:62px;height:62px;margin:0 auto 18px;border-radius:18px;background:linear-gradient(135deg,var(--teal-50),#e0f7f5);color:var(--teal-d);display:flex;align-items:center;justify-content:center;transition:transform .4s var(--ease)}
+.step:hover .ic{transform:scale(1.1) rotate(-4deg)}
+.step .ic svg{width:28px;height:28px}
+.step .n{font-size:.7rem;font-weight:700;color:var(--g400);letter-spacing:1.2px;margin-bottom:6px}
+.step h4{font-size:1rem;font-weight:700;margin-bottom:8px}
+.step p{font-size:.85rem;color:var(--g500);line-height:1.55}
+
+/* MÓDULOS */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.card{background:#fff;border:1px solid var(--g200);border-radius:var(--r-xl);padding:30px;transition:transform .45s var(--ease),box-shadow .45s,border-color .45s;position:relative;overflow:hidden}
+.card:hover{transform:translateY(-8px);box-shadow:var(--shadow-lg);border-color:transparent}
+.card .ic{width:54px;height:54px;border-radius:15px;display:flex;align-items:center;justify-content:center;margin-bottom:20px}
+.card .ic svg{width:26px;height:26px}
+.card h3{font-size:1.2rem;font-weight:800;margin-bottom:10px;letter-spacing:-.2px}
+.card p{font-size:.92rem;color:var(--g500);line-height:1.6;margin-bottom:20px}
+.pill{display:inline-block;font-size:.72rem;font-weight:700;padding:4px 12px;border-radius:var(--pill)}
+.p-ok{background:#dcfce7;color:#15803d}
+.p-soon{background:#fef3c7;color:#b45309}
+.c-teal .ic{background:var(--teal-50);color:var(--teal-d)}
+.c-amber .ic{background:#fef3c7;color:#b45309}
+.c-navy .ic{background:#e0ecff;color:var(--blue)}
+/* mini mock */
+.mock{background:var(--g50);border:1px solid var(--g200);border-radius:14px;padding:12px;display:grid;gap:8px}
+.mock .row{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--g200);border-radius:9px;padding:8px 10px;font-size:.74rem;font-weight:600;color:var(--g900);transition:transform .4s var(--ease)}
+.card:hover .mock .row{transform:translateX(6px)}
+.card:hover .mock .row:nth-child(2){transition-delay:.05s}
+.card:hover .mock .row:nth-child(3){transition-delay:.1s}
+.mock .row small{margin-left:auto;color:var(--g400);font-weight:500;font-size:.68rem}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.soon{opacity:.55}
+
+/* IA */
+.ai{background:linear-gradient(180deg,#fff,var(--g50))}
+.ai-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.feat{background:#fff;border:1px solid var(--g200);border-radius:var(--r-xl);padding:30px;transition:transform .4s var(--ease),box-shadow .4s,border-color .4s}
+.feat:hover{transform:translateY(-6px);box-shadow:var(--shadow-lg);border-color:rgba(20,184,166,.4)}
+.feat .ic{width:52px;height:52px;border-radius:14px;background:var(--teal-50);color:var(--teal-d);display:flex;align-items:center;justify-content:center;margin-bottom:18px}
+.feat .ic svg{width:24px;height:24px}
+.feat h4{font-size:1.1rem;font-weight:700;margin-bottom:8px}
+.feat p{font-size:.9rem;color:var(--g500);margin-bottom:18px}
+.ai-demo{background:var(--ink);color:#cbd5e1;border-radius:12px;padding:14px;font-size:.75rem;display:grid;gap:8px}
+.ai-demo div{opacity:0;transform:translateY(6px);animation:lineIn .6s var(--ease) forwards}
+.ai-demo div:nth-child(2){animation-delay:.6s}
+.ai-demo div:nth-child(3){animation-delay:1.2s}
+@keyframes lineIn{to{opacity:1;transform:none}}
+.ai-demo b{color:#fff}
+.tg{font-family:ui-monospace,Consolas,monospace;font-size:.62rem;font-weight:700;padding:2px 7px;border-radius:5px;margin-right:6px}
+.tg-p{background:rgba(99,102,241,.25);color:#c7d2fe}
+.tg-ia{background:rgba(20,184,166,.25);color:var(--teal-l)}
+.tg-ok{background:rgba(34,197,94,.25);color:#86efac}
+
+/* COMPARATIVO */
+.compare{background:var(--ink);color:#fff;overflow:hidden}
+.compare::before{content:'';position:absolute;top:-150px;left:50%;transform:translateX(-50%);width:900px;height:420px;background:radial-gradient(ellipse,rgba(20,184,166,.18),transparent 70%)}
+.compare .head h2{color:#fff}
+.compare .head p{color:var(--g400)}
+.compare .tag{background:rgba(20,184,166,.12);border-color:rgba(20,184,166,.25);color:var(--teal-l)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:24px;position:relative;z-index:2}
+.cmp-card{border-radius:var(--r-xl);padding:36px;border:1px solid rgba(255,255,255,.1);transition:transform .4s var(--ease)}
+.cmp-card:hover{transform:translateY(-6px)}
+.cmp-card.with{background:linear-gradient(160deg,rgba(20,184,166,.2),rgba(0,212,255,.06));border-color:rgba(20,184,166,.45)}
+.cmp-card.without{background:rgba(255,255,255,.03)}
+.cmp-card h3{font-size:1.25rem;font-weight:800;margin-bottom:24px}
+.cmp-card ul{display:grid;gap:14px}
+.cmp-card li{display:flex;align-items:center;gap:12px;color:#cbd5e1;font-size:.95rem}
+.cmp-card li i{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-style:normal;font-size:.8rem;font-weight:700}
+.with li i{background:linear-gradient(135deg,var(--cyan),var(--teal));color:var(--ink)}
+.without li i{background:rgba(255,255,255,.1);color:#94a3b8}
+.cmp-foot{margin-top:26px;font-size:.92rem;color:var(--g400)}
+.with .cmp-foot{color:var(--teal-l);font-weight:600}
+
+/* CARACTERÍSTICAS */
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.feat2{background:var(--g50);border:1px solid var(--g200);border-radius:var(--r-xl);padding:28px;transition:all .4s var(--ease)}
+.feat2:hover{background:#fff;transform:translateY(-6px);box-shadow:var(--shadow-lg)}
+.feat2 .ic{width:48px;height:48px;border-radius:12px;background:#fff;color:var(--teal-d);border:1px solid var(--g200);display:flex;align-items:center;justify-content:center;margin-bottom:16px;transition:all .4s var(--ease)}
+.feat2:hover .ic{background:linear-gradient(135deg,#00d4ff,#14b8a6);color:#fff;border-color:transparent}
+.feat2 .ic svg{width:24px;height:24px}
+.feat2 h4{font-size:1.05rem;font-weight:700;margin-bottom:8px}
+.feat2 p{font-size:.9rem;color:var(--g500)}
+
+/* PLANES */
+.plans{background:var(--g50)}
+.toggle{display:inline-flex;background:#fff;border:1px solid var(--g200);border-radius:var(--pill);padding:5px;margin:0 auto 46px;position:relative;left:50%;transform:translateX(-50%);width:max-content}
+.toggle button{background:transparent;color:var(--g600);font-weight:600;font-size:.92rem;padding:10px 22px;border-radius:var(--pill);position:relative;z-index:2;transition:color .3s}
+.toggle button.on{color:var(--ink)}
+.toggle .pad{position:absolute;top:5px;bottom:5px;left:5px;width:var(--w,120px);border-radius:var(--pill);background:linear-gradient(135deg,#00d4ff,#14b8a6);transition:transform .45s var(--ease),width .45s var(--ease)}
+.toggle .save{font-size:.7rem;background:#dcfce7;color:#15803d;padding:2px 8px;border-radius:var(--pill);margin-left:6px}
+.plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;align-items:stretch}
+.plan{background:#fff;border:1px solid var(--g200);border-radius:var(--r-xl);padding:34px 30px;display:flex;flex-direction:column;transition:transform .45s var(--ease),box-shadow .45s;position:relative}
+.plan:hover{transform:translateY(-8px);box-shadow:var(--shadow-lg)}
+.plan.hot{background:linear-gradient(170deg,#0a1f3c,#0d2b52);color:#fff;border-color:transparent;box-shadow:0 30px 60px -20px rgba(7,20,38,.55)}
+.plan .ribbon{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#00d4ff,#14b8a6);color:var(--ink);font-size:.72rem;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding:5px 14px;border-radius:var(--pill);white-space:nowrap}
+.plan h3{font-size:1.2rem;font-weight:800;margin-bottom:6px}
+.plan .desc{color:var(--g500);font-size:.9rem;margin-bottom:22px;min-height:44px}
+.plan.hot .desc{color:#a8b6cc}
+.price{display:flex;align-items:baseline;gap:6px;margin-bottom:24px}
+.price b{font-size:2.4rem;font-weight:800;letter-spacing:-1px}
+.price small{color:var(--g500);font-size:.92rem}
+.plan.hot .price small{color:#a8b6cc}
+.plan ul{display:grid;gap:12px;margin-bottom:28px;flex:1}
+.plan li{display:flex;gap:10px;font-size:.92rem;color:var(--g600)}
+.plan.hot li{color:#dbe5f0}
+.plan li::before{content:'✓';color:var(--teal-d);font-weight:800;flex-shrink:0}
+.plan.hot li::before{color:var(--cyan)}
+.plan .btn{justify-content:center}
+.plan-foot{text-align:center;margin-top:34px;color:var(--g500);font-size:.92rem}
+.plan-foot b{color:var(--ink)}
+
+/* CTA */
+.cta{background:radial-gradient(ellipse 70% 80% at 50% 0%,rgba(0,212,255,.18),transparent 65%),linear-gradient(135deg,#071426,#0a1f3c 55%,#0d2b52);color:#fff;text-align:center;overflow:hidden}
+.cta .wrap{position:relative;z-index:2;max-width:860px}
+.cta h2{font-size:clamp(2.1rem,3.8vw,3rem);font-weight:800;letter-spacing:-1.2px;line-height:1.1;margin-bottom:18px}
+.cta p{color:#a8b6cc;font-size:1.1rem;margin:0 auto 36px;max-width:560px}
+.cta-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.cta-micro{display:flex;gap:26px;justify-content:center;flex-wrap:wrap;margin-top:30px;color:#8b9dc3;font-size:.9rem}
+.cta-micro span::before{content:'✓ ';color:var(--teal-l);font-weight:800}
+
+/* FOOTER */
+footer{background:var(--ink);color:var(--g400);padding:72px 0 0}
+.foot-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:48px;padding-bottom:50px;border-bottom:1px solid rgba(255,255,255,.08)}
+.foot-brand p{font-size:.9rem;margin-top:18px;line-height:1.7;max-width:320px}
+.foot-col h5{color:#fff;font-size:.8rem;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:16px}
+.foot-col a{display:block;font-size:.9rem;padding:5px 0;transition:color .2s,transform .2s}
+.foot-col a:hover{color:var(--teal-l);transform:translateX(4px)}
+.foot-bottom{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:24px 0;font-size:.84rem}
+
+/* RESPONSIVE */
+@media(max-width:1100px){
+  .hero-grid{grid-template-columns:1fr;text-align:center}
+  .hero-sub{margin-left:auto;margin-right:auto}
+  .hero-btns,.hero-stats{justify-content:center}
+  .tablets{width:100%;margin:0}
+  .flow-steps{grid-template-columns:repeat(3,1fr)}
+  .flow-steps::before,.flow-steps::after{display:none}
+  .cards,.feat-grid,.ai-grid,.plan-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:768px){
+  .nav{padding:0 20px}
+  .nav-links{display:none}
+  .nav-cta .login{display:none}
+  .hero{padding-top:120px}
+  .flow-steps,.cards,.feat-grid,.ai-grid,.plan-grid,.cmp{grid-template-columns:1fr}
+  .foot-grid{grid-template-columns:1fr 1fr}
+  .float{font-size:.78rem;padding:.6rem 1rem}
+  section{padding:76px 0}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none}
+}
+
+/* Galería de capturas: tarjetas tipo SaudeCloud (texto arriba, imagen completa en miniatura abajo) */
+.shots{padding:90px 0;background:radial-gradient(ellipse 70% 60% at 92% 0%,rgba(0,212,255,.12),transparent 60%),radial-gradient(ellipse 60% 50% at 0% 100%,rgba(20,184,166,.09),transparent 60%),linear-gradient(180deg,#f4f9fc 0%,#eaf4fa 100%)}
+.grad-t{background:linear-gradient(90deg,#0d9488,#0ea5c6 55%,#1e6fd0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.shot-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:8px}
+.shot{display:flex;flex-direction:column;background:#fff;border:1px solid var(--g200);border-radius:var(--r-xl);overflow:hidden;transition:transform .45s var(--ease),box-shadow .45s,border-color .45s}
+.shot:hover{transform:translateY(-6px);box-shadow:var(--shadow-lg);border-color:transparent}
+.shot figcaption{order:0;padding:22px 22px 16px}
+.shot figcaption b{display:block;font-size:1.05rem;font-weight:800;color:var(--ink);margin-bottom:6px;letter-spacing:-.2px}
+.shot figcaption span{font-size:.86rem;color:var(--g500);line-height:1.55}
+.shot img{order:1;display:block;width:100%;height:auto;object-fit:contain;background:var(--g50);border-top:1px solid var(--g200);padding:14px}
+.bframe{display:none}
+
+.shot-ic{width:52px;height:52px;border-radius:14px;background:var(--teal-50);color:var(--teal-d);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.shot-ic svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.shot-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.shot-tags span{font-size:.68rem;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--teal-d);background:var(--teal-50);border:1px solid var(--teal-100);border-radius:var(--pill);padding:4px 10px}
+
+@media (max-width:1000px){.shot-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:600px){.shot-grid{grid-template-columns:1fr}}
+
+/* Marco de navegador para capturas */
+.bframe{background:#f1f5f9;border-bottom:1px solid var(--g200);padding:10px 14px;display:flex;align-items:center;gap:6px}
+.bframe i{width:9px;height:9px;border-radius:50%;background:#cbd5e1;display:block}
+.bframe i:nth-child(1){background:#f87171}.bframe i:nth-child(2){background:#fbbf24}.bframe i:nth-child(3){background:#34d399}
+.shot-main .bframe{border-radius:var(--r-xl) var(--r-xl) 0 0}
+.shot-main img{border-radius:0}
+
+/* Sección conectada (estilo de degradado oscuro del hero) */
+.conn{position:relative;padding:120px 0;color:#fff;overflow:hidden;background:radial-gradient(ellipse 60% 60% at 80% 20%,rgba(0,212,255,.16),transparent 60%),linear-gradient(90deg,rgba(7,20,38,.97) 0%,rgba(7,20,38,.94) 40%,rgba(7,20,38,.7) 100%),url('institucional/img/dashboard.webp') right 4% center/58% auto no-repeat,#0a1f3c}
+/* .conn .wrap{max-width:820px} */
+.conn-top{display:block;max-width:none}
+.conn-top > div:first-child{max-width:576px}
+.conn .kick{display:inline-flex;align-items:center;gap:8px;background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.35);color:#7dd3fc;font-size:.66rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;border-radius:999px;padding:5px 12px;margin-bottom:16px}
+.conn h2{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-size:clamp(2rem,2.5vw,3rem);font-weight:800;letter-spacing:-.02em;line-height:1.25;margin-bottom:24px}
+.conn-lead{color:rgba(255,255,255,.72);font-size:1.125rem;line-height:1.625;margin-bottom:40px}
+.conn-feats{display:grid;gap:12px;margin-top:0}
+.conn-feat{display:flex;align-items:center;gap:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:12px 16px;backdrop-filter:blur(8px);transition:transform .45s var(--ease),border-color .45s}
+.conn-feat:hover{transform:translateX(6px);border-color:rgba(0,212,255,.45)}
+.conn-feat i{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#14b8a6,#00d4ff);display:flex;align-items:center;justify-content:center;flex:none}
+.conn-feat i svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:1.9}
+.conn-feat span{font-weight:600;font-size:1rem;line-height:1.4}
+.conn-cmp{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:44px}
+.conn-box{border-radius:20px;padding:20px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04)}
+.conn-box.good{border-color:rgba(20,184,166,.45);background:linear-gradient(160deg,rgba(20,184,166,.16),rgba(0,212,255,.05))}
+.conn-box h3{font-size:.92rem;font-weight:700;display:flex;align-items:center;gap:10px}
+.conn-box h3 svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9}
+.conn-box.good h3{color:#5eead4}
+.conn-box:not(.good) h3{color:#fca5a5}
+.conn-flow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:22px 0 12px}
+.conn-node{width:64px;text-align:center;font-size:10.5px;color:rgba(255,255,255,.7)}
+.conn-node b{display:flex;align-items:center;justify-content:center;width:38px;height:38px;margin:0 auto 6px;border-radius:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14)}
+.conn-node b svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:1.8}
+.conn-node.hi b{background:linear-gradient(135deg,#14b8a6,#00d4ff);border-color:transparent;box-shadow:0 0 22px rgba(0,212,255,.35)}
+.conn-line{flex:1;height:2px;background:repeating-linear-gradient(90deg,rgba(94,234,212,.7) 0 6px,transparent 6px 12px);position:relative;top:-14px}
+.conn-box.good .conn-line::before,.conn-box.good .conn-line::after{content:'';position:absolute;top:-3px;left:0;width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 10px #34d399;opacity:0;animation:dotRide 2.6s ease-in-out infinite alternate}
+.conn-box.good .conn-line::before{animation-delay:1.3s}
+@keyframes dotRide{0%{left:0;opacity:0}12%,88%{opacity:1}100%{left:calc(100% - 7px);opacity:0}}
+.conn-cap{font-size:11.5px;color:rgba(255,255,255,.62);text-align:center;margin-top:10px}
+@media (max-width:900px){.conn-cmp{grid-template-columns:1fr}.conn{background:linear-gradient(180deg,rgba(7,20,38,.94),rgba(7,20,38,.9)),url('institucional/img/dashboard.webp') center/cover no-repeat,#0a1f3c}}
+
+/* Banner con imagen (estilo SaudeCloud) */
+.ban{padding:80px 0;position:relative;overflow:hidden;background:linear-gradient(90deg,rgba(7,20,38,.92) 0%,rgba(7,20,38,.75) 35%,rgba(7,20,38,.1) 65%,rgba(7,20,38,0) 100%),url('institucional/img/consulta-banner.webp') center 30%/cover no-repeat,#0a1f3c;color:#fff;min-height:470px;display:flex;align-items:center}
+.ban .wrap{width:100%;max-width:none;padding:0 24px 0 25vw}
+.ban-card{max-width:460px;padding:34px;border-radius:24px;background:rgba(15,30,50,.5);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
+.ban-card::before{content:'';display:block;width:56px;height:3px;border-radius:3px;background:linear-gradient(90deg,#00d4ff,#14b8a6);margin-bottom:22px}
+.ban-card h2{font-size:clamp(1.6rem,2.6vw,2.2rem);font-weight:800;letter-spacing:-.6px;line-height:1.15;margin-bottom:14px}
+.ban-card h2 span{color:var(--cyan)}
+.ban-card p{color:rgba(255,255,255,.8);font-size:.98rem;line-height:1.55;margin-bottom:24px}
+.ban-micro{display:block;color:#8b9dc3;font-size:.84rem;margin-top:16px}
+@media (max-width:900px){.ban .wrap{padding:0 24px}}
+@media (max-width:768px){.ban{min-height:auto;padding:70px 0;background:linear-gradient(180deg,rgba(7,20,38,.9),rgba(7,20,38,.82)),url('institucional/img/consulta-banner.webp') center/cover no-repeat,#0a1f3c}.ban-card{padding:24px}}
+
+/* Complementos de precio */
+.addons{margin-top:64px}
+.addons-title{text-align:center;font-size:1.35rem;font-weight:800;color:var(--ink);margin-bottom:24px}
+.addon-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:760px;margin:0 auto}
+.addon{background:#fff;border:1px solid var(--g200);border-radius:var(--r-lg);padding:20px 24px;box-shadow:0 8px 24px -12px rgba(15,23,42,.12)}
+.addon b{display:block;font-size:1rem;font-weight:700;color:var(--ink);margin-bottom:8px}
+.addon-price{display:flex;align-items:baseline;gap:6px;margin-bottom:6px}
+.addon-price span{font-size:1.6rem;font-weight:800;color:var(--ink);letter-spacing:-.5px}
+.addon-price small{color:var(--g500);font-size:.85rem}
+.addon p{font-size:.84rem;color:var(--g500);line-height:1.5}
+.update-band{margin-top:28px;background:linear-gradient(135deg,#071426,#0a1f3c 55%,#0d2b52);border-radius:var(--r-xl);padding:40px 32px;text-align:center;color:#fff;position:relative;overflow:hidden}
+.update-band h4{font-size:1.5rem;font-weight:800;letter-spacing:-.5px;margin-bottom:10px}
+.update-band p{color:#a8b6cc;font-size:1rem;margin-bottom:24px}
+@media(max-width:768px){.addon-grid{grid-template-columns:1fr}}
+
+/* Ajustes de planes (igual a SaudeCloud) */
+#planes .head h2{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-size:3rem;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+#planes .plan-grid{max-width:1024px;margin:0 auto}
+.plan{padding:32px}
+.plan h3{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-size:1.5rem;font-weight:700;margin-bottom:16px}
+.price{margin-bottom:28px}
+.price b{font-size:3rem;font-weight:800;letter-spacing:-.02em}
+.price small{font-size:.875rem}
+.plan ul{gap:10px;margin-bottom:32px}
+.plan li{font-size:.875rem;line-height:20px}
+.plan .btn{padding:16px 0;font-size:1rem;font-weight:700;width:100%}
+.addons-title{font-size:1.25rem;font-weight:700}
+/* Plan destacado en blanco con borde cian, como SaudeCloud */
+.plan.hot{background:#fff;color:var(--ink);border:1.5px solid #0ea5e9;box-shadow:0 20px 50px -20px rgba(14,165,233,.45)}
+.plan.hot .desc,.plan.hot .price small{color:var(--g500)}
+.plan.hot li{color:var(--g600)}
+/* Fondo de planes, centrado del selector y ribbon con icono */
+.plans{background:radial-gradient(ellipse 60% 50% at 50% 0%,rgba(14,165,233,.16),transparent 70%),linear-gradient(180deg,#f0f9ff 0%,#f8fafc 60%)}
+.toggle{display:flex;width:max-content;margin:0 auto 46px;left:auto;transform:none}
+.plan .ribbon{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(90deg,#14b8a6,#2563eb);color:#fff}
+.plan .ribbon svg{width:12px;height:12px;fill:currentColor}
+/* Colores de botones de planes (igual a SaudeCloud) */
+.plan .btn-line{background:#06182b;color:#fff;border:none}
+.plan .btn-line:hover{background:#0b2540;color:#fff;transform:translateY(-3px)}
+.plan.hot .btn-primary{background:linear-gradient(90deg,#0ea5e9,#2563eb);color:#fff;box-shadow:0 12px 30px -10px rgba(14,165,233,.55)}
+.plan.hot .btn-primary:hover{box-shadow:0 16px 36px -10px rgba(14,165,233,.65)}
+/* Animaciones tipo SaudeCloud */
+@keyframes badgePop{0%{opacity:0;transform:scale(.5)}65%{transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}
+.reveal.in .tag,.reveal.in .kick{animation:badgePop .6s var(--ease) both}
+.conn-node.hi b{position:relative}
+.conn-node.hi b::after{content:'';position:absolute;inset:-2px;border-radius:12px;border:2px solid rgba(0,212,255,.8);pointer-events:none;animation:nodePulse 2.4s ease-out infinite}
+@keyframes nodePulse{0%{transform:scale(1);opacity:.9}70%{transform:scale(1.5);opacity:0}100%{opacity:0}}
+.meter{height:6px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:10px}
+.meter span{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#00d4ff,#14b8a6);position:relative;overflow:hidden}
+.meter span::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);background-size:200% 100%;animation:shimmerBar 2.5s linear infinite}
+.reveal.in .meter span{animation:meterFill 2s var(--ease) .4s forwards}
+@keyframes meterFill{to{width:var(--w)}}
+@keyframes shimmerBar{0%{background-position:-200% 0}100%{background-position:200% 0}}
+.ecg{width:100%;max-width:520px;height:56px;display:block;margin-top:1.4rem}
+.ecg path{fill:none;stroke:#00d4ff;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1600;stroke-dashoffset:1600;filter:drop-shadow(0 0 6px rgba(0,212,255,.6));animation:ecgDraw 3.2s ease-in-out .3s infinite}
+@keyframes ecgDraw{0%{stroke-dashoffset:1600}80%,100%{stroke-dashoffset:0}}
+.wave-line{width:100%;max-width:640px;height:48px;margin:18px auto 0;display:block}
+.wave-line path{fill:none;stroke:#14b8a6;stroke-width:2;stroke-linecap:round;stroke-dasharray:1600;stroke-dashoffset:1600}
+.reveal.in .wave-line path{animation:waveDraw 2.8s ease forwards .3s}
+@keyframes waveDraw{to{stroke-dashoffset:0}}
+/* Estadísticas del hero en una sola fila */
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:2.6rem}
+.stat{min-width:0}
+@media(max-width:600px){.hero-stats{grid-template-columns:1fr}}
+/* Espacio para la onda y tarjetas más compactas */
+.hero-grid{padding-bottom:150px}
+.stat{padding:14px 18px}
+
+/* Botón flotante de WhatsApp (fijo en pantalla) */
+.wa-float{position:fixed;right:24px;bottom:24px;z-index:200;width:60px;height:60px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 10px 30px -8px rgba(37,211,102,.6);transition:transform .3s var(--ease)}
+.wa-float:hover{transform:scale(1.08)}
+.wa-float svg{width:30px;height:30px;fill:#fff}
+.wa-float::before{content:"";position:absolute;inset:0;border-radius:50%;background:#25d366;opacity:.45;z-index:-1;animation:waPulse 2.4s ease-out infinite}
+@keyframes waPulse{0%{transform:scale(1);opacity:.45}100%{transform:scale(1.6);opacity:0}}
+@media(max-width:600px){.wa-float{right:16px;bottom:16px;width:54px;height:54px}}
+@media(prefers-reduced-motion:reduce){.wa-float::before{animation:none}}
+
+</style>
+</head>
+<body>
+<header id="header">
+  <div class="nav">
+    <a href="#inicio" class="logo">
+      <img src="institucional/img/logo.png" alt="SIMEDIS">
+      <div><strong>SIMEDIS</strong><small>Salud y trabajo en equilibrio</small></div>
+    </a>
+    <nav class="nav-links">
+      <a href="#plataforma">Plataforma</a>
+      <a href="#flujo">Flujo</a>
+      <a href="#ia">Inteligencia artificial</a>
+      <a href="#planes">Planes</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+    <div class="nav-cta">
+      <a href="login" class="login">Iniciar sesión</a>
+      <a href="#contacto" class="btn-sm">Solicitar demo →</a>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero" id="inicio" style="padding-bottom:0">
+  <div class="hero-grid">
+    <div>
+      <div class="badge reveal"><i></i>Plataforma de salud digital</div>
+      <h1 class="reveal d1">Tu consultorio y tus empresas, <span class="grad">en un solo expediente</span></h1>
+      <p class="hero-sub reveal d2">Sistema integrado de manejo de expedientes e información sensibles, conectado en un solo sistema para tu consultorio y tus empresas.</p>
+      <div class="hero-btns reveal d3">
+        <a href="#contacto" class="btn btn-primary">Solicitar demostración →</a>
+        <a href="#plataforma" class="btn btn-ghost">Ver módulos</a>
+      </div>
+      <p class="hero-micro reveal d3">Demostración de 30 minutos · Sin compromiso</p>
+      <svg class="ecg" viewBox="0 0 600 60" preserveAspectRatio="none"><path d="M0,30 L40,30 L52,30 L58,8 L66,52 L74,30 L110,30 L150,30 L162,30 L168,8 L176,52 L184,30 L220,30 L260,30 L272,30 L278,8 L286,52 L294,30 L330,30 L370,30 L382,30 L388,8 L396,52 L404,30 L440,30 L480,30 L492,30 L498,8 L506,52 L514,30 L550,30 L600,30"/></svg>
+      <div class="hero-stats reveal d4">
+        <div class="stat"><b data-count="2">2</b><small>Módulos en operación</small></div>
+        <div class="stat"><b>100%</b><small>Revisión humana por expediente</small><div class="meter"><span style="--w:100%"></span></div></div>
+        <div class="stat"><b>1 clic</b><small>Para generar cada valoración</small></div>
+      </div>
+    </div>
+    <div class="hero-right reveal d2">
+      <div class="tablets">
+        <div class="halo"></div>
+        <div class="ring"></div><div class="ring"></div>
+        <div class="float f1"><i>+</i> Expediente Clínico</div>
+        <div class="float f2"><i>⚕</i> Medicina Laboral</div>
+        <img src="institucional/img/tabletas_simedis.webp" alt="SIMEDIS en tableta y computadora: expediente clínico y medicina laboral">
+      </div>
+    </div>
+  </div>
+  <div class="wave">
+    <svg viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0,40 C360,40 520,0 720,0 C920,0 1080,40 1440,40 L1440,120 L0,120 Z" fill="#f4f9fc"/></svg>
+  </div>
+</section>
+
+<!-- FLUJO -->
+<section class="flow" id="flujo">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="tag">Flujo de trabajo</span>
+      <h2>De la sala de espera al dictamen, <span class="grad-t">sin papel</span></h2>
+      <p>Cada paso queda registrado y ligado al mismo paciente.</p>
+    </div>
+    <div class="flow-steps">
+      <div class="step reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 12 0v1"/><path d="M17 11h5M19.5 8.5v5"/></svg></div><div class="n">PASO 1</div><h4>Registro</h4><p>Folio único y vínculo con la empresa y el puesto.</p></div>
+      <div class="step reveal d1"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 3v5a5 5 0 0 0 10 0V3"/><path d="M9 13v2a5 5 0 0 0 10 0v-2"/><circle cx="19" cy="9" r="2"/></svg></div><div class="n">PASO 2</div><h4>Consulta guiada</h4><p>Historia, signos vitales y síntomas en un mismo flujo.</p></div>
+      <div class="step reveal d2"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z"/></svg></div><div class="n">PASO 3</div><h4>Sugerencias de IA</h4><p>Diagnósticos diferenciales y estudios propuestos para revisar.</p></div>
+      <div class="step reveal d3"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 15l2.5 2.5L16 12"/></svg></div><div class="n">PASO 4</div><h4>Revisión y firma</h4><p>El médico revisa, ajusta y firma digitalmente.</p></div>
+      <div class="step reveal d4"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div><div class="n">PASO 5</div><h4>Reporte a la empresa</h4><p>Dictamen y reportes e indicadores por empresa.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- MÓDULOS -->
+<section id="plataforma">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="tag">Módulos</span>
+      <h2>Una plataforma para cada tipo de expediente</h2>
+      <p>Empezamos con clínica y trabajo. Después sumaremos más tipos de expediente sobre la misma base.</p>
+    </div>
+    <div class="cards">
+      <div class="card c-teal reveal" id="expediente">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+        <h3>Expediente clínico</h3>
+        <p>Historia médica, consultas, diagnósticos y recetas en un solo lugar, con alertas clínicas en cada consulta.</p>
+        <div class="mock">
+          <div class="row"><span class="dot" style="background:#14b8a6"></span>Consulta finalizada<small>24 nov</small></div>
+          <div class="row"><span class="dot" style="background:#14b8a6"></span>Receta validada<small>18 sep</small></div>
+        </div>
+        <span class="pill p-ok" style="margin-top:18px">Disponible</span>
+      </div>
+      <div class="card c-amber reveal d1" id="laboral">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M12 7v4"/><rect x="5" y="11" width="14" height="5" rx="1"/><path d="M3 20h18"/></svg></div>
+        <h3>Medicina laboral</h3>
+        <p>Valoraciones ocupacionales por empresa y puesto, con la información médica y laboral conectada.</p>
+        <div class="mock">
+          <div class="row"><span class="dot" style="background:#f59e0b"></span>Psicológica<small>NOM-035</small></div>
+          <div class="row"><span class="dot" style="background:#f59e0b"></span>Audiología<small>NOM-011</small></div>
+        </div>
+        <span class="pill p-ok" style="margin-top:18px">Disponible</span>
+      </div>
+      <div class="card c-navy reveal d2">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h6"/></svg></div>
+        <h3>Expedientes administrativos</h3>
+        <p>Documentación administrativa del paciente y de la empresa, en la misma plataforma.</p>
+        <div class="mock soon">
+          <div class="row"><span class="dot" style="background:#1e5aa8"></span>Documentos<small>próximamente</small></div>
+          <div class="row"><span class="dot" style="background:#1e5aa8"></span>Contratos<small>próximamente</small></div>
+        </div>
+        <span class="pill p-soon" style="margin-top:18px">Próximamente</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONECTADO -->
+<section class="conn" id="conectado">
+  <div class="wrap">
+    <div class="conn-top">
+      <div class="reveal">
+        <span class="kick">Expediente seguro</span>
+        <h2>Tu expediente, <span class="grad">conectado a tu consultorio y a tus empresas</span></h2>
+        <p class="conn-lead">Sin USB, sin archivos sueltos y sin copias por correo. Los datos viajan cifrados y cada movimiento queda registrado.</p>
+        <div class="conn-feats">
+          <div class="conn-feat reveal"><i><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></i><span>Cifrado TLS 1.3 de extremo a extremo</span></div>
+          <div class="conn-feat reveal d1"><i><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 12 0v1"/><path d="M17 11h5"/></svg></i><span>Roles de usuario: cada persona ve solo lo que le corresponde</span></div>
+          <div class="conn-feat reveal d2"><i><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></i><span>Bitácora de cada cambio y firma digital por dictamen</span></div>
+          <div class="conn-feat reveal d3"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></i><span>Sin instalación: solo navegador, desde cualquier lugar</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="conn-cmp">
+      <div class="conn-box good reveal">
+        <h3><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg> Con SIMEDIS</h3>
+        <div class="conn-flow">
+          <div class="conn-node"><b><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></b>Consulta</div>
+          <div class="conn-line"></div>
+          <div class="conn-node hi"><b><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></b>TLS 1.3</div>
+          <div class="conn-line"></div>
+          <div class="conn-node"><b><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg></b>Expediente</div>
+        </div>
+        <p class="conn-cap">Automático · Cifrado · Con bitácora</p>
+      </div>
+      <div class="conn-box reveal d1">
+        <h3><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg> Método tradicional</h3>
+        <div class="conn-flow">
+          <div class="conn-node"><b><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg></b>Papel</div>
+          <div class="conn-line"></div>
+          <div class="conn-node"><b><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></b>Archivo local</div>
+          <div class="conn-line"></div>
+          <div class="conn-node"><b><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></b>Traslado</div>
+        </div>
+        <p class="conn-cap">Manual · Lento · Propenso a errores</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BANNER -->
+<section class="ban">
+  <div class="wrap">
+    <div class="ban-card reveal">
+      <h2>Mira SIMEDIS <span>en tu consultorio</span></h2>
+      <p>Expediente clínico y medicina laboral conectados, con demostración guiada en 30 minutos.</p>
+      <a href="#contacto" class="btn btn-primary">Solicitar demostración →</a>
+      <span class="ban-micro">Demostración de 30 minutos · Sin compromiso</span>
+    </div>
+  </div>
+</section>
+
+<!-- CAPTURAS -->
+<section class="shots" id="capturas">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="tag">Así se ve</span>
+      <h2>La plataforma en <span class="grad-t">operación</span></h2>
+      <p>Pantallas reales de SIMEDIS con datos de prueba.</p>
+    </div>
+    <div class="shot-grid">
+      <figure class="shot reveal">
+        <div class="bframe"><i></i><i></i><i></i></div><img src="institucional/img/consulta.webp" alt="Consulta inteligente con transcripción en tiempo real, diagnósticos sugeridos por IA y receta inteligente" loading="lazy">
+        <figcaption><div class="shot-ic"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div><b>Consulta inteligente</b><span>La IA sugiere diagnósticos y riesgos mientras el médico atiende. Nada entra al expediente sin su revisión.</span><div class="shot-tags"><span>Consultorio</span><span>Empresa</span></div></figcaption>
+      </figure>
+      <figure class="shot reveal d1">
+        <div class="bframe"><i></i><i></i><i></i></div><img src="institucional/img/nota.webp" alt="Nota PSOAPP completada por la IA con las seis secciones marcadas" loading="lazy">
+        <figcaption><div class="shot-ic"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></div><b>Nota PSOAPP</b><span>Presentación, subjetivo, objetivo, análisis, plan y pronóstico, llenados por puntos durante la consulta.</span><div class="shot-tags"><span>Consultorio</span></div></figcaption>
+      </figure>
+      <figure class="shot reveal">
+        <div class="bframe"><i></i><i></i><i></i></div><img src="institucional/img/espirometria.webp" alt="Historial de espirometrías de un paciente de medicina laboral con resultados FEV1, FVC y dictamen" loading="lazy">
+        <figcaption><div class="shot-ic"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg></div><b>Medicina laboral</b><span>Espirometrías, audiometrías y valoraciones por empresa y puesto, con la información laboral conectada.</span><div class="shot-tags"><span>Empresa</span></div></figcaption>
+      </figure>
+      <figure class="shot reveal d1">
+        <div class="bframe"><i></i><i></i><i></i></div><img src="institucional/img/buscador.webp" alt="Buscador de pacientes de medicina laboral con filtros por empresa y tipo de evaluación" loading="lazy">
+        <figcaption><div class="shot-ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div><b>Buscador de evaluaciones</b><span>Elige la empresa, el paciente y el tipo de evaluación para iniciar la consulta.</span><div class="shot-tags"><span>Empresa</span></div></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- IA -->
+<section class="ai" id="ia">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="tag">Inteligencia artificial</span>
+      <h2>Una IA que propone y el médico decide</h2>
+      <p>Las sugerencias se muestran como borradores. Ningún dato entra al expediente sin revisión humana.</p>
+      <svg class="wave-line" viewBox="0 0 1000 60" preserveAspectRatio="none"><path d="M0,30 C60,10 120,50 180,30 S300,10 360,30 S480,50 540,30 S660,10 720,30 S840,50 900,30 S980,20 1000,30"/></svg>
+    </div>
+    <div class="ai-grid">
+      <div class="feat reveal">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2a4 4 0 0 1 4 4c0 1.95-1.4 3.58-3.25 3.93L12 22"/><path d="M12 2a4 4 0 0 0-4 4c0 1.95 1.4 3.58 3.25 3.93"/></svg></div>
+        <h4>Sugerencias en consulta</h4>
+        <p>Diagnósticos diferenciales y estudios propuestos mientras el paciente describe sus síntomas.</p>
+        <div class="ai-demo">
+          <div><span class="tg tg-p">PACIENTE</span>"Dolor de cabeza y mareos"</div>
+          <div><span class="tg tg-ia">IA</span><b>Posibles:</b> hipertensión · migraña. <b>Sugerido:</b> tomar TA</div>
+        </div>
+      </div>
+      <div class="feat reveal d1">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+        <h4>Recetas validadas</h4>
+        <p>Medicamentos verificados contra fuentes oficiales: dosis, indicaciones y contraindicaciones.</p>
+        <div class="ai-demo">
+          <div><span class="tg tg-p">RX</span>Ibuprofeno 400 mg</div>
+          <div><span class="tg tg-ok">✓</span><b>Sin conflicto</b> con alergias del paciente</div>
+        </div>
+      </div>
+      <div class="feat reveal d2">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/></svg></div>
+        <h4>Alertas predictivas</h4>
+        <p>Detecta valores fuera de rango, alergias cruzadas y riesgos por puesto de trabajo.</p>
+        <div class="ai-demo">
+          <div><span class="tg tg-ia">IA</span><b>Alerta:</b> expuesto a ruido sin audiometría en 12 meses</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARATIVO -->
+<section class="compare">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="tag">Por qué SIMEDIS</span>
+      <h2>Un expediente, no tres archivos sueltos</h2>
+      <p>La misma historia del paciente, lista para la consulta y para el puesto de trabajo.</p>
+    </div>
+    <div class="cmp">
+      <div class="cmp-card with reveal">
+        <h3>Con SIMEDIS</h3>
+        <ul>
+          <li><i>✓</i> Clínica y trabajo conectados en un solo expediente</li>
+          <li><i>✓</i> Sugerencias de IA revisadas por el médico</li>
+          <li><i>✓</i> Bitácora de cada cambio y firma digital</li>
+          <li><i>✓</i> Dictámenes generados con su NOM correspondiente</li>
+        </ul>
+        <p class="cmp-foot">Consulta, valoración y reporte en el mismo flujo.</p>
+      </div>
+      <div class="cmp-card without reveal d1">
+        <h3>Método tradicional</h3>
+        <ul>
+          <li><i>✕</i> Expediente en papel o en archivos separados</li>
+          <li><i>✕</i> Datos clínicos y laborales que no se comunican</li>
+          <li><i>✕</i> Cambios sin trazabilidad para auditorías</li>
+          <li><i>✕</i> Dictámenes armados a mano cada vez</li>
+        </ul>
+        <p class="cmp-foot">Lento, disperso y difícil de auditar.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CARACTERÍSTICAS -->
+<section>
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="tag">Características</span>
+      <h2>Todo lo que necesita tu práctica</h2>
+      <p>Pensado para consultorios médicos y para las empresas que atienden.</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat2 reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></div><h4>Seguridad y trazabilidad</h4><p>Bitácora completa de cada cambio y firma digital por dictamen.</p></div>
+      <div class="feat2 reveal d1"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg></div><h4>Valoraciones NOM-STPS</h4><p>Formatos guiados para las valoraciones que exige la STPS, en un clic.</p></div>
+      <div class="feat2 reveal d2"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div><h4>Reportes e indicadores</h4><p>Información por empresa para tomar decisiones de salud laboral.</p></div>
+      <div class="feat2 reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg></div><h4>Acceso en la nube</h4><p>Consulta el expediente desde cualquier lugar, sin instalar software.</p></div>
+      <div class="feat2 reveal d1"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 12 0v1"/><path d="M17 11h5"/></svg></div><h4>Roles de usuario</h4><p>Cada persona ve solo lo que le corresponde a su función.</p></div>
+      <div class="feat2 reveal d2"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M2 12h20"/></svg></div><h4>Migración de datos</h4><p>Pasamos tu información actual a SIMEDIS sin perder el historial.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- PLANES -->
+<section class="plans" id="planes">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="tag">Planes</span>
+      <h2>Un plan para cada consultorio y <span class="grad-t">cada empresa</span></h2>
+      <p>Elige el plan que mejor se adapte. Cambia o cancela cuando quieras.</p>
+    </div>
+    <div class="toggle reveal" id="toggle">
+      <span class="pad" id="pad"></span>
+      <button class="on" data-mode="m">Mensual</button>
+      <button data-mode="a">Anual <span class="save">2 meses gratis</span></button>
+    </div>
+    <div class="plan-grid">
+      <div class="plan reveal">
+        <h3>Consultorio</h3>
+        <p class="desc">Expediente clínico para un médico o un consultorio pequeño.</p>
+        <div class="price"><b>0,00</b><small>/mes</small></div>
+        <ul>
+          <li>Expediente clínico completo</li>
+          <li>Sugerencias de IA con revisión</li>
+          <li>Recetas validadas</li>
+          <li>Soporte en español</li>
+        </ul>
+        <a href="#contacto" class="btn btn-line">Comenzar con Consultorio</a>
+      </div>
+      <div class="plan hot reveal d1">
+        <span class="ribbon"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h7l-1 8 10-12h-7z"/></svg>Más popular</span>
+        <h3>Empresa</h3>
+        <p class="desc">Clínica y medicina laboral para las empresas que atiendes.</p>
+        <div class="price"><b>0,00</b><small>/mes</small></div>
+        <ul>
+          <li>Todo lo del plan Consultorio</li>
+          <li>Medicina laboral por empresa y puesto</li>
+          <li>Valoraciones NOM-STPS guiadas</li>
+          <li>Reportes e indicadores</li>
+        </ul>
+        <a href="#contacto" class="btn btn-primary" style="justify-content:center">Comenzar con Empresa</a>
+      </div>
+      <div class="plan reveal d2">
+        <h3>Institucional</h3>
+        <p class="desc">Para clínicas y grupos con varios consultorios y empresas.</p>
+        <div class="price"><b>A medida</b></div>
+        <ul>
+          <li>Todo lo del plan Empresa</li>
+          <li>Varios consultorios y usuarios</li>
+          <li>Valoraciones a la medida</li>
+          <li>Acompañamiento de implementación</li>
+        </ul>
+        <a href="#contacto" class="btn btn-line">Hablar con ventas</a>
+      </div>
+    </div>
+    <p class="plan-foot reveal">Los precios se publicarán al cierre de la fase piloto. <b>Migración de datos incluida.</b></p>
+    <div class="addons reveal">
+      <h3 class="addons-title">¿Necesitas soporte?</h3>
+      <div class="addon-grid">
+        <div class="addon">
+          <b>Soporte mensual</b>
+          <div class="addon-price"><span>0,00</span><small>/mes</small></div>
+          <p>Atención por correo y videollamada en horario laboral, con respuesta en menos de 24 horas.</p>
+        </div>
+        <div class="addon">
+          <b>Soporte anual</b>
+          <div class="addon-price"><span>0,00</span><small>/año</small></div>
+          <p>Todo lo del soporte mensual con respuesta prioritaria en menos de 8 horas. Incluye dos sesiones de capacitación al año.</p>
+        </div>
+      </div>
+      <div class="update-band">
+        <h4>Siempre actualizado</h4>
+        <p>Tu suscripción incluye las mejoras futuras de la plataforma, sin costo adicional.</p>
+        <a href="#contacto" class="btn btn-primary">Solicitar demostración →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta" id="contacto">
+  <div class="wrap">
+    <h2 class="reveal">Tu clínica y tus empresas,<br><span class="grad">en un solo sistema</span></h2>
+    <p class="reveal d1">Agenda una demostración de 30 minutos. Te mostramos SIMEDIS con un caso de tu giro.</p>
+    <div class="cta-btns reveal d2">
+      <a href="mailto:[CORREO]?subject=Solicitud%20de%20demo%20SIMEDIS" class="btn btn-primary">Solicitar demostración →</a>
+      <a href="login" class="btn btn-ghost">Iniciar sesión</a>
+    </div>
+    <div class="cta-micro reveal d3">
+      <span>Demostración de 30 minutos</span>
+      <span>Migración de datos incluida</span>
+      <span>Soporte en español</span>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a href="#inicio" class="logo">
+          <img src="institucional/img/logo.png" alt="SIMEDIS" style="width:42px;height:42px">
+          <div><strong style="color:#fff;font-size:1.2rem;letter-spacing:1.5px">SIMEDIS</strong><small style="display:block;color:#8b9dc3;font-size:.72rem">Salud y trabajo en equilibrio</small></div>
+        </a>
+        <p>Expediente clínico y medicina laboral con inteligencia artificial y cumplimiento NOM.</p>
+      </div>
+      <div class="foot-col"><h5>Plataforma</h5><a href="#expediente">Expediente Clínico</a><a href="#laboral">Medicina Laboral</a><a href="#ia">Inteligencia artificial</a><a href="#planes">Planes</a><a href="login">Iniciar sesión</a></div>
+      <div class="foot-col"><h5>Empresa</h5><a href="#">Nosotros</a><a href="#">Casos de éxito</a><a href="#">Trabaja con nosotros</a></div>
+      <div class="foot-col"><h5>Contacto</h5><a href="mailto:[CORREO]">[CORREO]</a><a href="tel:[TELÉFONO]">[TELÉFONO]</a><a href="#">Aviso de privacidad</a></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2027 SIMEDIS · SISTEMA INTEGRADO DE MANEJO DE EXPEDIENTE E INFORMACIÓN SENSIBLE</span>
+      <span>Salud y trabajo en equilibrio</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+// header
+const header=document.getElementById('header');
+addEventListener('scroll',()=>header.classList.toggle('scrolled',scrollY>20));
+// reveal on scroll
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+// counters
+const cio=new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting)return;
+  const el=e.target,t=+el.dataset.count;let c=0;
+  const s=setInterval(()=>{c++;el.textContent=c;if(c>=t)clearInterval(s)},260);
+  cio.unobserve(el);
+}),{threshold:.6});
+document.querySelectorAll('[data-count]').forEach(el=>{el.textContent='0';cio.observe(el)});
+// plan toggle
+const toggle=document.getElementById('toggle'),pad=document.getElementById('pad');
+function placePad(btn){pad.style.width=btn.offsetWidth+'px';pad.style.transform='translateX('+btn.offsetLeft+'px)'}
+toggle.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+  toggle.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');placePad(b);
+}));
+requestAnimationFrame(()=>placePad(toggle.querySelector('button.on')));
+addEventListener('resize',()=>placePad(toggle.querySelector('button.on')));
+</script>
+<a class="wa-float" href="https://wa.me/[NÚMERO]?text=Hola%2C%20quiero%20una%20demostración%20de%20SIMEDIS" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">
+  <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+</a>
+</body>
+</html>

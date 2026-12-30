@@ -58,8 +58,10 @@ use App\Http\Controllers\ClinicaTrabajo\FirmaMedicoController;
 use App\Models\ClinicaTrabajo\IdentidadVisual;
 
 
-
-Route::get('/', function () { return view('auth.login'); });
+Route::get('/', function () {
+    return response()->file(public_path('institucional/index.html'));
+});
+// Route::get('/', function () { return view('auth.login'); });
 
 Route::middleware('auth')->group(function () {
 
@@ -589,7 +591,7 @@ Route::middleware('auth')->group(function () {
         ///SECCION DE ACCESO A LAS VISTAS PARA ADMINISTRADOR - MEDICO///
             // Route::middleware(['auth', 'can:acceso-medico-admin'])->group(function() {
             Route::middleware(['auth', 'can:acceso-medico-admin', 'onboarding.check'])->group(function() {//
-            Route::get('/', function() { return view('dashboard'); })->name('dashboard');
+            Route::get('/dashboard', function() { return view('dashboard'); })->name('dashboard');
             Route::get('Medicamentos', function() { return view('medicamentos.index'); })->name('medicamentos.index');
             Route::get('agregar-usuario',function(){ return view('configuracion-sistema.agregar-usuario');});
             Route::get('ExpedientePacientes', function() { return view('pacientes.expediente'); })->name('pacientes.expediente');
