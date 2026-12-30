@@ -29,7 +29,7 @@ class IdentidadWebComposer
 
         if ($empresa) {
             config([
-                'adminlte.logo' => '<span class="simedis-brand-text"><b>' . e($empresa->nombre_empresa) . '</b><small>SIMEDIS · Salud y trabajo en equilibrio</small></span>',
+                'adminlte.logo' => '<span class="simedis-brand-text"><b>' . e($empresa->nombre_empresa) . '</b></span>',
             ]);
         }
 
