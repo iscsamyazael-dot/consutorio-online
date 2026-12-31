@@ -1270,14 +1270,16 @@ ESTADÍSTICAS
 
 .main-sidebar .brand-link .brand-tenant {
     float: none;
-    width: 44px;
-    height: 44px;
-    max-height: none;
-    padding: 4px;
+    width: auto;
+    height: auto;
+    max-width: 90px;
+    max-height: 48px;
+    flex-shrink: 0;
+    padding: 0;
     object-fit: contain;
-    border-radius: 50%;
-    background: #fff;
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.15);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
     margin: 0;
 }
 

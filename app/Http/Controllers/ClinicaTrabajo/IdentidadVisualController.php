@@ -5,6 +5,7 @@ namespace App\Http\Controllers\ClinicaTrabajo;
 use App\Http\Controllers\Controller;
 use App\Models\ClinicaTrabajo\IdentidadVisual;
 use App\Services\ClinicaTrabajo\IAServiceIdentidadVisual;
+use App\Services\ClinicaTrabajo\QuitarFondoLogo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -189,7 +190,7 @@ class IdentidadVisualController extends Controller
         $archivo->move($carpeta, $nombre);
 
         $ruta = $carpeta . DIRECTORY_SEPARATOR . $nombre;
-        $this->recortarBlancos($ruta, $extension);
+        $ruta = QuitarFondoLogo::aPng($ruta, $campo === 'logo') ?? $ruta;
 
         // El icono redondo solo se genera para el logo del sistema
         if ($campo === 'logo') {
@@ -286,29 +287,35 @@ class IdentidadVisualController extends Controller
         $ext = strtolower(pathinfo($rutaLogo, PATHINFO_EXTENSION));
         $origen = $ext === 'png' ? @imagecreatefrompng($rutaLogo) : @imagecreatefromjpeg($rutaLogo);
         if (!$origen) return;
-        $w = imagesx($origen);
-        $h = imagesy($origen);
+
+        // Quita el espacio transparente sobrante para medir solo el logo
+        imagesavealpha($origen, true);
+        $contenido = imagecropauto($origen, IMG_CROP_TRANSPARENT);
+        if ($contenido === false) {
+            $contenido = $origen;
+        }
+
         $tam = 256;
+        $radio = $tam / 2;
         $icono = imagecreatetruecolor($tam, $tam);
         imagesavealpha($icono, true);
         $transparente = imagecolorallocatealpha($icono, 0, 0, 0, 127);
         imagefill($icono, 0, 0, $transparente);
         imagealphablending($icono, false);
 
-        if ($w > $h * 1.8) {
-            $escala = ($tam * 0.85) / $w;
-            $nw = (int) round($w * $escala);
-            $nh = (int) round($h * $escala);
-            $dx = (int) (($tam - $nw) / 2);
-            $dy = (int) (($tam - $nh) / 2);
-            imagecopyresampled($icono, $origen, $dx, $dy, 0, 0, $nw, $nh, $w, $h);
-        } else {
-            $lado = (int) (min($w, $h) * 0.62);
-            $x = (int) (($w - $lado) / 2);
-            $y = (int) (($h - $lado) / 2);
-            imagecopyresampled($icono, $origen, 0, 0, $x, $y, $tam, $tam, $lado, $lado);
-        }
-        $radio = $tam / 2;
+        // Cada logo se escala para que sus esquinas toquen el círculo (con 4 % de margen).
+        // Así un logo ancho llena el ancho, uno cuadrado llena el alto, y los pequeños crecen.
+        $cw = imagesx($contenido);
+        $ch = imagesy($contenido);
+        $diagonal = sqrt($cw * $cw + $ch * $ch);
+        $escala = ($radio * 2 * 0.96) / $diagonal;
+        $nw = (int) round($cw * $escala);
+        $nh = (int) round($ch * $escala);
+        $dx = (int) (($tam - $nw) / 2);
+        $dy = (int) (($tam - $nh) / 2);
+        imagecopyresampled($icono, $contenido, $dx, $dy, 0, 0, $nw, $nh, $cw, $ch);
+
+        // Máscara circular
         for ($i = 0; $i < $tam; $i++) {
             for ($j = 0; $j < $tam; $j++) {
                 if (($i - $radio + 0.5) ** 2 + ($j - $radio + 0.5) ** 2 > $radio ** 2) {
@@ -316,8 +323,13 @@ class IdentidadVisualController extends Controller
                 }
             }
         }
+
         $destino = preg_replace('/\.[a-z]+$/i', '.png', str_replace('logo_', 'icono_', $rutaLogo));
         imagepng($icono, $destino);
+
+        if ($contenido !== $origen) {
+            imagedestroy($contenido);
+        }
         imagedestroy($origen);
         imagedestroy($icono);
     }

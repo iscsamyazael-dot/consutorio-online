@@ -36,7 +36,7 @@ class IdentidadWebComposer
         if ($identidad->logo_ruta && file_exists($identidad->logo_ruta)) {
             $view->with('empresaLogo', route('identidad.logo'));
             config([
-                'adminlte.logo_img' => route('identidad.logo', ['icono' => 1, 'v' => $identidad->updated_at?->timestamp ?? time()]),
+                'adminlte.logo_img' => route('identidad.logo', ['v' => $identidad->updated_at?->timestamp ?? time()]),
                 'adminlte.logo_img_class' => 'brand-image brand-tenant',
             ]);
         }

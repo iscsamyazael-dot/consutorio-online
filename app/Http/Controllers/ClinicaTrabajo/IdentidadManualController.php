@@ -5,6 +5,7 @@ namespace App\Http\Controllers\ClinicaTrabajo;
 use App\Http\Controllers\Controller;
 use App\Models\ClinicaTrabajo\IdentidadVisual;
 use App\Services\ClinicaTrabajo\IAServiceIdentidadVisual;
+use App\Services\ClinicaTrabajo\QuitarFondoLogo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -307,8 +308,15 @@ class IdentidadManualController extends Controller
             mkdir($carpetaIdentidad, 0755, true);
         }
 
-        $destino = $carpetaIdentidad . DIRECTORY_SEPARATOR . $prefijo . now()->format('YmdHis') . '.png';
+        $destino = $carpetaIdentidad . DIRECTORY_SEPARATOR . $prefijo . now()->format('YmdHis') . '.' . pathinfo($origen, PATHINFO_EXTENSION);
         copy($origen, $destino);
+
+        $destino = QuitarFondoLogo::aPng($destino, $prefijo === 'logo_') ?? $destino;
+
+        // El icono circular del sidebar se genera a partir del logo del sistema
+        if ($prefijo === 'logo_') {
+            (new IdentidadVisualController())->generarIcono($destino);
+        }
 
         return $destino;
     }
